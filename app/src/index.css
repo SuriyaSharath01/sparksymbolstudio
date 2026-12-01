@@ -43,6 +43,11 @@ svg.lucide {
 
   .print-container {
     display: block !important;
+    width: 100%;
+    padding: 16mm;
+    box-sizing: border-box;
+    background: #ffffff !important;
+  }
 
   [data-active-tab="studio"] .print-container,
   [data-active-tab="easyread"] .print-container {
@@ -59,12 +64,6 @@ svg.lucide {
   [data-active-tab="studio"] main > div:first-child,
   [data-active-tab="easyread"] main > div:first-child {
     display: none !important;
-  }
-
-    width: 100%;
-    padding: 16mm;
-    box-sizing: border-box;
-    background: #ffffff !important;
   }
 
   .print-header {
@@ -243,4 +242,61 @@ select:focus-visible {
 
 .spark-theme-high-contrast.spark-legacy-img img {
   filter: grayscale(100%) contrast(1.85);
+}
+
+/* Global Low-Arousal Sensory-Safe Theme */
+body.low-arousal {
+  background-color: #f4f6f4 !important;
+  color: #334155 !important;
+}
+
+body.low-arousal .bg-white {
+  background-color: #fafafa !important;
+}
+
+body.low-arousal .bg-slate-50 {
+  background-color: #f0f2f0 !important;
+}
+
+body.low-arousal .text-slate-900,
+body.low-arousal .text-slate-950 {
+  color: #1e293b !important;
+}
+
+body.low-arousal .border-slate-200 {
+  border-color: #cbd5e1 !important;
+}
+
+body.low-arousal .shadow-xs,
+body.low-arousal .shadow-sm,
+body.low-arousal .shadow-md,
+body.low-arousal .shadow-lg,
+body.low-arousal .shadow-xl {
+  box-shadow: none !important;
+}
+
+body.low-arousal .bg-\[\#D45A1A\] {
+  background-color: #475569 !important;
+}
+
+@media print {
+  /* Force pure white paper even when body.low-arousal is active on screen */
+  html,
+  body,
+  body.low-arousal,
+  body.low-arousal .bg-white,
+  body.low-arousal .bg-slate-50,
+  main,
+  .print-container,
+  .print-card {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  .sanctuary-drawer,
+  .floating-calm-btn {
+    display: none !important;
+  }
 }

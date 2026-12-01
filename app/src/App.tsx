@@ -1,36 +1,83 @@
-import { Route, Routes } from "react-router-dom";
+import React, { Suspense, lazy, useEffect } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { AudienceProvider } from "./context/AudienceLensContext";
 import { PersonaProvider } from "./context/PersonaContext";
-import StudioWorkspace from "./StudioWorkspace";
+import { CalmStateProvider, useCalmState } from "./context/CalmStateContext";
 import { LandingPage } from "./components/public/LandingPage";
-import {
-  AboutSymbolsPage,
-  KioskPage,
-  ResourcesPage,
-  SectorPage,
-  TrustPage,
-} from "./components/public/PublicPages";
+import { CalmRoutineComposer } from "./components/care/CalmRoutineComposer";
+
+const StudioWorkspace = lazy(() => import("./StudioWorkspace"));
+const AboutSymbolsPage = lazy(() =>
+  import("./components/public/PublicPages").then((m) => ({ default: m.AboutSymbolsPage })),
+);
+const KioskPage = lazy(() =>
+  import("./components/public/PublicPages").then((m) => ({ default: m.KioskPage })),
+);
+const ResourcesPage = lazy(() =>
+  import("./components/public/PublicPages").then((m) => ({ default: m.ResourcesPage })),
+);
+const SectorPage = lazy(() =>
+  import("./components/public/PublicPages").then((m) => ({ default: m.SectorPage })),
+);
+const TrustPage = lazy(() =>
+  import("./components/public/PublicPages").then((m) => ({ default: m.TrustPage })),
+);
 
 export type { QuickCard, AppTab } from "./StudioWorkspace";
+
+const CalmLoader: React.FC = () => (
+  <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6">
+    <div className="w-12 h-12 rounded-full bg-teal-200/80 animate-pulse mb-3" />
+    <p className="text-xs font-bold text-slate-500 tracking-widest uppercase">
+      Loading Spark…
+    </p>
+  </div>
+);
+
+const GlobalThemeBinder: React.FC = () => {
+  const { lowArousal } = useCalmState();
+
+  useEffect(() => {
+    document.body.classList.toggle("low-arousal", lowArousal);
+    if (lowArousal) {
+      document.documentElement.dataset.lowArousal = "true";
+    } else {
+      delete document.documentElement.dataset.lowArousal;
+    }
+
+    return () => {
+      document.body.classList.remove("low-arousal");
+      delete document.documentElement.dataset.lowArousal;
+    };
+  }, [lowArousal]);
+
+  return null;
+};
 
 export default function App() {
   return (
     <AudienceProvider>
       <PersonaProvider>
-      <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/about-symbols" element={<AboutSymbolsPage />} />
-      <Route path="/sectors/adult-social-care" element={<SectorPage sectorKey="adult-social-care" />} />
-      <Route path="/sectors/nhs-health" element={<SectorPage sectorKey="nhs-health" />} />
-      <Route path="/sectors/send-education" element={<SectorPage sectorKey="send-education" />} />
-      <Route path="/sectors/families-carers" element={<SectorPage sectorKey="families-carers" />} />
-      <Route path="/resources" element={<ResourcesPage />} />
-      <Route path="/trust" element={<TrustPage />} />
-      <Route path="/kiosk" element={<KioskPage />} />
-      <Route path="/studio" element={<StudioWorkspace />} />
-      <Route path="*" element={<LandingPage />} />
-    </Routes>
-          </PersonaProvider>
+        <CalmStateProvider>
+          <GlobalThemeBinder />
+          <Suspense fallback={<CalmLoader />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/about-symbols" element={<AboutSymbolsPage />} />
+              <Route path="/sectors/adult-social-care" element={<SectorPage sectorKey="adult-social-care" />} />
+              <Route path="/sectors/nhs-health" element={<SectorPage sectorKey="nhs-health" />} />
+              <Route path="/sectors/send-education" element={<SectorPage sectorKey="send-education" />} />
+              <Route path="/sectors/families-carers" element={<SectorPage sectorKey="families-carers" />} />
+              <Route path="/resources" element={<ResourcesPage />} />
+              <Route path="/trust" element={<TrustPage />} />
+              <Route path="/kiosk" element={<KioskPage />} />
+              <Route path="/calm" element={<CalmRoutineComposer />} />
+              <Route path="/studio" element={<StudioWorkspace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </CalmStateProvider>
+      </PersonaProvider>
     </AudienceProvider>
   );
 }

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Play, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import { Eye, Play, RotateCcw, Sparkles, Volume2, Wind } from 'lucide-react';
 import { SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
 import { decodeKioskPayloadFromHash, type QrBridgePayload } from '../../utils/qrBridge';
+import { useCalmState } from '../../context/CalmStateContext';
 
 const DEFAULT_CARDS = [
   { label: 'I need help', phrase: 'I need help please', svgPath: '/symbols/spark_help.svg' },
@@ -13,7 +14,10 @@ const DEFAULT_CARDS = [
   { label: 'All done', phrase: 'I am finished with this now', svgPath: '/symbols/finish.svg' },
 ];
 
+const DISTRESS_PATTERN = /\b(stop|break|quiet|help|pain|sore|too much|overwhelmed|no)\b/i;
+
 export const KioskTalkerView: React.FC = () => {
+  const { recordStopTap, resetStopTaps } = useCalmState();
   const [hashStr, setHashStr] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.hash : ''
   );
@@ -31,6 +35,7 @@ export const KioskTalkerView: React.FC = () => {
 
   const [theme, setTheme] = useState<SymbolTheme>(qrSheet?.th || 'color');
   const [spoken, setSpoken] = useState<string>('Tap any card or sentence to speak aloud');
+  const [suggestCalmSpace, setSuggestCalmSpace] = useState<boolean>(false);
 
   useEffect(() => {
     if (qrSheet?.th) setTheme(qrSheet.th);
@@ -40,6 +45,14 @@ export const KioskTalkerView: React.FC = () => {
     const clean = phrase.replace(/\[[A-Z_]+\]/g, '').trim();
     if (!clean) return;
     setSpoken(clean);
+
+    if (DISTRESS_PATTERN.test(clean)) {
+      const repeated = recordStopTap();
+      if (repeated) {
+        setSuggestCalmSpace(true);
+      }
+    }
+
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(clean);
@@ -106,7 +119,7 @@ export const KioskTalkerView: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => setTheme(opt.id)}
-                  className={`rounded-lg px-2.5 py-1 transition ${
+                  className={`min-h-11 rounded-lg px-3 py-2 transition touch-manipulation ${
                     theme === opt.id
                       ? isHC
                         ? 'bg-[#FFF04B] text-black font-black'
@@ -137,6 +150,18 @@ export const KioskTalkerView: React.FC = () => {
             )}
 
             <Link
+              to="/calm"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                isHC
+                  ? 'border-[#FFF04B] text-[#FFF04B] hover:bg-neutral-900'
+                  : 'border-teal-700/60 bg-teal-950/70 text-teal-200 hover:bg-teal-900/70'
+              }`}
+            >
+              <Wind className="h-3.5 w-3.5" />
+              <span>Calm Space</span>
+            </Link>
+
+            <Link
               to="/studio"
               className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 isHC
@@ -148,6 +173,46 @@ export const KioskTalkerView: React.FC = () => {
             </Link>
           </div>
         </div>
+
+        {/* Gentle, opt-in Calm Space suggestion after repeated break/stop taps */}
+        {suggestCalmSpace && (
+          <div
+            role="status"
+            className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
+              isHC
+                ? 'border-[#FFF04B] bg-black text-[#FFF04B]'
+                : 'border-teal-600/60 bg-teal-950/80 text-teal-100'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 text-sm font-bold">
+              <Wind className="h-5 w-5 shrink-0 text-teal-300" />
+              <span>Need a quiet break or steady breathing?</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/calm"
+                onClick={() => resetStopTaps()}
+                className={`min-h-12 rounded-xl px-4 py-3 text-xs font-black inline-flex items-center justify-center transition touch-manipulation ${
+                  isHC
+                    ? 'bg-[#FFF04B] text-black'
+                    : 'bg-teal-500 text-slate-950 hover:bg-teal-400'
+                }`}
+              >
+                Open Calm Space
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setSuggestCalmSpace(false);
+                  resetStopTaps();
+                }}
+                className="min-h-12 rounded-xl px-4 py-3 text-xs font-bold opacity-80 hover:opacity-100 touch-manipulation"
+              >
+                Stay Here
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Live Speech Banner */}
         <div
@@ -165,7 +230,7 @@ export const KioskTalkerView: React.FC = () => {
             type="button"
             onClick={() => speak(spoken)}
             title="Repeat last phrase"
-            className={`shrink-0 rounded-xl p-2.5 transition ${
+            className={`min-h-12 min-w-12 shrink-0 rounded-xl p-3 flex items-center justify-center transition touch-manipulation ${
               isHC ? 'bg-black text-[#FFF04B]' : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
             }`}
           >

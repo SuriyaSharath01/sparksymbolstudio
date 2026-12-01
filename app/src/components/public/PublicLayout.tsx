@@ -7,8 +7,8 @@ import {
   BookOpen,
   Building2,
   FileCheck2,
-  WifiOff,
   ArrowUpRight,
+  Wind,
 } from 'lucide-react';
 import SparkLogo from '../SparkLogo';
 
@@ -16,7 +16,7 @@ interface PublicLayoutProps {
   children: React.ReactNode;
 }
 
-type MegaMenuKey = 'platform' | 'symbols' | 'sectors' | 'resources' | null;
+type MegaMenuKey = 'platform' | 'sectors' | null;
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
   const [openMenu, setOpenMenu] = useState<MegaMenuKey>(null);
@@ -30,38 +30,18 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 font-sans antialiased">
-      <div className="bg-slate-950 text-slate-200 text-xs border-b border-slate-800">
-        <div className="mx-auto max-w-7xl px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-medium">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
-            <span>
-              <strong>Unlimited Symbol Printing.</strong> No 100-symbol caps. No hidden royalty fees. CC BY-SA 4.0 &amp; OpenMoji ready.
-            </span>
-          </div>
-          <div className="flex items-center gap-4 text-slate-300">
-            <span className="inline-flex items-center gap-1">
-              <WifiOff className="h-3.5 w-3.5 text-amber-400" />
-              Zero-PII Offline PWA
-            </span>
-            <Link to="/trust" onClick={closeMenus} className="underline hover:text-white">
-              CQC &amp; AIS Step 6 Hub
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <header
         className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200"
         onMouseLeave={closeMenus}
       >
-        <div className="mx-auto max-w-7xl px-6 h-20 flex items-center justify-between gap-4">
-          <Link to="/" onClick={closeMenus} className="flex items-center gap-3 group">
-            <SparkLogo className="h-10 w-10 text-[#D45A1A] transition-transform group-hover:scale-105" />
+        <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/" onClick={closeMenus} className="flex items-center gap-2.5 group">
+            <SparkLogo className="h-8 w-8 text-[#D45A1A] transition-transform group-hover:scale-105" />
             <div>
-              <div className="text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+              <div className="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
                 Spark
               </div>
-              <div className="text-[11px] font-semibold text-slate-500 tracking-wide mt-0.5">
+              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
                 Accessible Communication OS
               </div>
             </div>
@@ -83,7 +63,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <ChevronDown className="h-4 w-4 opacity-70" />
               </button>
               {openMenu === 'platform' && (
-                <div className="absolute left-0 top-full mt-1 w-[460px] rounded-2xl bg-white p-5 shadow-xl border border-slate-200 grid grid-cols-1 gap-3">
+                <div className="absolute left-0 top-full mt-1 w-[420px] rounded-2xl bg-white p-4 shadow-xl border border-slate-200 grid grid-cols-1 gap-2">
                   <Link
                     to="/#live-demo"
                     onClick={closeMenus}
@@ -93,20 +73,20 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                     <div>
                       <div className="text-sm font-bold text-slate-900">Live Sentence Strip Demo</div>
                       <p className="text-xs text-slate-600 mt-0.5">
-                        Type any everyday sentence and test live symbol matching and UK speech right on the page.
+                        Test everyday symbol matching and UK speech right on the page.
                       </p>
                     </div>
                   </Link>
                   <Link
-                    to="/studio"
+                    to="/about-symbols"
                     onClick={closeMenus}
                     className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition"
                   >
                     <BookOpen className="h-5 w-5 text-slate-800 mt-0.5 shrink-0" />
                     <div>
-                      <div className="text-sm font-bold text-slate-900">Spark Studio Workspace</div>
+                      <div className="text-sm font-bold text-slate-900">About Symbols &amp; UK Duties</div>
                       <p className="text-xs text-slate-600 mt-0.5">
-                        Boards, Now/Next/Then sequences, Easy Read scrubbing, Resident DNA, A4/Pocket print, and Live Talker.
+                        Comprehension guidance, Equality Act 2010, and NHS Accessible Information Standard.
                       </p>
                     </div>
                   </Link>
@@ -117,61 +97,11 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   >
                     <ShieldCheck className="h-5 w-5 text-emerald-700 mt-0.5 shrink-0" />
                     <div>
-                      <div className="text-sm font-bold text-slate-900">Procurement, DPIA &amp; Governance</div>
+                      <div className="text-sm font-bold text-slate-900">Trust, CQC &amp; Governance</div>
                       <p className="text-xs text-slate-600 mt-0.5">
-                        Zero-PII offline storage, CQC Regulation 9 evidence export, AIS Step 6 tracking, and open .obf portability.
+                        Zero-PII offline storage, CQC Regulation 9 evidence, and open .obf portability.
                       </p>
                     </div>
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('symbols')}
-                onMouseEnter={() => setOpenMenu('symbols')}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                  location.pathname.startsWith('/about-symbols')
-                    ? 'bg-amber-50 text-[#D45A1A]'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-                }`}
-              >
-                <span>About Symbols</span>
-                <ChevronDown className="h-4 w-4 opacity-70" />
-              </button>
-              {openMenu === 'symbols' && (
-                <div className="absolute left-0 top-full mt-1 w-[460px] rounded-2xl bg-white p-5 shadow-xl border border-slate-200 grid grid-cols-1 gap-3">
-                  <Link
-                    to="/about-symbols"
-                    onClick={closeMenus}
-                    className="block p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <div className="text-sm font-bold text-slate-900">What Symbols Are &amp; Who Uses Them</div>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Supporting adults with learning disabilities, autism, aphasia, dyslexia, and English as an additional language.
-                    </p>
-                  </Link>
-                  <Link
-                    to="/about-symbols#non-reader-test"
-                    onClick={closeMenus}
-                    className="block p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <div className="text-sm font-bold text-slate-900">Non-Reader Comprehension Challenge</div>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Experience unfamiliar vocabulary first-hand and see how clear symbol support restores meaning.
-                    </p>
-                  </Link>
-                  <Link
-                    to="/about-symbols#clinical-rules"
-                    onClick={closeMenus}
-                    className="block p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <div className="text-sm font-bold text-slate-900">Good Symbol Practice &amp; UK Legal Duties</div>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Short sentence length, plain English, Equality Act 2010, and NHS Accessible Information Standard (AIS).
-                    </p>
                   </Link>
                 </div>
               )}
@@ -192,34 +122,34 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <ChevronDown className="h-4 w-4 opacity-70" />
               </button>
               {openMenu === 'sectors' && (
-                <div className="absolute left-0 top-full mt-1 w-[440px] rounded-2xl bg-white p-5 shadow-xl border border-slate-200 grid grid-cols-1 gap-2">
+                <div className="absolute left-0 top-full mt-1 w-[400px] rounded-2xl bg-white p-4 shadow-xl border border-slate-200 grid grid-cols-1 gap-1.5">
                   {[
                     {
                       to: '/sectors/adult-social-care',
                       title: 'Adult Social Care & Supported Living',
-                      desc: 'Care plans, hospital passports, daily routines, and CQC Regulation 9 / AIS Step 6 audit readiness.',
+                      desc: 'Care plans, hospital passports, routines, and CQC / AIS audit readiness.',
                     },
                     {
                       to: '/sectors/nhs-health',
                       title: 'NHS, Acute Care & Emergency',
-                      desc: 'Pain scales, clinical procedure explanations, sensory support, and low-stress patient communication.',
+                      desc: 'Pain scales, clear explanations, and low-stress patient support.',
                     },
                     {
                       to: '/sectors/send-education',
                       title: 'SEND & Inclusive Education',
-                      desc: 'Visual timetables, Now/Next/Then transitions, emotional regulation, and EAL vocabulary support.',
+                      desc: 'Visual timetables, transitions, emotional regulation, and EAL support.',
                     },
                     {
                       to: '/sectors/families-carers',
-                      title: 'Families, Carers & Independent Living',
-                      desc: 'Practical home routines, choice boards, and touch-to-speak talker boards without subscription lock-in.',
+                      title: 'Families, Carers & Home',
+                      desc: 'Everyday routines, choice boards, and talker boards without lock-in.',
                     },
                   ].map((item) => (
                     <Link
                       key={item.to}
                       to={item.to}
                       onClick={closeMenus}
-                      className="block p-3 rounded-xl hover:bg-slate-50 transition"
+                      className="block p-2.5 rounded-xl hover:bg-slate-50 transition"
                     >
                       <div className="text-sm font-bold text-slate-900">{item.title}</div>
                       <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
@@ -240,34 +170,30 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             >
               Resources
             </Link>
-
-            <Link
-              to="/trust"
-              onClick={closeMenus}
-              className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                location.pathname.startsWith('/trust')
-                  ? 'bg-amber-50 text-[#D45A1A]'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-              }`}
-            >
-              Trust &amp; CQC
-            </Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/calm"
+              onClick={closeMenus}
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-teal-600/30 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 transition"
+            >
+              <Wind className="h-4 w-4 text-teal-700" />
+              <span>Calm Space</span>
+            </Link>
             <Link
               to="/kiosk"
               onClick={closeMenus}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
             >
               <span>Kiosk Talker</span>
             </Link>
             <Link
               to="/studio"
               onClick={closeMenus}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D45A1A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#b94b13] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D45A1A] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#b94b13] transition"
             >
-              <span>Open Spark Studio</span>
+              <span>Open Studio</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -288,7 +214,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             </p>
             <div className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 text-[11px] text-emerald-300">
               <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
-              <span>Open Board Format (.obf) • Zero Lock-In</span>
+              <span>Open Board Format (.obf) • Zero-PII Offline PWA</span>
             </div>
           </div>
 
@@ -308,12 +234,12 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-1.5">
               <BookOpen className="h-3.5 w-3.5 text-[#E36C2B]" />
-              <span>Symbols &amp; Guidance</span>
+              <span>Symbols &amp; Calm Support</span>
             </h3>
             <ul className="space-y-2.5 text-xs">
+              <li><Link to="/calm" className="hover:text-white transition">Calm Space (Check-In &amp; Breathing)</Link></li>
               <li><Link to="/about-symbols" className="hover:text-white transition">What Symbols Are &amp; Who Uses Them</Link></li>
               <li><Link to="/about-symbols#non-reader-test" className="hover:text-white transition">Non-Reader Comprehension Test</Link></li>
-              <li><Link to="/about-symbols#clinical-rules" className="hover:text-white transition">Good Symbol Content &amp; Legal Duties</Link></li>
               <li><Link to="/resources" className="hover:text-white transition">Ready-Made Care &amp; Routine Packs</Link></li>
             </ul>
           </div>

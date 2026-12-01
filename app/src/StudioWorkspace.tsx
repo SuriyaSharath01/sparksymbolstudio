@@ -4,6 +4,9 @@ import type { CommunicationPassport, ReviewLog } from './types/passport';
 import { AISReviewBanner } from './components/passport/AISReviewBanner';
 import { exportCQCEvidence } from './utils/cqcExport';
 import { ParkItPocket } from './components/layout/ParkItPocket';
+import { SanctuaryDrawer } from './components/studio/SanctuaryDrawer';
+import { PatternInsights } from './components/studio/PatternInsights';
+import { useCalmState } from './context/CalmStateContext';
 import React,
   { useEffect,
   useMemo,
@@ -24,6 +27,7 @@ import {
   Download,
   Upload,
   Sparkles,
+  Wind,
 } from 'lucide-react';
 import { type FocusStep } from './components/FocusCard';
 import SparkLogo from './components/SparkLogo';
@@ -375,13 +379,24 @@ function StudioWorkspace() {
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<ResourceTemplateId>('now_next_then');
   const [printFormat, setPrintFormat] = useState<PrintFormat>('a4');
+  const [isSanctuaryOpen, setIsSanctuaryOpen] = useState<boolean>(false);
   const [lowArousalMode, setLowArousalMode] = useState<boolean>(false);
+  const { lowArousal: globalLowArousal } = useCalmState();
+  useEffect(() => {
+    if (globalLowArousal) {
+      setLowArousalMode(true);
+    }
+  }, [globalLowArousal]);
   useEffect(() => {
     document.body.classList.toggle('low-arousal', lowArousalMode);
   }, [lowArousalMode]);
   const [careInitials, setCareInitials] = useState<string>('');
   const [careReviewNote, setCareReviewNote] = useState<string>('Person-Centred Visual Support');
   const [selectedProfileId, setSelectedProfileId] = useState<string>('default');
+  const { setActiveProfileId } = useCalmState();
+  useEffect(() => {
+    setActiveProfileId(selectedProfileId);
+  }, [selectedProfileId, setActiveProfileId]);
   const [showGovernanceDrawer, setShowGovernanceDrawer] = useState<boolean>(false);
   const [aisReviewRecords, setAisReviewRecords] = useState<
     Record<string, { createdAt: string; lastReviewedAt: string | null; nextReviewDue: string; reviewLog: ReviewLog[] }>
@@ -608,6 +623,38 @@ function StudioWorkspace() {
       }))
     );
   };
+  const handlePrescribeCalmBoard = (triggerWindow: string) => {
+    const stamp = Date.now();
+    setSequenceMode('now_next_then');
+    setBoardTitle(`Pre-emptive Calm: ${triggerWindow}`);
+    setCareReviewNote(`Pre-emptive support generated for ${triggerWindow} distress risk.`);
+    setCustomBoard([
+      {
+        id: `pre_1_${stamp}`,
+        title: 'Quiet Break',
+        actionText: 'Step into a calmer, lower-noise space',
+        keywords: ['quiet', 'break', 'calm'],
+        imageSrc: '/symbols/spark-core/quiet_break.webp',
+      },
+      {
+        id: `pre_2_${stamp}`,
+        title: 'Steady Breath',
+        actionText: 'Slow breathing together at an unhurried pace',
+        keywords: ['breath', 'steady', 'calm'],
+        imageSrc: '/symbols/spark-core/feeling_much_better.webp',
+      },
+      {
+        id: `pre_3_${stamp}`,
+        title: 'Ask for Help',
+        actionText: 'Let a trusted support person know what helps next',
+        keywords: ['help', 'support', 'ask'],
+        imageSrc: '/symbols/spark-core/need_help_now.webp',
+      },
+    ]);
+    setActiveTab('templates');
+    setShowGovernanceDrawer(false);
+  };
+
   const loadSupportPack = (pack: SupportPackItem) => {
     setBoardTitle(pack.title);
     setCustomBoard(
@@ -1021,6 +1068,15 @@ function StudioWorkspace() {
                   <span>{lowArousalMode ? 'Low-Arousal: ON' : 'Low-Arousal'}</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => setIsSanctuaryOpen(true)}
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-extrabold text-teal-800 hover:bg-teal-100 transition-colors"
+                >
+                  <Wind className="h-3.5 w-3.5" />
+                  <span>Sanctuary</span>
+                </button>
+
                 <div className="relative shrink-0">
                   <button
                     type="button"
@@ -1161,6 +1217,11 @@ function StudioWorkspace() {
                   </div>
                 </div>
               </div>
+
+              <PatternInsights
+                activeProfileId={selectedProfileId}
+                onPrescribeCalmBoard={handlePrescribeCalmBoard}
+              />
 
               {showProfileCreator && (
                 <div className="rounded-xl border border-slate-300 bg-white p-4 space-y-3 shadow-xs">
@@ -1879,6 +1940,10 @@ function StudioWorkspace() {
       </section>
       <ParkItPocket />
       <OfflineStatusPanel />
+      <SanctuaryDrawer
+        isOpen={isSanctuaryOpen}
+        onClose={() => setIsSanctuaryOpen(false)}
+      />
     </div>
   );
 }
