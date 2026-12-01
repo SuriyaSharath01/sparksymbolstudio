@@ -285,6 +285,7 @@ const DEFAULT_SUPPORT_PROFILES: SupportProfileDNA[] = [
 import { getMulberryCatalog, loadOpenMojiCatalog, searchLocalSymbols } from './utils/symbolSearch';
 
 import { PersonaSwitcher } from './components/PersonaSwitcher';
+import { SymbolSearchSidebar } from './components/SymbolSearchSidebar';
 
 function StudioWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -294,6 +295,7 @@ function StudioWorkspace() {
   const [liveSearchResults, setLiveSearchResults] = useState<SymbolAsset[]>([]);
   const [isSearchingSymbols, setIsSearchingSymbols] = useState<boolean>(false);
   const [showLaunchpad, setShowLaunchpad] = useState<boolean>(false);
+  const [showEngineSidebar, setShowEngineSidebar] = useState<boolean>(true);
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
   const [showMoreToolsMenu, setShowMoreToolsMenu] = useState<boolean>(false);
   const [sequenceMode, setSequenceMode] = useState<'full' | 'now_next' | 'now_next_then'>('full');
@@ -992,6 +994,18 @@ function StudioWorkspace() {
                     <Search className="h-3.5 w-3.5" />
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowEngineSidebar((v) => !v)}
+                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition ${
+                    showEngineSidebar
+                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30'
+                      : 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-amber-400/50 hover:text-white'
+                  }`}
+                >
+                  <span>23k Search</span>
+                </button>
 
                 <button
                   type="button"
@@ -1775,6 +1789,22 @@ function StudioWorkspace() {
             </footer>
           )}
         </div>
+
+        {activeTab !== 'focus' && showEngineSidebar && (
+          <SymbolSearchSidebar
+            onClose={() => setShowEngineSidebar(false)}
+            onSelectSymbol={(item) => {
+              addTileToBoard({
+                id: item.id,
+                title: item.label,
+                actionText: item.label,
+                keywords: [item.label.toLowerCase()],
+                imageSrc: item.image_url,
+              });
+              setActiveTab('templates');
+            }}
+          />
+        )}
       </div>
 
       <section aria-label="Printable symbol cards" className="print-container">
