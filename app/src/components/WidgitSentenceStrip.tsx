@@ -1,7 +1,7 @@
 import { SymbolPointPopover, findSymbolMatches, type PointPopoverSymbol } from "./studio/SymbolPointPopover";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { usePersona } from "../context/PersonaContext";
-import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus } from "lucide-react";
+import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus, Mic } from "lucide-react";
 
 export interface StripSymbolItem {
   id: string;
@@ -19,6 +19,39 @@ interface WidgitSentenceStripProps {
   title?: string;
   symbols?: PointPopoverSymbol[];
   onSwapSymbol?: (index: number, symbol: PointPopoverSymbol) => void;
+}
+
+interface SpeechRecognitionResultLike {
+  readonly length: number;
+  readonly [index: number]: { readonly transcript: string };
+}
+
+interface SpeechRecognitionResultEvent extends Event {
+  readonly resultIndex: number;
+  readonly results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
+  onerror: ((event: Event) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+interface SpeechRecognitionWindow extends Window {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+}
+
+function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | undefined {
+  if (typeof window === "undefined") return undefined;
+  const speechWindow = window as SpeechRecognitionWindow;
+  return speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
 }
 
 type FitzgeraldCategory = "person" | "verb" | "noun" | "descriptor" | "social";
@@ -88,16 +121,31 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   const [fitzgeraldEnabled, setFitzgeraldEnabled] = useState(true);
   const [phraseInput, setPhraseInput] = useState("");
   const [hideAbstractWords, setHideAbstractWords] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const speechRecognitionConstructor = getSpeechRecognitionConstructor();
+
+  useEffect(() => {
+    return () => {
+      const recognition = recognitionRef.current;
+      if (!recognition) return;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.stop();
+      recognitionRef.current = null;
+    };
+  }, []);
 
   const formatWord = (raw: string) => {
     const clean = formatCleanSymbolLabel(raw);
     return isUppercase ? clean.toUpperCase() : clean;
   };
 
-  const handlePhraseSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const processPhrase = (phrase: string, clearInput = true) => {
     if (!onAddSymbol || !symbols.length) return;
-    const raw = phraseInput.trim().toLowerCase();
+    const raw = phrase.trim().toLowerCase();
     if (!raw) return;
 
     const SKIP_TOKENS = new Set([
@@ -156,7 +204,49 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
         window.setTimeout(() => onAddSymbol(sym), i * 20);
       }
     });
-    setPhraseInput("");
+    if (clearInput) setPhraseInput("");
+  };
+
+  const handlePhraseSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    processPhrase(phraseInput);
+  };
+
+  const handleVoiceCapture = () => {
+    if (!speechRecognitionConstructor || isListening) return;
+    const recognition = new speechRecognitionConstructor();
+    recognition.lang = "en-GB";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const result =
+        event.results[event.resultIndex] || event.results[event.results.length - 1];
+      const transcript = result?.[0]?.transcript.trim();
+      if (!transcript) {
+        setVoiceError("No speech was recognized. Try again or type a phrase.");
+        return;
+      }
+      setVoiceError("");
+      setPhraseInput(transcript);
+      processPhrase(transcript, false);
+    };
+    recognition.onerror = () => {
+      setVoiceError("Voice capture stopped. Try again or type a phrase.");
+      setIsListening(false);
+    };
+    recognition.onend = () => {
+      setIsListening(false);
+      recognitionRef.current = null;
+    };
+    recognitionRef.current = recognition;
+    setVoiceError("");
+    setIsListening(true);
+    try {
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setVoiceError("Voice capture could not start. Try typing a phrase.");
+    }
   };
 
   const handleReadAloud = () => {
@@ -271,23 +361,49 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
       )}
 
       {onAddSymbol && symbols.length > 0 && (
-        <form onSubmit={handlePhraseSubmit} className="mb-3 flex items-center gap-2">
-          <input
-            type="text"
-            value={phraseInput}
-            onChange={(e) => setPhraseInput(e.target.value)}
-            placeholder="Type words to auto-build symbols (e.g. want tea)..."
-            aria-label="Type words to build symbols"
-            className="h-8 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="inline-flex h-8 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Phrase</span>
-          </button>
-        </form>
+        <div className="mb-3">
+          <form onSubmit={handlePhraseSubmit} className="flex items-center gap-2">
+            <input
+              type="text"
+              value={phraseInput}
+              onChange={(e) => setPhraseInput(e.target.value)}
+              placeholder="Type words to auto-build symbols (e.g. want tea)..."
+              aria-label="Type words to build symbols"
+              className="h-8 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex h-8 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add Phrase</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleVoiceCapture}
+              disabled={!speechRecognitionConstructor || isListening}
+              title={
+                speechRecognitionConstructor
+                  ? "Capture a phrase using your voice"
+                  : "Voice capture is not supported in this browser"
+              }
+              aria-label="Voice capture"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Mic className="h-3.5 w-3.5" />
+              <span>Voice</span>
+            </button>
+          </form>
+          {isListening ? (
+            <p role="status" className="mt-1.5 text-xs font-semibold text-rose-700">
+              Listening… (speak keywords only, no names)
+            </p>
+          ) : voiceError ? (
+            <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-700">
+              {voiceError}
+            </p>
+          ) : null}
+        </div>
       )}
 
       {(() => {

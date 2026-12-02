@@ -286,3 +286,158 @@ body.low-arousal .bg-\[\#D45A1A\] {
     text-align: center;
   }
 }
+
+@media print {
+  .clinical-print-active main {
+    display: none !important;
+  }
+
+  .clinical-print-active[data-active-tab="studio"] .print-container,
+  .clinical-print-active[data-active-tab="easyread"] .print-container {
+    display: block !important;
+  }
+
+  .clinical-print-active .clinical-print-container {
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: -12mm !important;
+    padding: 12mm !important;
+    background: #ffffff !important;
+  }
+
+  .clinical-print-container .clinical-print-page,
+  .clinical-print-container .clinical-lanyard-page {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 273mm !important;
+    width: 100% !important;
+  }
+
+  .clinical-print-container .clinical-review-footer {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 1mm 3mm !important;
+    margin-top: auto !important;
+    padding: 2mm 0 0 !important;
+    border-top: 0.6pt solid #94a3b8 !important;
+    color: #475569 !important;
+    font-size: 7pt !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+  }
+
+  .clinical-print-container .print-grid.a4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .clinical-print-container .print-grid.pecs-5cm {
+    grid-template-columns: repeat(3, 50mm) !important;
+    grid-auto-rows: 50mm !important;
+    justify-content: start !important;
+    gap: 4mm !important;
+    width: 100% !important;
+  }
+
+  .clinical-print-container .pecs-card {
+    box-sizing: border-box !important;
+    width: 50mm !important;
+    height: 50mm !important;
+    min-height: 50mm !important;
+    max-width: 50mm !important;
+    overflow: hidden !important;
+    border: 0.8pt dashed #475569 !important;
+    border-radius: 0 !important;
+    padding: 2mm !important;
+  }
+
+  .clinical-print-container .pecs-card .print-card-visual {
+    width: 26mm !important;
+    height: 26mm !important;
+    flex: 0 0 auto !important;
+    margin: 0 0 1mm !important;
+  }
+
+  .clinical-print-container .pecs-card img,
+  .clinical-print-container .pecs-card svg {
+    max-width: 24mm !important;
+    max-height: 24mm !important;
+    margin: 0 !important;
+  }
+
+  .clinical-print-container .pecs-card h3 {
+    margin: 0 !important;
+    font-size: 8pt !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .clinical-print-container .print-grid.pocket.lanyard {
+    grid-template-columns: repeat(3, 58mm) !important;
+    grid-template-rows: repeat(2, 112mm) !important;
+    grid-auto-rows: 112mm !important;
+    justify-content: center !important;
+    gap: 4mm !important;
+    width: 100% !important;
+  }
+
+  .clinical-print-container .lanyard-card {
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 58mm !important;
+    height: 112mm !important;
+    min-height: 112mm !important;
+    border: 1.5pt dashed #475569 !important;
+    border-radius: 1mm !important;
+    padding: 10mm 4mm 4mm !important;
+    overflow: hidden !important;
+  }
+
+  .clinical-print-container .punch-hole-guide {
+    position: absolute !important;
+    top: 3.5mm !important;
+    left: 50% !important;
+    display: block !important;
+    width: 6mm !important;
+    height: 6mm !important;
+    border: 0.8pt dashed #475569 !important;
+    border-radius: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .clinical-print-container .lanyard-card .print-card-visual {
+    width: 32mm !important;
+    height: 32mm !important;
+    flex: 0 0 auto !important;
+    margin: 0 0 2mm !important;
+  }
+
+  .clinical-print-container .lanyard-card img,
+  .clinical-print-container .lanyard-card svg {
+    max-width: 30mm !important;
+    max-height: 30mm !important;
+    margin: 0 !important;
+  }
+
+  .clinical-print-container .lanyard-card h3 {
+    margin: 0 !important;
+    font-size: 12pt !important;
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .clinical-print-container .clinical-lanyard-page {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .clinical-print-container .clinical-lanyard-page.last-page {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+}

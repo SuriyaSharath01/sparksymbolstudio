@@ -18,12 +18,113 @@ export interface CurrentBoardDraft {
   cards: QuickCard[];
 }
 
+interface SharedBoardCard {
+  symbolId: string;
+  label: string;
+  imagePath: string;
+}
+
+interface SharedBoardPayload {
+  title: string;
+  cards: SharedBoardCard[];
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isCoreCardId(value: unknown): value is CoreCardId {
   return typeof value === 'string' && Object.hasOwn(CORE_CARDS, value);
+}
+
+function isShareableImagePath(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (value === '' ||
+      (value.startsWith('/') && !value.startsWith('//')) ||
+      /^https:\/\//i.test(value))
+  );
+}
+
+function isSharedBoardCard(value: unknown): value is SharedBoardCard {
+  return (
+    isRecord(value) &&
+    typeof value.symbolId === 'string' &&
+    value.symbolId.trim() !== '' &&
+    typeof value.label === 'string' &&
+    isShareableImagePath(value.imagePath)
+  );
+}
+
+function encodeBase64Url(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function decodeBase64Url(value: string): string {
+  if (!value || !/^[A-Za-z0-9_-]+$/.test(value)) {
+    throw new Error('The shared board link is invalid.');
+  }
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+  const binary = window.atob(padded);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
+
+export function encodeBoardShare(title: string, cards: QuickCard[]): string {
+  const payload: SharedBoardPayload = {
+    title,
+    cards: cards.map((card) => {
+      if (!isShareableImagePath(card.imageSrc)) {
+        throw new Error('A board image cannot be included in a share link.');
+      }
+      return {
+        symbolId: card.coreCardId || card.id,
+        label: card.title,
+        imagePath: card.imageSrc,
+      };
+    }),
+  };
+  return encodeBase64Url(JSON.stringify(payload));
+}
+
+export function decodeBoardShare(encoded: string): { title: string; cards: QuickCard[] } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(decodeBase64Url(encoded));
+  } catch {
+    throw new Error('The shared board link could not be decoded.');
+  }
+
+  if (!isRecord(parsed) || typeof parsed.title !== 'string' || !Array.isArray(parsed.cards)) {
+    throw new Error('The shared board link has an invalid format.');
+  }
+  const sharedCards = parsed.cards.filter(isSharedBoardCard);
+  if (sharedCards.length !== parsed.cards.length) {
+    throw new Error('The shared board link has an invalid format.');
+  }
+
+  return {
+    title: parsed.title,
+    cards: sharedCards.map((card, index) => {
+      const coreCardId = isCoreCardId(card.symbolId)
+        ? card.symbolId
+        : undefined;
+      return {
+        id: `${card.symbolId}-${index}`,
+        title: card.label,
+        actionText: card.label,
+        keywords: [],
+        imageSrc: card.imagePath,
+        ...(coreCardId ? { coreCardId } : {}),
+      };
+    }),
+  };
 }
 
 function isQuickCard(value: unknown): value is QuickCard {

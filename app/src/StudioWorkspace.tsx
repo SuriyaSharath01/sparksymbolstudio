@@ -24,6 +24,7 @@ import {
   Check,
   Pin,
   Trash2,
+  Share2,
   BookOpen,
   Download,
   Upload,
@@ -57,7 +58,9 @@ import { downloadOpenBoardFile, parseOpenBoardFile, type ObfExportTileInput } fr
 import {
   deleteCurrentDraft,
   deleteSavedBoard,
+  decodeBoardShare,
   draftMatchesSavedBoard,
+  encodeBoardShare,
   loadCurrentDraft,
   listSavedBoards,
   loadSavedBoard,
@@ -79,6 +82,10 @@ import {
   WANTS_BOARD_ITEMS,
 } from './data/studio-presets';
 import { CustomBoardWorkspace } from './components/studio/CustomBoardWorkspace';
+import {
+  ClinicalPrintModal,
+  type ClinicalPrintFormat,
+} from './components/studio/ClinicalPrintModal';
 import { StudioCanvasWorkspace } from './components/studio/StudioCanvasWorkspace';
 import { EasyReadWriterPanel } from './components/studio/EasyReadWriterPanel';
 import { RoutinePresetsPanel } from './components/studio/RoutinePresetsPanel';
@@ -90,8 +97,39 @@ import { FocusModeTab } from './components/studio/FocusModeTab';
 import { SocialStoriesTab } from './components/studio/SocialStoriesTab';
 export type { QuickCard } from './data/studio-presets';
 export type AppTab = 'templates' | 'studio' | 'easyread' | 'packs' | 'wants' | 'community' | 'anchors' | 'focus' | 'stories' | 'media';
-type PrintFormat = 'a4' | 'pocket';
 const DEFAULT_BOARD_TITLE = 'Now / Next / Then Strip';
+
+function getStaffPrintIdentity(): string {
+  try {
+    const raw = window.localStorage.getItem('spark_staff_session');
+    if (!raw) return 'Care Team';
+    const session: unknown = JSON.parse(raw);
+    if (typeof session !== 'object' || session === null || Array.isArray(session)) {
+      return 'Care Team';
+    }
+    const fields = session as { name?: unknown; role?: unknown };
+    const name = typeof fields.name === 'string' ? fields.name.trim() : '';
+    const role = typeof fields.role === 'string' ? fields.role.trim() : '';
+    return name && role ? `${name} · ${role}` : 'Care Team';
+  } catch {
+    return 'Care Team';
+  }
+}
+
+function addCalendarMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  const day = result.getDate();
+  result.setDate(1);
+  result.setMonth(result.getMonth() + months);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(day, lastDay));
+  return result;
+}
+
+function formatClinicalDate(date: Date): string {
+  return date.toLocaleDateString('en-GB');
+}
+
 interface ResourceTemplate {
   id: ResourceTemplateId;
   name: string;
@@ -406,7 +444,19 @@ function StudioWorkspace() {
   const [topSearch, setTopSearch] = useState<string>('');
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<ResourceTemplateId>('now_next_then');
-  const [printFormat, setPrintFormat] = useState<PrintFormat>('a4');
+  const [printFormat, setPrintFormat] = useState<ClinicalPrintFormat>('a4');
+  const [isClinicalPrintModalOpen, setIsClinicalPrintModalOpen] = useState(false);
+  const [pendingPrintFormat, setPendingPrintFormat] =
+    useState<ClinicalPrintFormat>('a4');
+  const [printHeaderTitle, setPrintHeaderTitle] = useState<string | null>(null);
+  const [includeClinicalReviewFooter, setIncludeClinicalReviewFooter] = useState(true);
+  const [isClinicalPrintActive, setIsClinicalPrintActive] = useState(false);
+  const [clinicalPrintCreatedDate, setClinicalPrintCreatedDate] = useState('');
+  const [clinicalFooterDetails, setClinicalFooterDetails] = useState<{
+    preparedBy: string;
+    created: string;
+    reviewDue: string;
+  } | null>(null);
   const [isSanctuaryOpen, setIsSanctuaryOpen] = useState<boolean>(false);
   const [lowArousalMode, setLowArousalMode] = useState<boolean>(false);
   const { lowArousal: globalLowArousal } = useCalmState();
@@ -425,6 +475,12 @@ function StudioWorkspace() {
   useEffect(() => {
     setActiveProfileId(selectedProfileId);
   }, [selectedProfileId, setActiveProfileId]);
+  useEffect(() => {
+    if (!isClinicalPrintActive) return;
+    const handleAfterPrint = () => setIsClinicalPrintActive(false);
+    window.addEventListener('afterprint', handleAfterPrint, { once: true });
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, [isClinicalPrintActive]);
   const [showGovernanceDrawer, setShowGovernanceDrawer] = useState<boolean>(false);
   const [aisReviewRecords, setAisReviewRecords] = useState<
     Record<string, { createdAt: string; lastReviewedAt: string | null; nextReviewDue: string; reviewLog: ReviewLog[] }>
@@ -542,6 +598,8 @@ function StudioWorkspace() {
   const [showSavedBoards, setShowSavedBoards] = useState<boolean>(false);
   const [savedBoardError, setSavedBoardError] = useState<string>('');
   const [savedConfirmationAt, setSavedConfirmationAt] = useState<number | null>(null);
+  const [shareLinkCopiedAt, setShareLinkCopiedAt] = useState<number | null>(null);
+  const [shareLinkError, setShareLinkError] = useState<string>('');
   const [isDraftReady, setIsDraftReady] = useState<boolean>(false);
   const [hasRestoredDraft, setHasRestoredDraft] = useState<boolean>(false);
   const pinnedBoards = useMemo(
@@ -570,25 +628,51 @@ function StudioWorkspace() {
       storageError = error instanceof Error ? error.message : 'Could not load saved boards.';
     }
 
-    try {
-      const draft = loadCurrentDraft();
-      const hasDraftContent = draft !== null && (
-        draft.cards.length > 0 || draft.title.trim() !== DEFAULT_BOARD_TITLE
-      );
-      if (draft && hasDraftContent) {
-        const lastSavedBoard = boards[0];
-        setBoardTitle(draft.title);
-        setCustomBoard(draft.cards);
-        setHasRestoredDraft(
-          !lastSavedBoard || !draftMatchesSavedBoard(draft, lastSavedBoard)
+    let sharedBoardLoaded = false;
+    const sharedBoardHash = window.location.hash.startsWith('#board=')
+      ? window.location.hash.slice('#board='.length)
+      : null;
+    if (sharedBoardHash !== null) {
+      try {
+        const sharedBoard = decodeBoardShare(sharedBoardHash);
+        setBoardTitle(sharedBoard.title);
+        setCustomBoard(sharedBoard.cards);
+        setActiveTab('templates');
+        setHasRestoredDraft(false);
+        sharedBoardLoaded = true;
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${window.location.search}`
         );
+      } catch (error) {
+        storageError = error instanceof Error
+          ? error.message
+          : 'Could not load the shared board link.';
       }
-    } catch (error) {
-      storageError = error instanceof Error ? error.message : 'Could not restore the current draft.';
-    } finally {
-      if (storageError) setSavedBoardError(storageError);
-      setIsDraftReady(true);
     }
+
+    if (!sharedBoardLoaded) {
+      try {
+        const draft = loadCurrentDraft();
+        const hasDraftContent = draft !== null && (
+          draft.cards.length > 0 || draft.title.trim() !== DEFAULT_BOARD_TITLE
+        );
+        if (draft && hasDraftContent) {
+          const lastSavedBoard = boards[0];
+          setBoardTitle(draft.title);
+          setCustomBoard(draft.cards);
+          setHasRestoredDraft(
+            !lastSavedBoard || !draftMatchesSavedBoard(draft, lastSavedBoard)
+          );
+        }
+      } catch (error) {
+        storageError = error instanceof Error ? error.message : 'Could not restore the current draft.';
+      }
+    }
+
+    if (storageError) setSavedBoardError(storageError);
+    setIsDraftReady(true);
   }, []);
   useEffect(() => {
     if (!isDraftReady) return;
@@ -615,6 +699,11 @@ function StudioWorkspace() {
     const timer = window.setTimeout(() => setSavedConfirmationAt(null), 1600);
     return () => window.clearTimeout(timer);
   }, [savedConfirmationAt]);
+  useEffect(() => {
+    if (shareLinkCopiedAt === null) return;
+    const timer = window.setTimeout(() => setShareLinkCopiedAt(null), 2000);
+    return () => window.clearTimeout(timer);
+  }, [shareLinkCopiedAt]);
   useEffect(() => {
     try {
       localStorage.setItem('carecomm_board_title', boardTitle);
@@ -895,6 +984,23 @@ function StudioWorkspace() {
       setShowSavedBoards(true);
     }
   };
+  const handleShareBoard = async () => {
+    try {
+      const encoded = encodeBoardShare(boardTitle, customBoard);
+      const shareUrl = `${window.location.origin}/studio#board=${encoded}`;
+      if (!window.navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable in this browser.');
+      }
+      await window.navigator.clipboard.writeText(shareUrl);
+      setShareLinkError('');
+      setShareLinkCopiedAt(Date.now());
+    } catch (error) {
+      setShareLinkCopiedAt(null);
+      setShareLinkError(
+        error instanceof Error ? error.message : 'Could not copy the share link.'
+      );
+    }
+  };
   const handleLoadSavedBoard = (id: string) => {
     try {
       const board = loadSavedBoard(id);
@@ -957,11 +1063,34 @@ function StudioWorkspace() {
     }
     setShowSavedBoards((visible) => !visible);
   };
-  const triggerPrint = (format: PrintFormat) => {
+  const triggerPrint = (format: ClinicalPrintFormat) => {
+    setPendingPrintFormat(format);
+    setPrintHeaderTitle(null);
+    setIsClinicalPrintModalOpen(true);
+  };
+  const handlePrintSheetNow = (
+    format: ClinicalPrintFormat,
+    includeFooter: boolean,
+    title: string
+  ) => {
     setPrintFormat(format);
-    window.setTimeout(() => {
-      window.print();
-    }, 80);
+    setPrintHeaderTitle(title);
+    setIncludeClinicalReviewFooter(includeFooter);
+    const created = new Date();
+    const createdDate = formatClinicalDate(created);
+    setClinicalPrintCreatedDate(createdDate);
+    if (includeFooter) {
+      setClinicalFooterDetails({
+        preparedBy: getStaffPrintIdentity(),
+        created: createdDate,
+        reviewDue: formatClinicalDate(addCalendarMonths(created, 3)),
+      });
+    } else {
+      setClinicalFooterDetails(null);
+    }
+    setIsClinicalPrintModalOpen(false);
+    setIsClinicalPrintActive(true);
+    window.setTimeout(() => window.print(), 100);
   };
   const handleExportObf = () => {
     const gridTiles: ObfExportTileInput[] =
@@ -1033,6 +1162,94 @@ function StudioWorkspace() {
       coreCardId: s.coreCardId,
     }));
   }, [activeTab, customBoard, activeTemplate, activePreset, activeStory, sentenceStripItems]);
+  const defaultPrintTitle =
+    (activeTab === 'templates' || activeTab === 'packs') && customBoard.length > 0
+      ? boardTitle
+      : activeTab === 'stories'
+        ? activeStory?.title || 'Social Stories'
+        : activeTab === 'anchors'
+          ? 'Core Anchor Cards'
+          : activeTab === 'wants'
+            ? 'Choice Board'
+            : activeTab === 'templates' && sentenceStripItems.length > 0
+              ? 'Communication Sentence Strip'
+              : activePreset.name;
+  const printCards =
+    sequenceMode === 'now_next'
+      ? cardsForPrint.slice(0, 2)
+      : sequenceMode === 'now_next_then'
+        ? cardsForPrint.slice(0, 3)
+        : cardsForPrint;
+  const lanyardCardPages: (typeof cardsForPrint)[] = [];
+  for (let index = 0; index < printCards.length; index += 6) {
+    lanyardCardPages.push(printCards.slice(index, index + 6));
+  }
+  const renderPrintCards = (
+    cards: typeof cardsForPrint,
+    indexOffset = 0
+  ) =>
+    cards.map((card, index) => {
+      const cardIndex = index + indexOffset;
+      const seqBadge =
+        sequenceMode === 'now_next'
+          ? cardIndex === 0
+            ? 'NOW'
+            : 'NEXT'
+          : sequenceMode === 'now_next_then'
+            ? cardIndex === 0
+              ? 'NOW'
+              : cardIndex === 1
+                ? 'NEXT'
+                : 'THEN'
+            : null;
+      const cardFormatClass =
+        printFormat === 'lanyard'
+          ? 'lanyard-card'
+          : printFormat === 'pecs-5cm'
+            ? 'pecs-card'
+            : '';
+      return (
+        <div key={`print_${card.id}`} className={`print-card ${cardFormatClass}`}>
+          {printFormat === 'lanyard' && (
+            <span className="punch-hole-guide" aria-hidden="true" />
+          )}
+          {seqBadge && (
+            <div className="mb-1.5 text-[11px] font-black tracking-wider text-slate-900 uppercase">
+              {seqBadge}
+            </div>
+          )}
+          <div className="print-card-visual mb-3 flex h-32 w-32 items-center justify-center">
+            <SymbolTileVisual
+              src={card.imageSrc}
+              alt={card.title}
+              label={card.title}
+              coreCardId={card.coreCardId}
+              sizeClass="h-32 w-32"
+            />
+          </div>
+          <h3>{card.title}</h3>
+          {!seqBadge &&
+            card.subtitle &&
+            !/^STEP\s+\d+$/i.test(card.subtitle.trim()) &&
+            sequenceMode !== 'now_next' &&
+            sequenceMode !== 'now_next_then' && <p>{card.subtitle}</p>}
+        </div>
+      );
+    });
+  const renderClinicalReviewFooter = () =>
+    includeClinicalReviewFooter && clinicalFooterDetails ? (
+      <footer className="clinical-review-footer" aria-label="Clinical review schedule">
+        <span>Prepared by: {clinicalFooterDetails.preparedBy}</span>
+        <span aria-hidden="true">·</span>
+        <span>Created: {clinicalFooterDetails.created}</span>
+        <span aria-hidden="true">·</span>
+        <span>Review Due: {clinicalFooterDetails.reviewDue} (+3 months)</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Trigger review earlier if support needs, health, or environment change.
+        </span>
+      </footer>
+    ) : null;
   const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     const requestedTab = searchParams.get("tab") as AppTab | null;
@@ -1107,7 +1324,11 @@ function StudioWorkspace() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
   return (
-    <div data-active-tab={activeTab} data-low-arousal={lowArousalMode ? "true" : "false"} className={`flex h-screen flex-col overflow-hidden text-slate-900 transition-colors print:block print:h-auto print:overflow-visible ${lowArousalMode ? "bg-[#eef2ef]" : "bg-[#f4f5f7]"}`}>
+    <div
+      data-active-tab={activeTab}
+      data-low-arousal={lowArousalMode ? "true" : "false"}
+      className={`flex h-screen flex-col overflow-hidden text-slate-900 transition-colors print:block print:h-auto print:overflow-visible ${lowArousalMode ? "bg-[#eef2ef]" : "bg-[#f4f5f7]"} ${isClinicalPrintActive ? 'clinical-print-active' : ''}`}
+    >
       {/* Slim Single-Row Studio Top Bar */}
       <header className="no-print relative z-30 shrink-0">
         <div className="hidden">
@@ -1277,7 +1498,7 @@ function StudioWorkspace() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => { setShowExportMenu(false); triggerPrint('pocket'); }}
+                          onClick={() => { setShowExportMenu(false); triggerPrint('lanyard'); }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
                         >
                           <Printer className="h-3.5 w-3.5 text-slate-600" />
@@ -1375,6 +1596,28 @@ function StudioWorkspace() {
               )}
               <span className={savedConfirmationAt !== null ? 'inline' : 'hidden sm:inline'}>
                 {savedConfirmationAt !== null ? 'Saved' : 'Save Board'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={handleShareBoard}
+              aria-live="polite"
+              title={shareLinkError || 'Copy a zero-server share link'}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition ${
+                shareLinkCopiedAt !== null
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : shareLinkError
+                    ? 'border-red-300 bg-red-50 text-red-800'
+                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className={shareLinkCopiedAt !== null || shareLinkError ? 'inline' : 'hidden sm:inline'}>
+                {shareLinkCopiedAt !== null
+                  ? 'Link copied!'
+                  : shareLinkError
+                    ? 'Copy failed'
+                    : 'Share Link'}
               </span>
             </button>
             <div className="relative">
@@ -1509,7 +1752,7 @@ function StudioWorkspace() {
                       type="button"
                       onClick={() => {
                         setShowExportMenu(false);
-                        triggerPrint('pocket');
+                        triggerPrint('lanyard');
                       }}
                       className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
                     >
@@ -2315,75 +2558,61 @@ function StudioWorkspace() {
         )}
       </div>
 
-      <section aria-label="Printable symbol cards" className="print-container">
-        <div className="print-header">
-          <h1>
-            {(activeTab === 'templates' || activeTab === 'packs') && customBoard.length > 0
-              ? boardTitle
-              : activeTab === 'stories'
-                ? activeStory?.title || 'Social Stories'
-                : activeTab === 'anchors'
-                  ? 'Core Anchor Cards'
-                  : activeTab === 'wants'
-                    ? 'Choice Board'
-                    : activeTab === "templates" && sentenceStripItems.length > 0
-                      ? "Communication Sentence Strip"
-                      : activePreset.name}
-          </h1>
-          <p>
-            {printFormat === 'pocket' ? 'Pocket Symbol Cards' : 'A4 Symbol Support Sheet'}
-            {careInitials.trim() ? ` • Prepared for: ${careInitials.trim()}` : ''}
-            {careReviewNote.trim() ? ` • ${careReviewNote.trim()}` : ''}
-            {` • ${new Date().toLocaleDateString('en-GB')}`}
-          </p>
-        </div>
-        <div
-          className={
-            printFormat === 'pocket' ? 'print-grid pocket' : 'print-grid'
-          }
-        >
-          {(sequenceMode === 'now_next'
-            ? cardsForPrint.slice(0, 2)
-            : sequenceMode === 'now_next_then'
-              ? cardsForPrint.slice(0, 3)
-              : cardsForPrint
-          ).map((card, idx) => {
-            const seqBadge =
-              sequenceMode === 'now_next'
-                ? idx === 0
-                  ? 'NOW'
-                  : 'NEXT'
-                : sequenceMode === 'now_next_then'
-                  ? idx === 0
-                    ? 'NOW'
-                    : idx === 1
-                      ? 'NEXT'
-                      : 'THEN'
-                  : null;
-            return (
-              <div key={`print_${card.id}`} className="print-card">
-                {seqBadge && (
-                  <div className="mb-1.5 text-[11px] font-black tracking-wider text-slate-900 uppercase">
-                    {seqBadge}
-                  </div>
-                )}
-                <div className="mb-3 flex h-32 w-32 items-center justify-center">
-                  <SymbolTileVisual
-                    src={card.imageSrc}
-                    alt={card.title}
-                    label={card.title}
-                    coreCardId={card.coreCardId}
-                    sizeClass="h-32 w-32"
-                  />
-                </div>
-                <h3>{card.title}</h3>
-                {!seqBadge && card.subtitle && !/^STEP\s+\d+$/i.test(card.subtitle.trim()) && sequenceMode !== 'now_next' && sequenceMode !== 'now_next_then' && (
-                  <p>{card.subtitle}</p>
-                )}
+      {isClinicalPrintModalOpen && (
+        <ClinicalPrintModal
+          initialFormat={pendingPrintFormat}
+          initialTitle={defaultPrintTitle}
+          onClose={() => setIsClinicalPrintModalOpen(false)}
+          onPrint={handlePrintSheetNow}
+        />
+      )}
+      <section
+        aria-label="Printable symbol cards"
+        className={`print-container clinical-print-container ${printFormat}`}
+      >
+        {printFormat === 'lanyard' ? (
+          lanyardCardPages.map((pageCards, pageIndex) => (
+            <div
+              key={`lanyard-page-${pageIndex}`}
+              className={`clinical-lanyard-page ${
+                pageIndex === lanyardCardPages.length - 1 ? 'last-page' : ''
+              }`}
+            >
+              <div className="print-header">
+                <h1>{printHeaderTitle ?? defaultPrintTitle}</h1>
+                <p>
+                  Pocket Lanyard Cards · {clinicalPrintCreatedDate}
+                </p>
               </div>
-            );
-          })}
-        </div>
+              <div className="print-grid pocket lanyard">
+                {renderPrintCards(pageCards, pageIndex * 6)}
+              </div>
+              {renderClinicalReviewFooter()}
+            </div>
+          ))
+        ) : (
+          <div className="clinical-print-page">
+            <div className="print-header">
+              <h1>{printHeaderTitle ?? defaultPrintTitle}</h1>
+              <p>
+                {printFormat === 'pecs-5cm'
+                  ? '5cm × 5cm PECS / Velcro Squares'
+                  : 'A4 Wall Sheet'}{' '}
+                · {clinicalPrintCreatedDate}
+              </p>
+            </div>
+            <div
+              className={
+                printFormat === 'pecs-5cm'
+                  ? 'print-grid pecs-5cm'
+                  : 'print-grid a4'
+              }
+            >
+              {renderPrintCards(printCards)}
+            </div>
+            {renderClinicalReviewFooter()}
+          </div>
+        )}
       </section>
       <SanctuaryDrawer
         isOpen={isSanctuaryOpen}
