@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { buildKioskQrUrl, generateQrDataUrl } from '../../utils/qrBridge';
 
 export interface HospitalPassportData {
   communication: string;
@@ -71,27 +72,79 @@ export const HospitalGrabSheet: React.FC<HospitalGrabSheetProps> = ({
   createdDate,
   data,
 }) => {
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+
+  const paramedicQrUrl = buildKioskQrUrl({
+    t: title || 'Hospital Communication Passport',
+    sub: 'paramedic-triage',
+    th: 'high-contrast',
+    l: [],
+    c: [
+      { w: 'Yes', s: '/symbols/spark-core/yes.svg' },
+      { w: 'No', s: '/symbols/spark-core/no.svg' },
+      { w: 'Pain', s: '/symbols/spark_pain_scale.svg' },
+      { w: 'Toilet', s: '/symbols/spark-core/toilet.webp' },
+      { w: 'Help', s: '/symbols/spark-core/help.svg' },
+      { w: 'Finished', s: '/symbols/finish.svg' },
+    ],
+  });
+
+  useEffect(() => {
+    let active = true;
+    generateQrDataUrl(paramedicQrUrl)
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [paramedicQrUrl]);
+
   return (
     <div className="hospital-grab-sheet space-y-4 text-slate-950">
       <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-slate-900 bg-slate-50 px-4 py-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src="/symbols/spark-core/hospital.webp"
             alt="Hospital Passport"
             className="h-12 w-12 object-contain shrink-0"
           />
-          <div>
+          <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-widest text-[#B84710]">
               Urgent Transfer &amp; Triage Grab Sheet · NHS Accessible Information Standard
             </p>
             <h1 className="text-xl font-black tracking-tight text-slate-950">
               {title || 'Hospital Communication Passport'}
             </h1>
+            <p className="mt-0.5 text-[11px] font-bold text-slate-600">
+              Zero-PII Clinical Handover · {createdDate}
+            </p>
           </div>
         </div>
-        <div className="text-right text-[11px] font-bold text-slate-600 shrink-0">
-          <div>Zero-PII Clinical Handover</div>
-          <div>{createdDate}</div>
+
+        {/* Top-Right Paramedic Scan-to-Talk QR Bridge */}
+        <div className="flex items-center gap-2.5 rounded-xl border-2 border-slate-900 bg-white px-2.5 py-2 shrink-0">
+          {qrDataUrl && (
+            <img
+              src={qrDataUrl}
+              alt="Scan for Paramedic Critical A&E Talker"
+              className="h-16 w-16 shrink-0 [image-rendering:pixelated]"
+            />
+          )}
+          <div className="text-left leading-tight">
+            <div className="text-[10px] font-black uppercase tracking-wider text-slate-950">
+              Scan to Talk
+            </div>
+            <div className="mt-0.5 text-[10px] font-bold text-[#B84710]">
+              A&amp;E Critical Board
+            </div>
+            <div className="mt-0.5 text-[9px] font-semibold text-slate-500">
+              EN · PL · RO · PA
+              <br />
+              Zero-PII · Offline
+            </div>
+          </div>
         </div>
       </div>
 
@@ -127,8 +180,9 @@ export const HospitalGrabSheet: React.FC<HospitalGrabSheetProps> = ({
       </div>
 
       <div className="rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-[11px] font-semibold text-slate-700">
-        <strong>Ward &amp; Paramedic Note:</strong> Keep this laminated sheet visible at bedside or
-        on wheelchair/mobility bag. Pair with verbal handover from accompanying support staff.
+        <strong>Ward &amp; Paramedic Note:</strong> Scan the top-right QR code with any phone for
+        instant high-contrast touch-to-speak A&amp;E triage symbols (Yes, No, Pain, Toilet, Help,
+        Finished) with home-language voice support.
       </div>
     </div>
   );

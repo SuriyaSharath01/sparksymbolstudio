@@ -52,6 +52,7 @@ function decodeBase64Url(encoded: string): string {
 export function buildKioskQrUrl(payload: QrBridgePayload, origin?: string): string {
   const safePayload: QrBridgePayload = {
     t: (payload.t || 'Spark Sheet').slice(0, 48),
+    sub: payload.sub ? payload.sub.slice(0, 64) : undefined,
     th: payload.th && payload.th !== 'color' ? payload.th : undefined,
     l: (payload.l || []).slice(0, 4).map((line) => line.slice(0, 95)),
     c: (payload.c || []).slice(0, 8).map((item) => ({
