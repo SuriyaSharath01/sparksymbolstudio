@@ -97,7 +97,7 @@ const HERO_VERIFIED_FALLBACKS: Record<string, string> = {
   go: '/symbols/spark-core/go.webp',
   drink: '/symbols/spark-core/drink.webp',
   eat: '/symbols/spark-core/eat.webp',
-  wash: '/symbols/spark-core/handwashing.webp',
+  wash: '/symbols/spark-core/wash.webp',
   hands: '/symbols/spark-core/handwashing.webp',
   breakfast: '/symbols/spark-core/breakfast.webp',
   water: '/symbols/spark-core/water.webp',
@@ -315,7 +315,7 @@ export const LandingPage: React.FC = () => {
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">
                 Everything UK care homes, NHS Speech &amp; Language teams, and schools rely on from
-                Widgit-style symbol software—rebuilt as an instant browser studio for A4 boards,
+                traditional desktop symbol software—rebuilt as an instant browser studio for A4 boards,
                 Symbol Writer sheets, and pocket lanyard cards.
               </p>
 

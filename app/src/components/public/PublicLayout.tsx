@@ -316,16 +316,17 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             </div>
           </Link>
 
-          {/* Primary Hover Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+          {/* Primary Icon Hover Navigation */}
+          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1">
             {(
               [
-                { key: 'studio', label: 'Studio & Tools' },
-                { key: 'sectors', label: 'Sectors' },
-                { key: 'symbols', label: 'About Symbols' },
-                { key: 'resources', label: 'Guides & Packs' },
+                { key: 'studio', label: 'Studio', icon: LayoutGrid },
+                { key: 'sectors', label: 'Sectors', icon: Building2 },
+                { key: 'symbols', label: 'Symbols', icon: Sparkles },
+                { key: 'resources', label: 'Guides & Packs', icon: FolderOpen },
               ] as const
             ).map((item) => {
+              const Icon = item.icon;
               const isOpen = openMenu === item.key;
               return (
                 <button
@@ -335,15 +336,16 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   onFocus={() => handleOpenMenu(item.key)}
                   onClick={() => setOpenMenu((prev) => (prev === item.key ? null : item.key))}
                   aria-expanded={isOpen}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide transition ${
                     isOpen
                       ? 'bg-white/10 text-amber-300'
                       : 'text-slate-200 hover:bg-white/5 hover:text-white'
                   }`}
                 >
+                  <Icon className={`h-3.5 w-3.5 ${isOpen ? 'text-amber-400' : 'text-amber-400/80'}`} />
                   <span>{item.label}</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    className={`h-3 w-3 transition-transform duration-200 ${
                       isOpen ? 'rotate-180 text-amber-400' : 'text-slate-400'
                     }`}
                   />
@@ -353,9 +355,10 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             <Link
               to="/trust"
               onMouseEnter={() => setOpenMenu(null)}
-              className="rounded-lg px-3.5 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
             >
-              Trust &amp; CQC
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Trust &amp; CQC</span>
             </Link>
           </nav>
 
@@ -393,6 +396,42 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+        </div>
+
+        {/* Compact Hover Bar for Narrow Viewports */}
+        <div className="flex md:hidden items-center gap-1 overflow-x-auto border-t border-white/10 px-4 py-1.5">
+          {(
+            [
+              { key: 'studio', label: 'Studio', icon: LayoutGrid },
+              { key: 'sectors', label: 'Sectors', icon: Building2 },
+              { key: 'symbols', label: 'Symbols', icon: Sparkles },
+              { key: 'resources', label: 'Packs', icon: FolderOpen },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const isOpen = openMenu === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onMouseEnter={() => handleOpenMenu(item.key)}
+                onClick={() => setOpenMenu((prev) => (prev === item.key ? null : item.key))}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition ${
+                  isOpen ? 'bg-white/15 text-amber-300' : 'text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                <Icon className="h-3 w-3 text-amber-400" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <Link
+            to="/trust"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:bg-white/5"
+          >
+            <ShieldCheck className="h-3 w-3 text-emerald-400" />
+            <span>Trust &amp; CQC</span>
+          </Link>
         </div>
 
         {/* Full-Width Hover Mega-Menu Panel */}
