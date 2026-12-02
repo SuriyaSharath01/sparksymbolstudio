@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Printer, X } from 'lucide-react';
+import { Printer, ShieldCheck, X } from 'lucide-react';
+import {
+  DEFAULT_HOSPITAL_PASSPORT,
+  type HospitalPassportData,
+} from './HospitalGrabSheet';
 
-export type ClinicalPrintFormat = 'a4' | 'lanyard' | 'pecs-5cm';
+export type ClinicalPrintFormat = 'a4' | 'lanyard' | 'pecs-5cm' | 'hospital-passport';
 
 interface ClinicalPrintModalProps {
   initialFormat: ClinicalPrintFormat;
@@ -10,7 +14,8 @@ interface ClinicalPrintModalProps {
   onPrint: (
     format: ClinicalPrintFormat,
     includeClinicalReviewFooter: boolean,
-    title: string
+    title: string,
+    passportData?: HospitalPassportData
   ) => void;
 }
 
@@ -34,6 +39,11 @@ const PRINT_FORMATS: {
     title: '5cm × 5cm PECS / Velcro Squares',
     description: 'True-size square tiles with dashed cut-lines.',
   },
+  {
+    id: 'hospital-passport',
+    title: 'Hospital Passport (A4 Grab Sheet)',
+    description: '1-page NHS AIS emergency handover for Communication, Sensory, Pain & Diet.',
+  },
 ];
 
 export function ClinicalPrintModal({
@@ -45,6 +55,9 @@ export function ClinicalPrintModal({
   const [format, setFormat] = useState<ClinicalPrintFormat>(initialFormat);
   const [title, setTitle] = useState(initialTitle);
   const [includeClinicalReviewFooter, setIncludeClinicalReviewFooter] = useState(true);
+  const [passportData, setPassportData] = useState<HospitalPassportData>({
+    ...DEFAULT_HOSPITAL_PASSPORT,
+  });
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -54,9 +67,19 @@ export function ClinicalPrintModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const handleSelectFormat = (nextFormat: ClinicalPrintFormat) => {
+    setFormat(nextFormat);
+    if (
+      nextFormat === 'hospital-passport' &&
+      (title === 'Now / Next / Then Strip' || title === 'Untitled Communication Board')
+    ) {
+      setTitle('Hospital Communication Passport');
+    }
+  };
+
   return (
     <div
-      className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm overflow-y-auto"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -65,7 +88,7 @@ export function ClinicalPrintModal({
       <section
         aria-labelledby="clinical-print-modal-title"
         aria-modal="true"
-        className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+        className="my-auto w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 max-h-[92vh] overflow-y-auto"
         role="dialog"
       >
         <div className="flex items-start justify-between gap-4">
@@ -87,7 +110,7 @@ export function ClinicalPrintModal({
           </button>
         </div>
 
-        <label className="mt-5 block text-xs font-bold text-slate-700" htmlFor="clinical-print-title">
+        <label className="mt-4 block text-xs font-bold text-slate-700" htmlFor="clinical-print-title">
           Sheet header
         </label>
         <input
@@ -97,7 +120,7 @@ export function ClinicalPrintModal({
           className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
         />
 
-        <fieldset className="mt-5 space-y-2">
+        <fieldset className="mt-4 space-y-2">
           <legend className="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500">
             Physical format
           </legend>
@@ -115,7 +138,7 @@ export function ClinicalPrintModal({
                 name="clinical-print-format"
                 value={option.id}
                 checked={format === option.id}
-                onChange={() => setFormat(option.id)}
+                onChange={() => handleSelectFormat(option.id)}
                 className="mt-0.5 accent-orange-600"
               />
               <span>
@@ -126,7 +149,80 @@ export function ClinicalPrintModal({
           ))}
         </fieldset>
 
-        <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3">
+        {format === 'hospital-passport' && (
+          <div className="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                Edit 1-Page Hospital Grab Sheet Sections
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                <ShieldCheck className="h-3 w-3" />
+                Memory-Only · Zero-PII
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-600">
+              Do not enter full names, dates of birth, or NHS numbers. Notes stay in memory for
+              this printout only and clear when closed.
+            </p>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-800 mb-1">
+                  1. How I Communicate
+                </label>
+                <textarea
+                  rows={3}
+                  value={passportData.communication}
+                  onChange={(e) =>
+                    setPassportData((prev) => ({ ...prev, communication: e.target.value }))
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-800 mb-1">
+                  2. Sensory &amp; Calming Needs
+                </label>
+                <textarea
+                  rows={3}
+                  value={passportData.sensory}
+                  onChange={(e) =>
+                    setPassportData((prev) => ({ ...prev, sensory: e.target.value }))
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-800 mb-1">
+                  3. How I Show Pain or Distress
+                </label>
+                <textarea
+                  rows={3}
+                  value={passportData.pain}
+                  onChange={(e) =>
+                    setPassportData((prev) => ({ ...prev, pain: e.target.value }))
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-800 mb-1">
+                  4. Safety, Diet (IDDSI) &amp; Allergies
+                </label>
+                <textarea
+                  rows={3}
+                  value={passportData.safetyDiet}
+                  onChange={(e) =>
+                    setPassportData((prev) => ({ ...prev, safetyDiet: e.target.value }))
+                  }
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus:border-orange-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3">
           <input
             type="checkbox"
             checked={includeClinicalReviewFooter}
@@ -143,21 +239,28 @@ export function ClinicalPrintModal({
           </span>
         </label>
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-5 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+            className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
           >
             Cancel
           </button>
           <button
             type="button"
-            onClick={() => onPrint(format, includeClinicalReviewFooter, title)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#E36C2B] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
+            onClick={() =>
+              onPrint(
+                format,
+                includeClinicalReviewFooter,
+                title,
+                format === 'hospital-passport' ? passportData : undefined
+              )
+            }
+            className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#c85a1e] transition"
           >
-            <Printer className="h-3.5 w-3.5" />
-            Print Sheet Now
+            <Printer className="h-4 w-4" />
+            <span>Print Sheet Now</span>
           </button>
         </div>
       </section>

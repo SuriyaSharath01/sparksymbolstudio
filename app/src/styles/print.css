@@ -114,3 +114,21 @@
     margin: 0 !important;
   }
 }
+
+@media print {
+  .hospital-passport-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10pt !important;
+    width: 100% !important;
+  }
+
+  .hospital-passport-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    border: 1.5pt solid #0f172a !important;
+    border-radius: 6pt !important;
+    padding: 10pt !important;
+    background: #ffffff !important;
+  }
+}

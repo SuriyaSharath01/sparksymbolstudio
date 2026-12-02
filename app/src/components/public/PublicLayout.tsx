@@ -336,7 +336,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   onFocus={() => handleOpenMenu(item.key)}
                   onClick={() => setOpenMenu((prev) => (prev === item.key ? null : item.key))}
                   aria-expanded={isOpen}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide transition ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide transition ${
                     isOpen
                       ? 'bg-white/10 text-amber-300'
                       : 'text-slate-200 hover:bg-white/5 hover:text-white'
@@ -355,7 +355,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             <Link
               to="/trust"
               onMouseEnter={() => setOpenMenu(null)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
               <span>Trust &amp; CQC</span>
@@ -381,7 +381,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={() => setStaffModalOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
+                className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
               >
                 <User className="h-3.5 w-3.5 text-amber-400" />
                 <span>Staff Sign In</span>
@@ -390,7 +390,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
             <Link
               to="/studio"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-4 py-2 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(227,108,43,0.35)] transition hover:brightness-110"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(227,108,43,0.35)] transition hover:brightness-110"
             >
               <span>Open Studio</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

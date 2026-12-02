@@ -86,6 +86,11 @@ import {
   ClinicalPrintModal,
   type ClinicalPrintFormat,
 } from './components/studio/ClinicalPrintModal';
+import {
+  HospitalGrabSheet,
+  DEFAULT_HOSPITAL_PASSPORT,
+  type HospitalPassportData,
+} from './components/studio/HospitalGrabSheet';
 import { StudioCanvasWorkspace } from './components/studio/StudioCanvasWorkspace';
 import { EasyReadWriterPanel } from './components/studio/EasyReadWriterPanel';
 import { RoutinePresetsPanel } from './components/studio/RoutinePresetsPanel';
@@ -529,6 +534,7 @@ function StudioWorkspace() {
   const [pendingPrintFormat, setPendingPrintFormat] =
     useState<ClinicalPrintFormat>('a4');
   const [printHeaderTitle, setPrintHeaderTitle] = useState<string | null>(null);
+  const [hospitalPassportData, setHospitalPassportData] = useState<HospitalPassportData | null>(null);
   const [includeClinicalReviewFooter, setIncludeClinicalReviewFooter] = useState(true);
   const [isClinicalPrintActive, setIsClinicalPrintActive] = useState(false);
   const [clinicalPrintCreatedDate, setClinicalPrintCreatedDate] = useState('');
@@ -1179,10 +1185,12 @@ function StudioWorkspace() {
   const handlePrintSheetNow = (
     format: ClinicalPrintFormat,
     includeFooter: boolean,
-    title: string
+    title: string,
+    passportData?: HospitalPassportData
   ) => {
     setPrintFormat(format);
     setPrintHeaderTitle(title);
+    setHospitalPassportData(passportData ?? null);
     setIncludeClinicalReviewFooter(includeFooter);
     const created = new Date();
     const createdDate = formatClinicalDate(created);
@@ -2694,7 +2702,16 @@ function StudioWorkspace() {
         aria-label="Printable symbol cards"
         className={`print-container clinical-print-container ${printFormat}`}
       >
-        {printFormat === 'lanyard' ? (
+        {printFormat === 'hospital-passport' ? (
+          <div className="clinical-print-page">
+            <HospitalGrabSheet
+              title={printHeaderTitle ?? defaultPrintTitle}
+              createdDate={clinicalPrintCreatedDate}
+              data={hospitalPassportData ?? DEFAULT_HOSPITAL_PASSPORT}
+            />
+            {renderClinicalReviewFooter()}
+          </div>
+        ) : printFormat === 'lanyard' ? (
           lanyardCardPages.map((pageCards, pageIndex) => (
             <div
               key={`lanyard-page-${pageIndex}`}
