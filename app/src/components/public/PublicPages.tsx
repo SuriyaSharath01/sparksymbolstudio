@@ -4,11 +4,15 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
+  FileCheck2,
   FileSpreadsheet,
   Lock,
+  Printer,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { RESOURCE_REGISTRY_LIST, type SupportPack } from '../../data/resource-registry';
@@ -33,16 +37,22 @@ export const AboutSymbolsPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <section className="bg-slate-50 border-b border-slate-200 py-14 px-6">
-        <div className="mx-auto max-w-4xl">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#D45A1A] mb-2">
-            Symbol Literacy &amp; Clinical Practice
+      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(227,108,43,0.2)_0%,transparent_72%)] blur-2xl"
+        />
+        <div className="relative mx-auto max-w-5xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-amber-300 mb-4">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Symbol Literacy &amp; Clinical Practice</span>
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
             About Symbols, Comprehension &amp; UK Legal Duties
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Symbols pair clear visual concepts with concise text so adults, children, and patients with communication or literacy barriers can understand information and make informed choices.
+          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
+            Symbols pair clear visual concepts with concise text so adults, children, and patients
+            with communication or literacy barriers can understand information and make informed choices.
           </p>
         </div>
       </section>
@@ -67,20 +77,20 @@ export const AboutSymbolsPage: React.FC = () => {
               text: 'Shared visual concepts bridge language gaps in care homes, clinics, and classrooms while supporting bilingual understanding.',
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
               <h2 className="text-base font-extrabold text-slate-900 mb-2">{item.title}</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{item.text}</p>
             </div>
           ))}
         </section>
 
-        <section id="non-reader-test" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-5">
+        <section id="non-reader-test" className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#D45A1A]">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#D45A1A]">
                 Interactive Experience
               </div>
-              <h2 className="text-2xl font-extrabold text-slate-900">
+              <h2 className="text-2xl font-black text-slate-950">
                 What does unfamiliar text feel like?
               </h2>
               <p className="text-sm text-slate-600 mt-1">
@@ -111,10 +121,10 @@ export const AboutSymbolsPage: React.FC = () => {
                   key={item.term}
                   type="button"
                   onClick={() => toggleReveal(item.term)}
-                  className={`text-left rounded-xl border p-4 transition ${
+                  className={`text-left rounded-2xl border-2 p-4 transition ${
                     isOpen
-                      ? 'border-emerald-400 bg-white shadow-xs'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-emerald-500 bg-white shadow-sm'
+                      : 'border-slate-200 bg-white hover:border-amber-400'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -177,9 +187,9 @@ export const AboutSymbolsPage: React.FC = () => {
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-900 text-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#0B0D11] text-white p-7 border border-white/10">
           <div>
-            <h3 className="text-lg font-extrabold">Ready to build symbol supports in practice?</h3>
+            <h3 className="text-lg font-black">Ready to build symbol supports in practice?</h3>
             <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
               Open Spark Studio or browse ready-made care and routine packs.
             </p>
@@ -187,13 +197,13 @@ export const AboutSymbolsPage: React.FC = () => {
           <div className="flex gap-3">
             <Link
               to="/resources"
-              className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition"
             >
               Browse Resources
             </Link>
             <Link
               to="/studio"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D45A1A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#b84710] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#E36C2B] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#c85a1e] transition"
             >
               <span>Open Spark Studio</span>
               <ArrowRight className="h-4 w-4" />
@@ -209,53 +219,150 @@ interface SectorPageProps {
   sectorKey: 'adult-social-care' | 'nhs-health' | 'send-education' | 'families-carers';
 }
 
+const SECTOR_NAV_TABS: { key: SectorPageProps['sectorKey']; label: string; to: string }[] = [
+  { key: 'adult-social-care', label: 'Adult Social Care', to: '/sectors/adult-social-care' },
+  { key: 'nhs-health', label: 'NHS & Acute Health', to: '/sectors/nhs-health' },
+  { key: 'send-education', label: 'SEND & Schools', to: '/sectors/send-education' },
+  { key: 'families-carers', label: 'Families & Carers', to: '/sectors/families-carers' },
+];
+
 const SECTOR_CONTENT: Record<
   SectorPageProps['sectorKey'],
-  { badge: string; title: string; lead: string; bullets: string[]; ctaLabel: string }
+  {
+    badge: string;
+    title: string;
+    lead: string;
+    bullets: string[];
+    ctaLabel: string;
+    studioSeedTo: string;
+    secondaryTo: string;
+    secondaryLabel: string;
+    useCases: { title: string; detail: string; launchTo: string }[];
+  }
 > = {
   'adult-social-care': {
     badge: 'Adult Social Care & Supported Living',
     title: 'Person-centred visual supports & CQC / AIS audit readiness',
-    lead: 'Support shift teams, managers, and residents with fast visual boards, Easy Read care information, Resident DNA adaptation, and offline reliability.',
+    lead: 'Equip shift leads, support workers, and service managers with instant A4 routine boards, Hospital Passports, and 3-month CQC review footers.',
     bullets: [
-      'Hospital passports, daily routines, meal & drink choices, and calm-down sequences ready in seconds.',
-      'AIS Step 6 review stamps and one-click CQC evidence CSV exports.',
-      'Zero-PII local browser storage with portable Open Board Format (.obf) exports.',
+      'Morning routines, meal & drink choices, calm-down strips, and Hospital Grab Sheets ready in under 60 seconds.',
+      'Built-in 3-month review stamps and one-click CQC / AIS Step 6 evidence CSV exports.',
+      'Zero-PII local browser storage with portable Open Board Format (.obf) exports—no per-PC licence lock-in.',
     ],
-    ctaLabel: 'Open Care Studio',
+    ctaLabel: 'Launch Shift Board in Studio',
+    studioSeedTo: '/studio?sentence=Wash%20hands%20drink%20tea',
+    secondaryTo: '/trust',
+    secondaryLabel: 'Manager DPIA & CQC Hub',
+    useCases: [
+      {
+        title: 'Shift Handover & Morning Routine',
+        detail: '2×2 or 3×2 A4 visual schedules laminated for bedrooms and communal kitchens.',
+        launchTo: '/studio?sentence=Wash%20hands%20drink%20tea',
+      },
+      {
+        title: 'Urgent Hospital Transfer Passport',
+        detail: '1-page NHS AIS handover with a scannable Paramedic Scan-to-Talk QR bridge.',
+        launchTo: '/studio?sentence=Go%20hospital%20nurse%20safe',
+      },
+      {
+        title: 'Sensory & Co-Regulation Check-In',
+        detail: 'Low-arousal check-in flow for quiet spaces and de-escalation.',
+        launchTo: '/calm',
+      },
+    ],
   },
   'nhs-health': {
     badge: 'NHS, Acute Care & Emergency',
     title: 'Clear visual communication under clinical & sensory pressure',
-    lead: 'Help patients communicate pain, symptoms, and preferences during appointments, diagnostics, and hospital stays.',
+    lead: 'Help patients communicate pain, symptoms, and preferences during outpatient clinics, diagnostics, ambulance transfers, and ward stays.',
     bullets: [
-      'Now / Next / Then step sequences to reduce anxiety during unfamiliar clinical procedures.',
-      'High-contrast and low-arousal layouts with UK text-to-speech playback.',
-      'Works offline across wards or clinics where connectivity is unreliable.',
+      '1-page A4 Hospital Grab Sheets paired with a high-contrast 6-tile Paramedic Kiosk Talker (EN, PL, RO, PA).',
+      'Now / Next / Then procedure sequences to lower anxiety before blood tests, scans, or observations.',
+      'Works offline inside NHS trust firewalls without external cloud accounts or patient data uploads.',
     ],
-    ctaLabel: 'Launch Clinical Workspace',
+    ctaLabel: 'Launch Hospital Pack in Studio',
+    studioSeedTo: '/studio?sentence=Go%20hospital%20nurse%20safe',
+    secondaryTo: '/kiosk',
+    secondaryLabel: 'Open Live Kiosk Talker',
+    useCases: [
+      {
+        title: 'A&E & Ward Triage Talker',
+        detail: 'High-contrast Yes, No, Pain, Toilet, Help & Finished board with multilingual voice.',
+        launchTo: '/kiosk',
+      },
+      {
+        title: 'Clinic Visit Symbol Writer',
+        detail: 'Plain-English appointment letters and Easy Read discharge summaries on A4.',
+        launchTo: '/studio?tab=easyread',
+      },
+      {
+        title: 'Pocket Lanyard Keyring Cards',
+        detail: '6-up cut-and-punch keyring cards for triage nurses and liaison teams.',
+        launchTo: '/studio?sentence=Wait%20quiet%20listen%20help',
+      },
+    ],
   },
   'send-education': {
-    badge: 'SEND & Inclusive Education',
-    title: 'Visual timetables, regulation tools & EAL vocabulary support',
-    lead: 'Build structured routines, emotion scales, and symbol-supported language strips for classrooms and support sessions.',
+    badge: 'SEND, Primary & Early Years',
+    title: 'Visual timetables, Colourful Semantics & EAL vocabulary support',
+    lead: 'Build structured classroom timetables, emotion scales, and symbol-supported Easy Read worksheets without per-computer software installs.',
     bullets: [
-      'Fitzgerald Key colour-coding and 8-symbol sentence comprehension guidance.',
-      'OpenDyslexic and Lexend font options plus warm tint backgrounds.',
-      'Unlimited symbol printing with zero per-symbol royalty restrictions.',
+      'Fitzgerald Key grammar borders and live Symbol Writer A4 for plain-English literacy support.',
+      'OpenDyslexic font toggle and calm cream/pastel paper tints for visual stress reduction.',
+      'Unlimited symbol printing with zero 100-symbol distribution caps or watermarks.',
     ],
-    ctaLabel: 'Open Education Studio',
+    ctaLabel: 'Open Symbol Writer A4',
+    studioSeedTo: '/studio?tab=easyread',
+    secondaryTo: '/resources',
+    secondaryLabel: 'Browse Classroom Packs',
+    useCases: [
+      {
+        title: 'Symbol Writer Easy Read Sheets',
+        detail: 'Type stories or instructions and watch Spark symbols attach above every word.',
+        launchTo: '/studio?tab=easyread',
+      },
+      {
+        title: 'Now & Next Transition Boards',
+        detail: 'Clear two-step visual prompts to support smooth classroom transitions.',
+        launchTo: '/studio?sentence=Wait%20quiet%20listen%20help',
+      },
+      {
+        title: '5cm × 5cm PECS / Velcro Tiles',
+        detail: 'True-size square communication tiles with dashed guillotine cut-lines.',
+        launchTo: '/studio',
+      },
+    ],
   },
   'families-carers': {
     badge: 'Families, Carers & Home',
     title: 'Practical communication tools at home without subscription lock-in',
-    lead: 'Create personalised home routines, choice boards, and touch-to-speak talker screens that stay yours forever.',
+    lead: 'Create personalised home routines, choice boards, and touch-to-speak tablet talkers that run offline on any iPad, phone, or laptop.',
     bullets: [
-      'Pair familiar routines with custom photos and save portable .obf files.',
-      'Switch any board into a PIN-locked Kiosk talker view on a tablet.',
-      'No 100-symbol cap or recurring lock-in on your own boards.',
+      'Use the exact same clear symbols at home as in school or care settings for total consistency.',
+      'Turn any iPad or phone into a high-contrast touch-to-speak talker in one tap.',
+      'Save portable .obf files onto your own device—never locked behind a recurring paywall.',
     ],
-    ctaLabel: 'Start Building',
+    ctaLabel: 'Start Building at Home',
+    studioSeedTo: '/studio?sentence=I%20want%20cup%20tea',
+    secondaryTo: '/about-symbols#non-reader-test',
+    secondaryLabel: 'Try Non-Reader Test',
+    useCases: [
+      {
+        title: 'Mealtime & Drink Choice Board',
+        detail: 'Simple 2×2 visual choice grid so non-verbal family members can point or tap.',
+        launchTo: '/studio?sentence=I%20want%20cup%20tea',
+      },
+      {
+        title: 'Outing & Appointment Prep Strip',
+        detail: 'Step-by-step visual sequence before doctor, dentist, or shopping trips.',
+        launchTo: '/studio?sentence=Go%20hospital%20nurse%20safe',
+      },
+      {
+        title: 'Tablet Touch-to-Speak Talker',
+        detail: 'Full-screen offline communication board with natural UK English voice.',
+        launchTo: '/kiosk',
+      },
+    ],
   },
 };
 
@@ -263,36 +370,82 @@ export const SectorPage: React.FC<SectorPageProps> = ({ sectorKey }) => {
   const data = SECTOR_CONTENT[sectorKey];
   return (
     <PublicLayout>
-      <section className="bg-slate-50 border-b border-slate-200 py-14 px-6">
-        <div className="mx-auto max-w-4xl">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#D45A1A] mb-2">
+      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(227,108,43,0.22)_0%,transparent_72%)] blur-2xl"
+        />
+        <div className="relative mx-auto max-w-5xl">
+          <div className="flex flex-wrap gap-2 mb-7">
+            {SECTOR_NAV_TABS.map((tab) => {
+              const active = tab.key === sectorKey;
+              return (
+                <Link
+                  key={tab.key}
+                  to={tab.to}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                    active
+                      ? 'bg-[#E36C2B] text-white shadow-sm'
+                      : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-2">
             {data.badge}
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
             {data.title}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-6">{data.lead}</p>
+          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+            {data.lead}
+          </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/studio"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#D45A1A] px-5 py-3 text-sm font-bold text-white hover:bg-[#b84710] transition"
+              to={data.studioSeedTo}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition"
             >
               <span>{data.ctaLabel}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              to="/trust"
-              className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
+              to={data.secondaryTo}
+              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition"
             >
-              View Governance &amp; DPIA
+              {data.secondaryLabel}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-6 py-14">
+      <section className="mx-auto max-w-5xl px-6 py-14 space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {data.useCases.map((uc) => (
+            <Link
+              key={uc.title}
+              to={uc.launchTo}
+              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition hover:-translate-y-0.5 hover:border-[#E36C2B] hover:bg-white hover:shadow-md"
+            >
+              <div>
+                <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition mb-2">
+                  {uc.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{uc.detail}</p>
+              </div>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D45A1A]">
+                <span>Open template</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
+          ))}
+        </div>
+
         <div className="rounded-2xl border border-slate-200 bg-white p-8 space-y-4">
-          <h2 className="text-xl font-extrabold text-slate-900">Key Workflow Benefits</h2>
+          <h2 className="text-xl font-black text-slate-950">Key Operational &amp; Clinical Benefits</h2>
           <ul className="space-y-3 text-sm text-slate-700">
             {data.bullets.map((b) => (
               <li key={b} className="flex items-start gap-2.5">
@@ -329,26 +482,26 @@ export const ResourcesPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <section className="bg-slate-50 border-b border-slate-200 py-14 px-6">
+      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-14 px-6">
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#D45A1A] mb-2">
+            <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-2">
               Ready-Made Care &amp; Routine Library
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-slate-950">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
               Symbol Resource Packs
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
               Explore structured communication routines and open any pack directly inside Spark Studio to customise, print A4/Pocket sheets, or run in Kiosk mode.
             </p>
           </div>
-          <div className="w-full md:w-72">
+          <div className="w-full md:w-80">
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter packs (e.g. routine, NHS, Telugu)..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-[#D45A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
             />
           </div>
         </div>
@@ -360,8 +513,8 @@ export const ResourcesPage: React.FC = () => {
               onClick={() => setSelectedSector(sec)}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedSector === sec
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'bg-[#E36C2B] text-white'
+                  : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
               {sec}
@@ -371,72 +524,107 @@ export const ResourcesPage: React.FC = () => {
       </section>
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((pack) => (
-            <div
-              key={pack.id}
-              className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4 hover:shadow-sm transition"
-            >
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#B84710] mb-1">
-                  {pack.category}
-                </div>
-                <h2 className="text-lg font-extrabold text-slate-900">{pack.title}</h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                  {pack.steps[0]?.instruction || "Structured visual support sequence ready for studio customisation and A4/Pocket printing."}
-                </p>
-                <div className="mt-4 grid grid-cols-4 gap-2">
-                  {pack.steps.slice(0, 4).map((step) => {
-                    const thumbSrc = step.symbol || (step.coreCardId ? CORE_CARDS[step.coreCardId]?.imageSrc : undefined);
-                    return (
-                      <div
-                        key={step.id}
-                        className="flex flex-col items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 text-center"
-                      >
-                        <div className="flex h-10 w-10 items-center justify-center">
-                          {thumbSrc ? (
-                            <img
-                              src={thumbSrc}
-                              alt={step.label}
-                              className="max-h-10 max-w-10 object-contain"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <span className="text-[11px] font-extrabold text-slate-400">
-                              {step.label.slice(0, 3).toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-                        <span className="mt-1.5 line-clamp-1 w-full text-[11px] font-bold text-slate-800">
-                          {step.label}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                {pack.steps.length > 4 && (
-                  <div className="mt-2 text-[11px] font-semibold text-slate-500">
-                    +{pack.steps.length - 4} additional symbol steps included in pack
-                  </div>
-                )}
-              </div>
-
-              <Link
-                to="/studio"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+          {filtered.map((pack) => {
+            const seedWords = pack.steps
+              .slice(0, 6)
+              .map((s) => s.label)
+              .join(' ');
+            return (
+              <div
+                key={pack.id}
+                className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4 hover:border-[#E36C2B]/60 hover:shadow-md transition"
               >
-                <span>Open in Spark Studio</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          ))}
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#B84710] mb-1">
+                    {pack.category}
+                  </div>
+                  <h2 className="text-lg font-extrabold text-slate-900">{pack.title}</h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                    {pack.steps[0]?.instruction || 'Structured visual support sequence ready for studio customisation and A4/Pocket printing.'}
+                  </p>
+                  <div className="mt-4 grid grid-cols-4 gap-2">
+                    {pack.steps.slice(0, 4).map((step) => {
+                      const thumbSrc = step.symbol || (step.coreCardId ? CORE_CARDS[step.coreCardId]?.imageSrc : undefined);
+                      return (
+                        <div
+                          key={step.id}
+                          className="flex flex-col items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 text-center"
+                        >
+                          <div className="flex h-10 w-10 items-center justify-center">
+                            {thumbSrc ? (
+                              <img
+                                src={thumbSrc}
+                                alt={step.label}
+                                className="max-h-10 max-w-10 object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="text-[11px] font-extrabold text-slate-400">
+                                {step.label.slice(0, 3).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-1.5 line-clamp-1 w-full text-[11px] font-bold text-slate-800">
+                            {step.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {pack.steps.length > 4 && (
+                    <div className="mt-2 text-[11px] font-semibold text-slate-500">
+                      +{pack.steps.length - 4} additional symbol steps included in pack
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  to={seedWords ? `/studio?sentence=${encodeURIComponent(seedWords)}` : '/studio'}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#E36C2B] transition"
+                >
+                  <span>Open in Spark Studio</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            );
+          })}
         </div>
       </section>
     </PublicLayout>
   );
 };
 
+const AIS_COMPLIANCE_MATRIX = [
+  {
+    step: 'AIS Step 1 · Identify',
+    requirement: 'Identify communication & sensory support needs at admission or shift handover.',
+    sparkEvidence: 'Resident DNA & Visual Format Selector (Colour, High-Contrast, Crisp Mono, OpenDyslexic).',
+  },
+  {
+    step: 'AIS Step 2 · Record',
+    requirement: 'Record communication preferences consistently without exposing unnecessary PII.',
+    sparkEvidence: 'Zero-PII local profiles using initials/codes only; portable Open Board Format (.obf) files.',
+  },
+  {
+    step: 'AIS Step 3 · Flag',
+    requirement: 'Make urgent communication & swallow safety visible across teams and ambulance transfers.',
+    sparkEvidence: '1-Page A4 Hospital Grab Sheet with top-right Scan-to-Talk Paramedic QR Bridge (EN/PL/RO/PA).',
+  },
+  {
+    step: 'AIS Step 4 & 5 · Share & Meet',
+    requirement: 'Provide information in accessible formats during daily care, clinics, and hospital visits.',
+    sparkEvidence: '1:1 A4 Wall Boards, Symbol Writer Easy Read sheets, 6-up Lanyards, and offline Kiosk Talker.',
+  },
+  {
+    step: 'AIS Step 6 · Review (CQC Reg 9)',
+    requirement: 'Evidence regular 3-month reviews of person-centred communication supports for CQC inspection.',
+    sparkEvidence: 'Automatic +3-month Clinical Review Footer on printouts & 1-click AIS Step 6 CSV audit export.',
+  },
+];
+
 export const TrustPage: React.FC = () => {
   const [sampleExported, setSampleExported] = useState(false);
+  const [briefExported, setBriefExported] = useState(false);
 
   const handleSampleCsvExport = () => {
     const today = new Date().toISOString().slice(0, 10);
@@ -446,7 +634,7 @@ export const TrustPage: React.FC = () => {
         residentInitials: 'R.A.',
         createdAt: today,
         lastReviewedAt: today,
-        nextReviewDue: '2027-02-22',
+        nextReviewDue: '2027-03-02',
         profile: {
           fontFamily: 'opendyslexic',
           pageBackground: '#F5F0E6',
@@ -467,78 +655,224 @@ export const TrustPage: React.FC = () => {
     setSampleExported(true);
   };
 
+  const handleDownloadManagerBrief = () => {
+    setBriefExported(true);
+    window.setTimeout(() => {
+      window.print();
+    }, 100);
+  };
+
   return (
     <PublicLayout>
-      <section className="bg-slate-50 border-b border-slate-200 py-14 px-6">
-        <div className="mx-auto max-w-5xl">
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-            Procurement, Information Governance &amp; Compliance
+      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18)_0%,rgba(227,108,43,0.12)_45%,transparent_72%)] blur-2xl"
+        />
+        <div className="relative mx-auto max-w-5xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-emerald-300 mb-4">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Procurement, Information Governance &amp; CQC Compliance</span>
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
             Zero-PII Architecture, DPIA Readiness &amp; CQC / AIS Support
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
-            Built for UK care managers, NHS clinical teams, and IT governance leads who need offline reliability, clear auditability, and zero vendor lock-in.
+          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+            Built for UK care directors, NHS clinical leads, and IT governance officers who need
+            zero-risk UK GDPR compliance, offline ward resilience, and inspection-ready audit proof.
           </p>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleDownloadManagerBrief}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition"
+            >
+              <Download className="h-4 w-4" />
+              <span>{briefExported ? 'Manager Brief Opened' : 'Print / Save 1-Page Manager DPIA Brief'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSampleCsvExport}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
+              <span>{sampleExported ? 'Sample AIS CSV Downloaded' : 'Download Sample CQC / AIS CSV'}</span>
+            </button>
+          </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-5xl px-6 py-14 space-y-12">
         <section id="zero-pii" className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <Lock className="h-6 w-6 text-slate-900 mb-3" />
             <h2 className="text-base font-extrabold text-slate-900 mb-2">Zero-PII Local Processing</h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Resident profiles, custom word lists, and local photos stay in browser storage / IndexedDB on the user&apos;s device rather than being uploaded to external servers.
+              Resident profiles, custom word lists, and local photos stay in browser storage / IndexedDB on the staff device rather than being uploaded to external servers.
             </p>
           </div>
-          <div id="cqc-ais" className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div id="cqc-ais" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
             <ShieldCheck className="h-6 w-6 text-emerald-700 mb-3" />
             <h2 className="text-base font-extrabold text-slate-900 mb-2">AIS Step 6 &amp; CQC Reg 9</h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Record communication format preferences, review dates, and resident initials so care teams can demonstrate ongoing Accessible Information Standard compliance.
+              Record communication format preferences, +3-month review dates, and resident initials so care teams can demonstrate ongoing Accessible Information Standard compliance.
             </p>
           </div>
-          <div id="licensing" className="rounded-2xl border border-slate-200 bg-white p-6">
-            <FileSpreadsheet className="h-6 w-6 text-[#D45A1A] mb-3" />
+          <div id="licensing" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+            <FileCheck2 className="h-6 w-6 text-[#D45A1A] mb-3" />
             <h2 className="text-base font-extrabold text-slate-900 mb-2">Open Standards &amp; Licensing</h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Combines commercial-safe open symbol sets (CC BY-SA 4.0 and OpenMoji) with portable Open Board Format (.obf) exports—no 100-symbol cap.
+              Combines commercial-safe open symbol sets (CC BY-SA 4.0 and OpenMoji) with portable Open Board Format (.obf) exports—zero 100-symbol distribution caps.
             </p>
           </div>
         </section>
 
+        {/* NHS AIS Steps 1-6 & CQC Regulation 9 Mapping Table */}
+        <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
+          <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#D45A1A]">
+              Inspection &amp; Clinical Governance Matrix
+            </div>
+            <h2 className="mt-1 text-xl font-black text-slate-950">
+              How Spark Maps to NHS AIS (DCB1605) &amp; CQC Regulation 9
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/60 text-slate-700">
+                  <th className="py-3.5 px-6 font-extrabold">Standard Requirement</th>
+                  <th className="py-3.5 px-6 font-extrabold">What Inspectors Look For</th>
+                  <th className="py-3.5 px-6 font-extrabold text-emerald-800">How Spark Delivers It</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {AIS_COMPLIANCE_MATRIX.map((row) => (
+                  <tr key={row.step}>
+                    <td className="py-4 px-6 font-extrabold text-slate-900 whitespace-nowrap">
+                      {row.step}
+                    </td>
+                    <td className="py-4 px-6 text-slate-600">{row.requirement}</td>
+                    <td className="py-4 px-6 font-semibold text-emerald-900">{row.sparkEvidence}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* IT & DPIA Technical Safeguards */}
         <section className="rounded-2xl border border-slate-200 bg-white p-8 space-y-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-extrabold text-slate-900">
-                DPIA &amp; Governance Summary for Care Managers
+              <h2 className="text-xl font-black text-slate-950">
+                IT Security &amp; Data Protection Impact Assessment (DPIA) Summary
               </h2>
               <p className="text-sm text-slate-600 mt-1">
-                Key points for internal UK GDPR / Data Protection Impact Assessment reviews:
+                Designed to pass NHS Trust and care provider Information Governance sign-off without complex vendor onboarding:
               </p>
             </div>
             <button
               type="button"
-              onClick={handleSampleCsvExport}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 transition"
             >
-              <FileSpreadsheet className="h-4 w-4" />
-              <span>{sampleExported ? 'Sample AIS CSV Downloaded' : 'Download Sample AIS Step 6 CSV'}</span>
+              <Printer className="h-4 w-4" />
+              <span>Print Governance Page</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <strong className="block text-slate-900 mb-1">Data Minimisation</strong>
-              Use initials or care reference codes rather than full personal identifiers when logging visual support reviews.
+              <strong className="block text-slate-900 mb-1">1. Data Minimisation by Design</strong>
+              Staff use initials or care reference codes rather than full names or NHS numbers. Hospital Grab Sheet clinical notes stay in volatile RAM only and clear immediately after printing.
             </div>
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <strong className="block text-slate-900 mb-1">Resilience &amp; Continuity</strong>
-              Service Worker caches core assets and symbol manifests so frontline support continues without internet dependency.
+              <strong className="block text-slate-900 mb-1">2. Offline Service Worker Continuity</strong>
+              Core assets, fonts, and symbol manifests cache locally on first load so wards, ambulances, and community outings stay 100% operational without Wi-Fi.
+            </div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <strong className="block text-slate-900 mb-1">3. Zero-PII QR Bridge Encoding</strong>
+              QR codes printed on A4 sheets encode compressed symbol identifiers inside the URL fragment (<code className="text-xs">#v1=...</code>), which browsers never transmit to HTTP servers.
+            </div>
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <strong className="block text-slate-900 mb-1">4. Zero Vendor Lock-In (.obf Standard)</strong>
+              Every board exports and imports using the open <code className="text-xs">.obf</code> communication standard—your service owns its communication assets forever.
             </div>
           </div>
         </section>
+      </div>
+
+      {/* PRINT-ONLY A4 MANAGER BRIEF */}
+      <div className="hidden print:block w-full max-w-4xl mx-auto p-8 bg-white text-slate-950">
+        <div className="border-b-4 border-slate-900 pb-4 mb-6">
+          <h1 className="text-3xl font-black uppercase tracking-tight">Spark Symbol Studio</h1>
+          <h2 className="text-lg font-bold text-slate-700 mt-1">
+            Executive Procurement, DPIA &amp; CQC Governance Brief
+          </h2>
+          <p className="text-xs font-semibold text-slate-500 mt-1.5">
+            Generated: {new Date().toLocaleDateString('en-GB')}
+          </p>
+        </div>
+
+        <div className="space-y-5 text-xs leading-relaxed text-slate-800">
+          <section>
+            <h3 className="font-black text-sm text-slate-900 mb-1.5 border-b border-slate-300 pb-1">
+              1. Zero-PII &amp; UK GDPR Data Architecture
+            </h3>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>
+                <strong>Zero Server Storage:</strong> No resident names, NHS numbers, dates of birth,
+                or care notes are transmitted to or stored on external servers.
+              </li>
+              <li>
+                <strong>Local Device Processing:</strong> Boards, photos, and preferences stay in local
+                browser storage / IndexedDB and export as open <code className="text-[11px]">.obf</code> files.
+              </li>
+              <li>
+                <strong>Memory-Only Hospital Grab Sheets:</strong> Clinical handover notes stay in
+                temporary screen memory for that single printout only and are never persisted.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="font-black text-sm text-slate-900 mb-1.5 border-b border-slate-300 pb-1">
+              2. Regulatory &amp; Inspection Alignment
+            </h3>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>
+                <strong>CQC Regulation 9 (Person-Centred Care):</strong> Automatic +3-month review
+                footer on A4 sheets and 1-click CSV export for inspection evidence.
+              </li>
+              <li>
+                <strong>NHS Accessible Information Standard (DCB1605):</strong> Supports Steps 1–6
+                (Identify, Record, Flag, Share, Meet, and Review) including 1-page Hospital Transfer Grab Sheets.
+              </li>
+              <li>
+                <strong>Equality Act 2010:</strong> Delivers immediate reasonable adjustments without
+                per-PC desktop installs.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="font-black text-sm text-slate-900 mb-1.5 border-b border-slate-300 pb-1">
+              3. Commercial &amp; IT Deployment Advantages
+            </h3>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Zero Windows .exe/.msi installs; runs in Chrome, Edge, or Safari on Mac, PC &amp; iPad.</li>
+              <li>Offline Service Worker continuity for wards, basements, and community outings.</li>
+              <li>Zero 100-symbol distribution caps and zero supplier watermarks on printouts.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div className="mt-10 pt-4 border-t border-slate-300 flex justify-between items-center text-[11px] font-bold text-slate-500">
+          <span>Spark Symbol Studio · Clinical Governance Document</span>
+          <span>Zero-PII · Internal Procurement Review</span>
+        </div>
       </div>
     </PublicLayout>
   );

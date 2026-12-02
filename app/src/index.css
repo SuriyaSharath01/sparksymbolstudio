@@ -460,3 +460,15 @@ body.low-arousal .bg-\[\#D45A1A\] {
     margin: 10mm;
   }
 }
+
+
+@media print {
+  body:has(.print\:block) main > :not(.print\:block),
+  body:has(.print\:block) header,
+  body:has(.print\:block) footer {
+    display: none !important;
+  }
+  body:has(.print\:block) .print\:block {
+    display: block !important;
+  }
+}
