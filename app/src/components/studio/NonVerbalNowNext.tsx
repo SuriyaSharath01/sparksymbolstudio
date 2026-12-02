@@ -25,18 +25,18 @@ const STARTER_PAIRS: {
 }[] = [
   {
     title: 'Drink → Toilet',
-    now: { label: 'Drink / Tea', imageSrc: '/symbols/tea.svg' },
-    next: { label: 'Toilet', imageSrc: '/symbols/toilet.svg' },
+    now: { label: 'Drink / Tea', imageSrc: '/symbols/spark-core/cup_of_tea.svg' },
+    next: { label: 'Toilet', imageSrc: '/symbols/spark-core/toilet.webp' },
   },
   {
     title: 'Quiet Space → Rest',
-    now: { label: 'Quiet Space', imageSrc: '/symbols/quiet.svg' },
+    now: { label: 'Quiet Space', imageSrc: '/symbols/spark-core/quiet.webp' },
     next: { label: 'Rest / Lie Down', imageSrc: '/symbols/spark-core/quiet_break.svg' },
   },
   {
     title: 'Wash Hands → Food',
-    now: { label: 'Wash Hands', imageSrc: '/symbols/wash_hands_,_to.svg' },
-    next: { label: 'Eat Meal', imageSrc: '/symbols/eat_,_to.svg' },
+    now: { label: 'Wash Hands', imageSrc: '/symbols/spark-core/handwashing.webp' },
+    next: { label: 'Eat Meal', imageSrc: '/symbols/spark-core/eat.webp' },
   },
 ];
 

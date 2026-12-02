@@ -34,19 +34,18 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
 }) => {
   const initialCells: StudioCell[] = useMemo(() => {
     const starters = [
-      { label: 'I want', query: 'want', fallbackSrc: '/symbols/spark_want.svg' },
-      { label: 'Tea', query: 'tea', fallbackSrc: '/symbols/drink_hot.svg' },
-      { label: 'Toilet', query: 'toilet', fallbackSrc: '/symbols/toilet.svg' },
-      { label: 'Break', query: 'break', fallbackSrc: '/symbols/break_time_1.svg' },
-      { label: 'Happy', query: 'happy', fallbackSrc: '/symbols/happy_lady.svg' },
-      { label: 'Help', query: 'help', fallbackSrc: '/symbols/spark_help.svg' },
+      { label: 'I want', fallbackSrc: '/symbols/spark-core/want.webp' },
+      { label: 'Tea', fallbackSrc: '/symbols/spark-core/cup_of_tea.svg' },
+      { label: 'Toilet', fallbackSrc: '/symbols/spark-core/toilet.webp' },
+      { label: 'Break', fallbackSrc: '/symbols/spark-core/quiet_break.svg' },
+      { label: 'Happy', fallbackSrc: '/symbols/spark-core/happy.webp' },
+      { label: 'Help', fallbackSrc: '/symbols/spark-core/help.svg' },
     ];
     return starters.map((item, idx) => {
-      const hit = item.label === 'I want' || item.label === 'Help' ? undefined : searchMulberrySymbols(symbols, item.query, 'All', 1)[0];
       return {
         id: `cell-init-${idx}`,
-        symbolId: hit?.id || `starter-${idx}`,
-        symbolSrc: hit?.svgPath || item.fallbackSrc,
+        symbolId: `starter-${idx}`,
+        symbolSrc: item.fallbackSrc,
         caption: item.label,
         displayMode: 'symbol-text-below',
         style: {

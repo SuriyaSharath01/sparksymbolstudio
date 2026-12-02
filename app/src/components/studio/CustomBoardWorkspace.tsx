@@ -77,6 +77,8 @@ export interface CustomBoardWorkspaceProps<
   setSentenceStripItems: React.Dispatch<React.SetStateAction<StripSymbolItem[]>>;
   sequenceMode: 'full' | 'now_next' | 'now_next_then';
   setSequenceMode: React.Dispatch<React.SetStateAction<'full' | 'now_next' | 'now_next_then'>>;
+  viewMode: 'two_card' | 'grid';
+  setViewMode: React.Dispatch<React.SetStateAction<'two_card' | 'grid'>>;
 }
 
 export function CustomBoardWorkspace<
@@ -109,13 +111,14 @@ export function CustomBoardWorkspace<
     setCustomBoard,
     sentenceStripItems,
     setSentenceStripItems,
+    viewMode,
+    setViewMode,
   } = props;
 
   const [isSymbolDrawerOpen, setIsSymbolDrawerOpen] = useState(false);
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
   const { sequenceMode } = props;
-  const [viewMode, setViewMode] = useState<'two_card' | 'grid'>('two_card');
 
   useEffect(() => {
     if (!isSymbolDrawerOpen) return;

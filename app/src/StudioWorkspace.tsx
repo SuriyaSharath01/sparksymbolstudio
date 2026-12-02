@@ -189,6 +189,85 @@ const RESOURCE_TEMPLATES: ResourceTemplate[] = [
     ],
   },
 ];
+const SPARK_CORE_CORE_CARD_PATHS: Partial<Record<CoreCardId, string>> = {
+  stop: '/symbols/spark-core/stop.webp',
+  wait: '/symbols/spark-core/wait.svg',
+  listen: '/symbols/spark-core/listen.svg',
+  quiet: '/symbols/spark-core/quiet.webp',
+  toilet: '/symbols/spark-core/toilet.webp',
+  hot_drink: '/symbols/spark-core/cup_of_tea.svg',
+  tea: '/symbols/spark-core/cup_of_tea.svg',
+  ear_defenders: '/symbols/spark-core/ear_defenders.webp',
+  shopping_bag: '/symbols/spark-core/bag.webp',
+  queue: '/symbols/spark-core/wait.svg',
+  home: '/symbols/spark-core/home.svg',
+};
+
+function getCoreCardImagePath(id: CoreCardId, fallback: string): string {
+  return SPARK_CORE_CORE_CARD_PATHS[id] || fallback;
+}
+
+function makeStarterCard(
+  title: string,
+  imageSrc: string
+): Omit<QuickCard, 'id'> {
+  return {
+    title,
+    actionText: title,
+    keywords: [title.toLowerCase()],
+    imageSrc,
+  };
+}
+
+const STARTER_BOARD_PRESETS: {
+  id: string;
+  title: string;
+  sequenceMode: 'full' | 'now_next';
+  cards: Omit<QuickCard, 'id'>[];
+}[] = [
+  {
+    id: 'now-next',
+    title: 'Now & Next',
+    sequenceMode: 'now_next',
+    cards: [
+      makeStarterCard('Wait', '/symbols/spark-core/wait.svg'),
+      makeStarterCard('Tea', '/symbols/spark-core/cup_of_tea.svg'),
+    ],
+  },
+  {
+    id: 'morning-routine',
+    title: 'Morning Routine',
+    sequenceMode: 'full',
+    cards: [
+      makeStarterCard('Wash Hands', '/symbols/spark-core/handwashing.webp'),
+      makeStarterCard('Brush Teeth', '/symbols/spark-core/toothbrushing.webp'),
+      makeStarterCard('Get Dressed', '/symbols/spark-core/clothes.webp'),
+      makeStarterCard('Breakfast', '/symbols/spark-core/breakfast.webp'),
+    ],
+  },
+  {
+    id: 'mealtime-choices',
+    title: 'Mealtime Choices',
+    sequenceMode: 'full',
+    cards: [
+      makeStarterCard('Drink', '/symbols/spark-core/drink.webp'),
+      makeStarterCard('Tea', '/symbols/spark-core/cup_of_tea.svg'),
+      makeStarterCard('Eat', '/symbols/spark-core/eat.webp'),
+      makeStarterCard('Water', '/symbols/spark-core/water.webp'),
+    ],
+  },
+  {
+    id: 'hospital-visit',
+    title: 'Hospital Visit',
+    sequenceMode: 'full',
+    cards: [
+      makeStarterCard('Hospital', '/symbols/spark-core/hospital.webp'),
+      makeStarterCard('Doctor', '/symbols/spark-core/doctor.svg'),
+      makeStarterCard('Nurse', '/symbols/spark-core/nurse.svg'),
+      makeStarterCard('Safe', '/symbols/spark-core/safe.svg'),
+    ],
+  },
+];
 const ANCHOR_CARD_IDS: CoreCardId[] = [
   'stop',
   'wait',
@@ -368,6 +447,7 @@ function StudioWorkspace() {
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
   const [showMoreToolsMenu, setShowMoreToolsMenu] = useState<boolean>(false);
   const [sequenceMode, setSequenceMode] = useState<'full' | 'now_next' | 'now_next_then'>('full');
+  const [boardBuilderViewMode, setBoardBuilderViewMode] = useState<'two_card' | 'grid'>('two_card');
   const [customProfiles, setCustomProfiles] = useState<SupportProfileDNA[]>(() => {
     try {
       const raw = localStorage.getItem('spark_custom_resident_profiles');
@@ -783,7 +863,7 @@ function StudioWorkspace() {
           title: card.label,
           actionText: card.subtext,
           keywords: [card.label.toLowerCase()],
-          imageSrc: card.imageSrc,
+          imageSrc: getCoreCardImagePath(card.id, card.imageSrc),
           coreCardId: card.id,
         };
       })
@@ -799,7 +879,14 @@ function StudioWorkspace() {
         title: step.label,
         actionText: step.instruction,
         keywords: [step.label.toLowerCase()],
-        imageSrc: step.symbol || (step.coreCardId ? CORE_CARDS[step.coreCardId].imageSrc : ''),
+        imageSrc:
+          step.symbol ||
+          (step.coreCardId
+            ? getCoreCardImagePath(
+                step.coreCardId,
+                CORE_CARDS[step.coreCardId].imageSrc
+              )
+            : ''),
         coreCardId: step.coreCardId,
         waitSeconds: step.waitSeconds,
       }))
@@ -920,6 +1007,27 @@ function StudioWorkspace() {
       return;
     }
     setActiveTab(action.tab);
+  };
+  const handleLoadStarterPreset = (
+    preset: (typeof STARTER_BOARD_PRESETS)[number]
+  ) => {
+    const stamp = Date.now();
+    setBoardTitle(preset.title);
+    setSequenceMode(preset.sequenceMode);
+    setBoardBuilderViewMode(preset.sequenceMode === 'now_next' ? 'two_card' : 'grid');
+    setCustomBoard(
+      preset.cards.map((card, index) => ({
+        ...card,
+        id: `${preset.id}_${stamp}_${index}`,
+      }))
+    );
+    setActiveTab('templates');
+  };
+  const handleClearBoard = () => {
+    setCustomBoard([]);
+    setBoardTitle(DEFAULT_BOARD_TITLE);
+    setSequenceMode('full');
+    setBoardBuilderViewMode('two_card');
   };
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -2331,6 +2439,7 @@ function StudioWorkspace() {
                 : Object.values(CORE_CARDS).map((cc) => ({
                     id: cc.id,
                     title: cc.label,
+                    imageSrc: getCoreCardImagePath(cc.id, cc.imageSrc),
                     coreCardId: cc.id,
                   }));
 
@@ -2367,6 +2476,37 @@ function StudioWorkspace() {
 
         {activeTab === 'templates' && (
           <>
+            <div
+              aria-label="One-tap starter boards"
+              className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-orange-200 bg-orange-50/70 px-3 py-2"
+            >
+              <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wide text-orange-900">
+                1-Tap Starters
+              </span>
+              {STARTER_BOARD_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleLoadStarterPreset(preset)}
+                  aria-label={`Load ${preset.title} board with ${preset.cards.length} cards`}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-orange-200 bg-white px-2.5 text-xs font-bold text-slate-800 transition hover:border-orange-400 hover:bg-orange-100"
+                >
+                  <span>{preset.title}</span>
+                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                    {preset.cards.length}
+                  </span>
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={handleClearBoard}
+                aria-label="Clear board cards"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            </div>
             {pinnedBoards.length > 0 && (
               <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2">
                 <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
@@ -2392,6 +2532,8 @@ function StudioWorkspace() {
             setActiveTab={setActiveTab}
             sequenceMode={sequenceMode}
             setSequenceMode={setSequenceMode}
+            viewMode={boardBuilderViewMode}
+            setViewMode={setBoardBuilderViewMode}
             boardTitle={boardTitle}
             setBoardTitle={setBoardTitle}
             removeBoardTile={removeBoardTile}
