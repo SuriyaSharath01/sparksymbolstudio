@@ -97,16 +97,48 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   const handlePhraseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!onAddSymbol || !symbols.length) return;
-    const words = phraseInput.trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return;
-    for (const rawWord of words) {
-      const clean = rawWord.replace(/[^a-zA-Z0-9'-]/g, "");
-      if (!clean) continue;
-      const matches = findSymbolMatches(clean, symbols, 6);
+    const raw = phraseInput.trim().toLowerCase();
+    if (!raw) return;
+
+    const SKIP_TOKENS = new Set([
+      "a", "an", "the", "and", "or", "to", "of", "in", "on",
+      "at", "for", "with", "is", "are", "was", "were", "by", "from",
+    ]);
+    const KNOWN_PHRASES = ["wash hands", "drink tea", "cup of tea", "go home", "quiet break"];
+
+    // Tokenise known multi-word phrases first, then remaining words
+    const tokens: string[] = [];
+    let cursor = 0;
+    while (cursor < raw.length) {
+      if (/\s/.test(raw[cursor])) {
+        cursor += 1;
+        continue;
+      }
+      const matchedPhrase = KNOWN_PHRASES.find((p) => raw.startsWith(p, cursor));
+      if (matchedPhrase) {
+        tokens.push(matchedPhrase);
+        cursor += matchedPhrase.length;
+        continue;
+      }
+      let nextSpace = cursor;
+      while (nextSpace < raw.length && !/\s/.test(raw[nextSpace])) {
+        nextSpace += 1;
+      }
+      const word = raw.slice(cursor, nextSpace).replace(/[^a-z0-9'-]/g, "");
+      if (word && !SKIP_TOKENS.has(word)) {
+        tokens.push(word);
+      }
+      cursor = nextSpace;
+    }
+
+    for (const token of tokens) {
+      const matches = findSymbolMatches(token, symbols, 6);
       const exactOrPrefix =
-        matches.find((m) => m.label.toLowerCase() === clean.toLowerCase()) ||
-        matches.find((m) => m.label.toLowerCase().startsWith(clean.toLowerCase())) ||
-        matches[0];
+        matches.find((m) => m.label.toLowerCase() === token) ||
+        matches.find((m) => m.label.toLowerCase().startsWith(token)) ||
+        matches.find((m) =>
+          m.label.toLowerCase().split(/[\s,/-]+/).includes(token),
+        );
       if (exactOrPrefix) {
         onAddSymbol(exactOrPrefix);
       }
