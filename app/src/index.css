@@ -441,3 +441,22 @@ body.low-arousal .bg-\[\#D45A1A\] {
     page-break-after: auto !important;
   }
 }
+
+
+.spark-canvas-paper {
+  background: #ffffff;
+  width: 100%;
+  min-height: 920px;
+  margin: 0 auto;
+  box-shadow: 0 4px 16px -2px rgb(15 23 42 / 0.08);
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2rem;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+}
