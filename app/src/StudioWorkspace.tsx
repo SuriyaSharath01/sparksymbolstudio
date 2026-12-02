@@ -2622,11 +2622,13 @@ function StudioWorkspace() {
         )}
 
         {activeTab === 'easyread' && (
-          <EasyReadWriterPanel
-            symbols={symbols}
-            careInitials={careInitials}
-            careReviewNote={careReviewNote}
-          />
+          <div className="mx-auto max-w-[1180px]">
+            <EasyReadWriterPanel
+              symbols={symbols}
+              careInitials={careInitials}
+              careReviewNote={careReviewNote}
+            />
+          </div>
         )}
 
         {activeTab === 'media' && (
