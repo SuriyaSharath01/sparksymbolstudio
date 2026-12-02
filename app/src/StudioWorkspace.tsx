@@ -20,6 +20,10 @@ import {
   HeartHandshake,
   X,
   FolderOpen,
+  Save,
+  Check,
+  Pin,
+  Trash2,
   BookOpen,
   Download,
   Upload,
@@ -50,6 +54,18 @@ import {
   type ResidentPhotoItem,
 } from './data/symbols';
 import { downloadOpenBoardFile, parseOpenBoardFile, type ObfExportTileInput } from './utils/obf-export';
+import {
+  deleteCurrentDraft,
+  deleteSavedBoard,
+  draftMatchesSavedBoard,
+  loadCurrentDraft,
+  listSavedBoards,
+  loadSavedBoard,
+  saveBoard,
+  saveCurrentDraft,
+  toggleSavedBoardPin,
+  type SavedBoard,
+} from './utils/boardStorage';
 import { searchSymbolsCommercialSafe } from './utils/remoteSymbolSearch';
 import type { SymbolAsset } from './types/symbols';
 import './index.css';
@@ -75,6 +91,7 @@ import { SocialStoriesTab } from './components/studio/SocialStoriesTab';
 export type { QuickCard } from './data/studio-presets';
 export type AppTab = 'templates' | 'studio' | 'easyread' | 'packs' | 'wants' | 'community' | 'anchors' | 'focus' | 'stories' | 'media';
 type PrintFormat = 'a4' | 'pocket';
+const DEFAULT_BOARD_TITLE = 'Now / Next / Then Strip';
 interface ResourceTemplate {
   id: ResourceTemplateId;
   name: string;
@@ -502,9 +519,9 @@ function StudioWorkspace() {
   };
   const [boardTitle, setBoardTitle] = useState<string>(() => {
     try {
-      return localStorage.getItem('carecomm_board_title') || 'Now / Next / Then Strip';
+      return localStorage.getItem('carecomm_board_title') || DEFAULT_BOARD_TITLE;
     } catch {
-      return 'Now / Next / Then Strip';
+      return DEFAULT_BOARD_TITLE;
     }
   });
   const [socialStories, setSocialStories] = useState<SocialStory[]>(() =>
@@ -521,6 +538,16 @@ function StudioWorkspace() {
       return [];
     }
   });
+  const [savedBoards, setSavedBoards] = useState<SavedBoard[]>([]);
+  const [showSavedBoards, setShowSavedBoards] = useState<boolean>(false);
+  const [savedBoardError, setSavedBoardError] = useState<string>('');
+  const [savedConfirmationAt, setSavedConfirmationAt] = useState<number | null>(null);
+  const [isDraftReady, setIsDraftReady] = useState<boolean>(false);
+  const [hasRestoredDraft, setHasRestoredDraft] = useState<boolean>(false);
+  const pinnedBoards = useMemo(
+    () => savedBoards.filter((board) => board.pinned),
+    [savedBoards]
+  );
   const [symbols, setSymbols] = useState<MulberrySymbol[]>([]);
   const [symbolSearch, setSymbolSearch] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -533,6 +560,61 @@ function StudioWorkspace() {
   useEffect(() => {
     localStorage.setItem('carecomm_widgit_board', JSON.stringify(customBoard));
   }, [customBoard]);
+  useEffect(() => {
+    let storageError = '';
+    let boards: SavedBoard[] = [];
+    try {
+      boards = listSavedBoards();
+      setSavedBoards(boards);
+    } catch (error) {
+      storageError = error instanceof Error ? error.message : 'Could not load saved boards.';
+    }
+
+    try {
+      const draft = loadCurrentDraft();
+      const hasDraftContent = draft !== null && (
+        draft.cards.length > 0 || draft.title.trim() !== DEFAULT_BOARD_TITLE
+      );
+      if (draft && hasDraftContent) {
+        const lastSavedBoard = boards[0];
+        setBoardTitle(draft.title);
+        setCustomBoard(draft.cards);
+        setHasRestoredDraft(
+          !lastSavedBoard || !draftMatchesSavedBoard(draft, lastSavedBoard)
+        );
+      }
+    } catch (error) {
+      storageError = error instanceof Error ? error.message : 'Could not restore the current draft.';
+    } finally {
+      if (storageError) setSavedBoardError(storageError);
+      setIsDraftReady(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (!isDraftReady) return;
+    const timer = window.setTimeout(() => {
+      try {
+        if (
+          customBoard.length === 0 &&
+          boardTitle.trim() === DEFAULT_BOARD_TITLE
+        ) {
+          deleteCurrentDraft();
+        } else {
+          saveCurrentDraft(boardTitle, customBoard);
+        }
+      } catch (error) {
+        setSavedBoardError(
+          error instanceof Error ? error.message : 'Could not save the current draft.'
+        );
+      }
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [isDraftReady, customBoard, boardTitle]);
+  useEffect(() => {
+    if (savedConfirmationAt === null) return;
+    const timer = window.setTimeout(() => setSavedConfirmationAt(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [savedConfirmationAt]);
   useEffect(() => {
     try {
       localStorage.setItem('carecomm_board_title', boardTitle);
@@ -798,6 +880,82 @@ function StudioWorkspace() {
     } finally {
       e.target.value = '';
     }
+  };
+  const handleSaveBoard = () => {
+    try {
+      const savedBoard = saveBoard(boardTitle, customBoard);
+      setSavedBoards((previous) => [savedBoard, ...previous]);
+      setSavedBoardError('');
+      setHasRestoredDraft(false);
+      setSavedConfirmationAt(Date.now());
+    } catch (error) {
+      setSavedBoardError(
+        error instanceof Error ? error.message : 'Could not save this board.'
+      );
+      setShowSavedBoards(true);
+    }
+  };
+  const handleLoadSavedBoard = (id: string) => {
+    try {
+      const board = loadSavedBoard(id);
+      setBoardTitle(board.title);
+      setCustomBoard(board.cards);
+      setActiveTab('templates');
+      setSavedBoardError('');
+      setHasRestoredDraft(false);
+      setShowSavedBoards(false);
+    } catch (error) {
+      setSavedBoardError(
+        error instanceof Error ? error.message : 'Could not load this board.'
+      );
+    }
+  };
+  const handleDeleteSavedBoard = (id: string) => {
+    try {
+      setSavedBoards(deleteSavedBoard(id));
+      setSavedBoardError('');
+    } catch (error) {
+      setSavedBoardError(
+        error instanceof Error ? error.message : 'Could not delete this board.'
+      );
+    }
+  };
+  const handleToggleSavedBoardPin = (id: string) => {
+    try {
+      setSavedBoards(toggleSavedBoardPin(id));
+      setSavedBoardError('');
+    } catch (error) {
+      setSavedBoardError(
+        error instanceof Error ? error.message : 'Could not update the board pin.'
+      );
+    }
+  };
+  const handleDiscardDraft = () => {
+    try {
+      deleteCurrentDraft();
+      setBoardTitle(DEFAULT_BOARD_TITLE);
+      setCustomBoard([]);
+      setActiveTab('templates');
+      setHasRestoredDraft(false);
+      setSavedBoardError('');
+    } catch (error) {
+      setSavedBoardError(
+        error instanceof Error ? error.message : 'Could not discard the current draft.'
+      );
+    }
+  };
+  const handleToggleSavedBoards = () => {
+    if (!showSavedBoards) {
+      try {
+        setSavedBoards(listSavedBoards());
+        setSavedBoardError('');
+      } catch (error) {
+        setSavedBoardError(
+          error instanceof Error ? error.message : 'Could not load saved boards.'
+        );
+      }
+    }
+    setShowSavedBoards((visible) => !visible);
   };
   const triggerPrint = (format: PrintFormat) => {
     setPrintFormat(format);
@@ -1200,6 +1358,128 @@ function StudioWorkspace() {
               <Download className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Save .obf</span>
             </button>
+            <button
+              type="button"
+              onClick={handleSaveBoard}
+              aria-live="polite"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition ${
+                savedConfirmationAt !== null
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {savedConfirmationAt !== null ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              <span className={savedConfirmationAt !== null ? 'inline' : 'hidden sm:inline'}>
+                {savedConfirmationAt !== null ? 'Saved' : 'Save Board'}
+              </span>
+            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={handleToggleSavedBoards}
+                aria-expanded={showSavedBoards}
+                aria-label="Saved Boards"
+                title="Saved Boards"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Saved Boards</span>
+              </button>
+              {showSavedBoards && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowSavedBoards(false)}
+                  />
+                  <div className="absolute right-0 top-full z-50 mt-1.5 w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-slate-200 bg-white p-2 text-slate-800 shadow-xl">
+                    <h2 className="px-2 py-1 text-xs font-extrabold uppercase tracking-wide text-slate-500">
+                      My Saved Boards
+                    </h2>
+                    {savedBoardError && (
+                      <p role="alert" className="m-2 rounded-lg bg-red-50 p-2 text-xs font-semibold text-red-700">
+                        {savedBoardError}
+                      </p>
+                    )}
+                    {savedBoards.length === 0 ? (
+                      <p className="px-2 py-3 text-xs text-slate-500">
+                        No saved boards yet.
+                      </p>
+                    ) : (
+                      <ul className="mt-1 max-h-80 space-y-1 overflow-y-auto">
+                        {savedBoards.map((board) => (
+                          <li
+                            key={board.id}
+                            className="flex items-center gap-1 rounded-lg border border-slate-100 p-1"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => handleLoadSavedBoard(board.id)}
+                              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left transition hover:bg-slate-50"
+                            >
+                              <span className="flex shrink-0 gap-1">
+                                {board.cards.slice(0, 4).filter((card) => card.imageSrc).map((card) => (
+                                  <img
+                                    key={card.id}
+                                    src={card.imageSrc}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-6 w-6 rounded object-contain"
+                                  />
+                                ))}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-bold text-slate-800">
+                                  {board.title}
+                                </span>
+                                <time
+                                  dateTime={board.updatedAt}
+                                  className="mt-0.5 block text-[10px] text-slate-500"
+                                >
+                                  {new Date(board.updatedAt).toLocaleString('en-GB', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </time>
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSavedBoardPin(board.id)}
+                              aria-label={board.pinned ? `Unpin ${board.title}` : `Pin ${board.title}`}
+                              aria-pressed={Boolean(board.pinned)}
+                              title={board.pinned ? 'Unpin board' : 'Pin board'}
+                              className={`rounded-md p-2 transition ${
+                                board.pinned
+                                  ? 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+                              }`}
+                            >
+                              <Pin className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSavedBoard(board.id)}
+                              aria-label={`Delete ${board.title}`}
+                              title={`Delete ${board.title}`}
+                              className="rounded-md p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => triggerPrint('a4')}
@@ -1651,6 +1931,30 @@ function StudioWorkspace() {
 
           <main className="flex-1 min-w-0 overflow-y-auto px-4 sm:px-6 py-5 pb-12">
             <div className="w-full">
+              {hasRestoredDraft && (
+                <div
+                  role="status"
+                  className="no-print mb-3 flex items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+                >
+                  <span className="font-semibold">Unsaved draft restored.</span>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setHasRestoredDraft(false)}
+                      className="font-semibold text-amber-800 underline-offset-2 hover:underline"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDiscardDraft}
+                      className="font-bold text-amber-900 underline-offset-2 hover:underline"
+                    >
+                      Discard
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="no-print mb-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -1819,7 +2123,27 @@ function StudioWorkspace() {
         })()}
 
         {activeTab === 'templates' && (
-          <CustomBoardWorkspace
+          <>
+            {pinnedBoards.length > 0 && (
+              <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2">
+                <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                  Quick Pins
+                </span>
+                <div className="flex min-w-0 gap-2 overflow-x-auto">
+                  {pinnedBoards.map((board) => (
+                    <button
+                      key={board.id}
+                      type="button"
+                      onClick={() => handleLoadSavedBoard(board.id)}
+                      className="shrink-0 rounded-md border border-amber-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 transition hover:border-amber-400 hover:bg-amber-100"
+                    >
+                      {board.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <CustomBoardWorkspace
             customBoard={customBoard}
             setCustomBoard={setCustomBoard}
             setActiveTab={setActiveTab}
@@ -1850,6 +2174,7 @@ function StudioWorkspace() {
             renderHeaderIcon={() => <ListOrdered className="text-[#E36C2B]" />}
             renderSearchIcon={() => <Search className="pointer-events-none absolute top-2.5 left-3 text-slate-400" />}
           />
+          </>
         )}
         {activeTab === 'wants' && (
           <ChoiceBoardTab
