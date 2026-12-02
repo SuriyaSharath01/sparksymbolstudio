@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { WidgitSentenceStrip, type StripSymbolItem } from '../WidgitSentenceStrip';
 import { TemplateGrid, type TemplatePillAction } from '../TemplateGrid';
 import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from '../../utils/remoteSymbolSearch';
@@ -115,6 +115,7 @@ export function CustomBoardWorkspace<
   } = props;
 
   const [gridPreset, setGridPreset] = useState<GridPreset>('3x2');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
 
@@ -220,7 +221,7 @@ export function CustomBoardWorkspace<
         : 'h-20 w-20';
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_268px] xl:grid-cols-[minmax(0,1fr)_310px]">
       {/* LEFT: Crisp White A4 Sheet + Sentence Strip Below */}
       <div className="min-w-0 space-y-5">
         <section aria-label="A4 Communication Board Sheet" className="spark-canvas-paper">
@@ -257,7 +258,7 @@ export function CustomBoardWorkspace<
                     onClick={() => handleSelectGridPreset(opt.id)}
                     className={`rounded-md px-2.5 py-1 transition ${
                       activePreset === opt.id
-                        ? 'bg-white text-slate-900 shadow-2xs'
+                        ? 'bg-slate-900 text-white shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -279,17 +280,34 @@ export function CustomBoardWorkspace<
           </div>
 
           {visibleTiles.length === 0 ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {Array.from({ length: activePreset === '2x1' ? 2 : activePreset === '2x2' ? 4 : 6 }).map((_, idx) => (
-                <div
+            <div
+              className={
+                activePreset === '2x1' || activePreset === '2x2'
+                  ? 'grid grid-cols-2 gap-4'
+                  : 'grid grid-cols-2 gap-3.5 sm:grid-cols-3'
+              }
+            >
+              {Array.from({
+                length:
+                  activePreset === '2x1'
+                    ? 2
+                    : activePreset === '2x2'
+                      ? 4
+                      : activePreset === '3x3'
+                        ? 9
+                        : 6,
+              }).map((_, idx) => (
+                <button
                   key={idx}
-                  className="flex min-h-[168px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 text-center"
+                  type="button"
+                  onClick={() => searchInputRef.current?.focus()}
+                  className="flex min-h-[156px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 text-center transition hover:border-[#E36C2B] hover:bg-orange-50/40"
                 >
-                  <span className="text-xs font-bold text-slate-400">Cell {idx + 1}</span>
+                  <span className="text-xs font-bold text-slate-500">Cell {idx + 1}</span>
                   <span className="mt-1 text-[11px] text-slate-400">
-                    Click any symbol on the right
+                    Click a symbol on the right →
                   </span>
-                </div>
+                </button>
               ))}
             </div>
           ) : (
@@ -412,6 +430,7 @@ export function CustomBoardWorkspace<
 
         <div className="relative mb-2.5">
           <input
+            ref={searchInputRef}
             type="text"
             value={symbolSearch}
             onChange={(e) => handleSearchChange(e.target.value)}

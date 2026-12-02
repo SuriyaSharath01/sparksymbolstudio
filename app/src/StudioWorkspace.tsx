@@ -2097,7 +2097,7 @@ function StudioWorkspace() {
         {activeTab !== 'focus' && (
           <aside
             aria-label="Studio navigation"
-            className={`hidden md:flex ${isRailCollapsed ? 'w-16' : 'w-64'} shrink-0 flex-col justify-between border-r overflow-y-auto transition-[width] ${
+            className={`hidden md:flex ${isRailCollapsed ? 'w-16' : 'w-56'} shrink-0 flex-col justify-between border-r overflow-y-auto transition-[width] ${
               lowArousalMode
                 ? 'border-slate-300 bg-[#e6ece8] text-slate-800'
                 : 'border-slate-200 bg-white text-slate-800'
@@ -2495,9 +2495,9 @@ function StudioWorkspace() {
           <div className="mx-auto max-w-[1160px]">
             <div
               aria-label="One-tap starter boards"
-              className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs"
+              className="mb-4 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs"
             >
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">
                   Templates
                 </span>
@@ -2529,7 +2529,7 @@ function StudioWorkspace() {
                 type="button"
                 onClick={handleClearBoard}
                 aria-label="Clear board cards"
-                className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-700"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-700"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear</span>
