@@ -216,6 +216,35 @@ export const LandingPage: React.FC = () => {
   const [symbols, setSymbols] = useState<SymbolAsset[]>(() => getMulberryCatalog());
   const [inputText, setInputText] = useState<string>(PRESET_BOARDS[0].phrase);
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
+  const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
+  const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
+
+  const resolveIntroIcon = (lookup: string): string | undefined => {
+    const key = lookup.toLowerCase();
+    if (HERO_VERIFIED_FALLBACKS[key]) return HERO_VERIFIED_FALLBACKS[key];
+    return searchLocalSymbols(lookup, symbols)[0]?.imagePath;
+  };
+
+  const playSymbolisedIntro = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const lines = [
+      'Spark Studio uses symbols to support text.',
+      'These symbols help people read, understand and communicate.',
+      'Use our studio to create visual supports like documents, flashcards,',
+      'timetables or ready-made care and hospital packs.',
+    ];
+    window.speechSynthesis.cancel();
+    lines.forEach((line, idx) => {
+      const utter = new SpeechSynthesisUtterance(line);
+      utter.lang = 'en-GB';
+      utter.rate = 0.92;
+      utter.onstart = () => setActiveIntroLine(idx);
+      if (idx === lines.length - 1) {
+        utter.onend = () => setActiveIntroLine(null);
+      }
+      window.speechSynthesis.speak(utter);
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -554,6 +583,133 @@ export const LandingPage: React.FC = () => {
                   {stat.label}
                 </div>
                 <div className="mt-0.5 text-xs text-slate-400">{stat.sub}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* WIDGIT-STYLE SYMBOLISED INTRO STATEMENT (Walking the Talk on Page 1) */}
+      <section
+        aria-label="Symbolised introduction to Spark"
+        className="border-b border-slate-200 bg-slate-50/90 px-6 py-14"
+      >
+        <div className="mx-auto max-w-5xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-7">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#E36C2B] text-white">
+                <Sparkles className="h-3.5 w-3.5" />
+              </span>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                Symbol-Supported Reading · Experience It Live
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowIntroSymbols((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+              >
+                <Eye className="h-3.5 w-3.5 text-[#D45A1A]" />
+                <span>{showIntroSymbols ? 'Symbols: ON' : 'Plain Text Only'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={playSymbolisedIntro}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#E36C2B] transition"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>Read &amp; Highlight</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            {[
+              [
+                { text: "Spark's", lookup: 'want', badge: 'Spark' },
+                { text: 'studio', lookup: 'home' },
+                { text: 'uses', lookup: 'hand' },
+                { text: 'symbols', lookup: 'board' },
+                { text: 'to' },
+                { text: 'support', lookup: 'help' },
+                { text: 'text.', lookup: 'book', badge: 'ABC' },
+              ],
+              [
+                { text: 'These' },
+                { text: 'symbols', lookup: 'board' },
+                { text: 'help', lookup: 'help' },
+                { text: 'people', lookup: 'we' },
+                { text: 'read,', lookup: 'read' },
+                { text: 'understand', lookup: 'listen' },
+                { text: 'and', badge: '+' },
+                { text: 'communicate.', lookup: 'ask' },
+              ],
+              [
+                { text: 'Use', lookup: 'hand' },
+                { text: 'our' },
+                { text: 'software', lookup: 'clinic' },
+                { text: 'to' },
+                { text: 'create', lookup: 'write' },
+                { text: 'visual supports', lookup: 'safe' },
+                { text: 'like', badge: '=' },
+                { text: 'documents,', lookup: 'hospital' },
+                { text: 'flashcards,', lookup: 'tea' },
+              ],
+              [
+                { text: 'timetables', lookup: 'clock' },
+                { text: 'or' },
+                { text: 'Spark', lookup: 'want', badge: 'Spark' },
+                { text: 'can', lookup: 'yes' },
+                { text: 'print', lookup: 'print' },
+                { text: 'packs', lookup: 'bag' },
+                { text: 'for' },
+                { text: 'you.', lookup: 'you' },
+              ],
+            ].map((line, lineIdx) => (
+              <div
+                key={lineIdx}
+                className={`flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl px-3 py-2 transition ${
+                  activeIntroLine === lineIdx ? 'bg-amber-50/90 ring-1 ring-amber-300' : ''
+                }`}
+              >
+                {line.map((chunk, cIdx) => {
+                  const iconSrc = chunk.lookup ? resolveIntroIcon(chunk.lookup) : undefined;
+                  return (
+                    <div
+                      key={`${lineIdx}-${cIdx}`}
+                      className="inline-flex flex-col items-center text-center"
+                    >
+                      {showIntroSymbols && (
+                        <div className="mb-1.5 flex h-11 min-w-[44px] items-center justify-center">
+                          {chunk.badge ? (
+                            <span
+                              className={`rounded-lg px-2 py-1 text-xs font-black tracking-tight ${
+                                chunk.badge === 'Spark'
+                                  ? 'bg-[#E36C2B] text-white'
+                                  : 'bg-slate-100 text-slate-800 border border-slate-200'
+                              }`}
+                            >
+                              {chunk.badge}
+                            </span>
+                          ) : iconSrc ? (
+                            <img
+                              src={iconSrc}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-10 w-10 object-contain"
+                            />
+                          ) : null}
+                        </div>
+                      )}
+                      <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                        {chunk.text}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
