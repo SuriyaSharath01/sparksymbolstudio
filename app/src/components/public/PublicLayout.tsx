@@ -1,18 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ChevronDown,
-  ShieldCheck,
+  ArrowUpRight,
   BookOpen,
   Building2,
-  FileCheck2,
-  ArrowUpRight,
-  LayoutGrid,
-  FileText,
-  User,
-  LogOut,
-  X,
   CheckCircle2,
+  ChevronDown,
+  Compass,
+  FileCheck2,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  HeartHandshake,
+  LayoutGrid,
+  LogOut,
+  Printer,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+  User,
+  Users,
+  Volume2,
+  X,
 } from 'lucide-react';
 import SparkLogo from '../SparkLogo';
 
@@ -56,7 +65,156 @@ function readStaffSession(): StaffSession | null {
   return null;
 }
 
-type MegaMenuKey = 'workspace' | 'sectors' | null;
+type MegaMenuKey = 'studio' | 'sectors' | 'symbols' | 'resources' | null;
+
+interface MegaItem {
+  title: string;
+  desc: string;
+  to: string;
+  badge?: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const MEGA_MENUS: Record<Exclude<MegaMenuKey, null>, { heading: string; summary: string; items: MegaItem[] }> = {
+  studio: {
+    heading: 'Spark Authoring Suite',
+    summary: 'Browser-first publishing tools built for UK shifts, classrooms, and clinics—zero installs.',
+    items: [
+      {
+        title: 'Board Builder (A4 Studio)',
+        desc: '2×1, 2×2, 3×2 & 3×3 visual boards with Fitzgerald Key borders and inline editing.',
+        to: '/studio',
+        badge: 'Core',
+        icon: LayoutGrid,
+      },
+      {
+        title: 'Symbol Writer A4',
+        desc: 'Type plain English and watch Spark symbols attach live above every word.',
+        to: '/studio?tab=easyread',
+        badge: 'Easy Read',
+        icon: FileText,
+      },
+      {
+        title: 'Clinical Print & Lanyard Engine',
+        desc: '1:1 A4 wall sheets, 6-up lanyard cards with punch guides, and 5cm PECS tiles.',
+        to: '/studio?sentence=Go%20hospital%20nurse%20safe',
+        icon: Printer,
+      },
+      {
+        title: 'Calm Space & Co-Regulation',
+        desc: 'Low-arousal check-ins, sensory reset steps, and guided breathing strips.',
+        to: '/calm',
+        icon: HeartHandshake,
+      },
+      {
+        title: 'Touch-to-Speak Kiosk Talker',
+        desc: 'Full-screen offline voice board in Colour, High-Contrast, or Crisp Mono.',
+        to: '/kiosk',
+        icon: Volume2,
+      },
+      {
+        title: 'Social Stories & Schedules',
+        desc: 'Step-by-step outing sequences and personalised transition narratives.',
+        to: '/studio?tab=stories',
+        icon: BookOpen,
+      },
+    ],
+  },
+  sectors: {
+    heading: 'Where Symbols Make the Difference',
+    summary: 'Tailored pathways for UK care homes, NHS trusts, schools, and families.',
+    items: [
+      {
+        title: 'Adult Social Care & CQC',
+        desc: 'Regulation 9 person-centred boards, shift handovers, and 3-month review footers.',
+        to: '/sectors/adult-social-care',
+        badge: 'CQC Ready',
+        icon: Building2,
+      },
+      {
+        title: 'NHS & Acute Healthcare',
+        desc: 'Accessible Information Standard (AIS) triage cards, A&E passports, and clinic lanyards.',
+        to: '/sectors/nhs-health',
+        badge: 'NHS AIS',
+        icon: Stethoscope,
+      },
+      {
+        title: 'SEND, Primary & Early Years',
+        desc: 'Visual timetables, Colourful Semantics, vocabulary mats, and EAL dual-language aids.',
+        to: '/sectors/send-education',
+        icon: GraduationCap,
+      },
+      {
+        title: 'Families & Home Carers',
+        desc: 'Everyday routines, calm-down strips, and outing prompts on any phone or iPad.',
+        to: '/sectors/families-carers',
+        icon: Users,
+      },
+    ],
+  },
+  symbols: {
+    heading: 'About Symbol Literacy',
+    summary: 'Evidence-based visual language, structured schemas, and UK legal accessibility duties.',
+    items: [
+      {
+        title: 'What Are Symbols & Who Uses Them?',
+        desc: 'How visual language bridges barriers for autism, aphasia, dyslexia, and EAL.',
+        to: '/about-symbols',
+        icon: Sparkles,
+      },
+      {
+        title: 'Try the Non-Reader Experience',
+        desc: 'Put yourself in a non-reader’s shoes with our interactive unfamiliar-text test.',
+        to: '/about-symbols#non-reader-test',
+        badge: 'Interactive',
+        icon: Compass,
+      },
+      {
+        title: 'Symbol-Friendly Organisation Criteria',
+        desc: 'The 5-step Define → Create → Onboard → Embed → Embrace framework.',
+        to: '/trust',
+        icon: CheckCircle2,
+      },
+      {
+        title: 'Zero-PII & UK GDPR Governance',
+        desc: 'Offline-first local storage, DPIA summary, and open .obf portability.',
+        to: '/trust',
+        icon: ShieldCheck,
+      },
+    ],
+  },
+  resources: {
+    heading: 'Templates, Packs & Guides',
+    summary: 'Ready-made UK shift boards, hospital packs, and clinical governance evidence.',
+    items: [
+      {
+        title: 'All Templates & Support Packs',
+        desc: 'Browse ready-to-print routines, hospital visits, mealtime choices, and sensory packs.',
+        to: '/resources',
+        badge: 'Library',
+        icon: FolderOpen,
+      },
+      {
+        title: 'Care & Hospital Packs in Studio',
+        desc: 'Jump straight into pre-built clinical packs ready to edit and print in seconds.',
+        to: '/studio?tab=packs',
+        icon: FileCheck2,
+      },
+      {
+        title: 'Visual Schedules & Choice Boards',
+        desc: 'Now/Next strips, morning routines, and outing prep boards with Spark Core art.',
+        to: '/studio?tab=community',
+        icon: LayoutGrid,
+      },
+      {
+        title: 'Procurement, DPIA & CQC Hub',
+        desc: 'Everything service managers and IT leads need for zero-risk UK deployment.',
+        to: '/trust',
+        icon: ShieldCheck,
+      },
+    ],
+  },
+};
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
   const [openMenu, setOpenMenu] = useState<MegaMenuKey>(null);
@@ -64,8 +222,13 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
   const [staffSession, setStaffSession] = useState<StaffSession | null>(() => readStaffSession());
   const [staffName, setStaffName] = useState('');
   const [staffRole, setStaffRole] = useState(STAFF_ROLES[0]);
+  const closeTimerRef = useRef<number | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setOpenMenu(null);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,11 +241,24 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const toggleMenu = (key: MegaMenuKey) => {
-    setOpenMenu((prev) => (prev === key ? null : key));
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
   };
 
-  const closeMenus = () => setOpenMenu(null);
+  const handleOpenMenu = (key: Exclude<MegaMenuKey, null>) => {
+    clearCloseTimer();
+    setOpenMenu(key);
+  };
+
+  const handleScheduleClose = () => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenMenu(null);
+    }, 150);
+  };
 
   const handleStaffSignIn = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,296 +294,275 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
     navigate('/studio');
   };
 
+  const activeMega = openMenu ? MEGA_MENUS[openMenu] : null;
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900 font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-[#0B0D11] text-slate-900">
+      {/* Sticky Glassmorphic Header with Hover Mega-Menus */}
       <header
-        className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200"
-        onMouseLeave={closeMenus}
+        onMouseLeave={handleScheduleClose}
+        className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0D11]/90 text-white backdrop-blur-md"
       >
-        <div className="mx-auto max-w-7xl px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" onClick={closeMenus} className="flex items-center gap-2.5 group shrink-0">
-            <SparkLogo className="h-8 w-8 text-[#D45A1A] transition-transform group-hover:scale-105" />
-            <div>
-              <div className="text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <SparkLogo />
+            <div className="leading-tight">
+              <span className="block text-sm font-black tracking-tight text-white group-hover:text-amber-300 transition">
                 Spark
-              </div>
-              <div className="text-[11px] font-medium text-slate-500 mt-0.5">
-                Clinical Authoring Studio
-              </div>
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                Symbol Studio
+              </span>
             </div>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('workspace')}
-                onMouseEnter={() => setOpenMenu('workspace')}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                  openMenu === 'workspace'
-                    ? 'bg-amber-50 text-[#D45A1A]'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-                }`}
-              >
-                <span>Workspace</span>
-                <ChevronDown className="h-4 w-4 opacity-70" />
-              </button>
-              {openMenu === 'workspace' && (
-                <div className="absolute left-0 top-full mt-1 w-[420px] rounded-2xl bg-white p-4 shadow-xl border border-slate-200 grid grid-cols-1 gap-1.5">
-                  <Link
-                    to="/studio"
-                    onClick={closeMenus}
-                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <LayoutGrid className="h-5 w-5 text-[#D45A1A] mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">Board &amp; Grid Studio</div>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        Create A4 timetables, choice boards, and pocket lanyard cards.
-                      </p>
-                    </div>
-                  </Link>
-                  <Link
-                    to="/studio?tab=easyread"
-                    onClick={closeMenus}
-                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <FileText className="h-5 w-5 text-slate-800 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">Symbol Writer (Easy Read A4)</div>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        Type plain English and attach symbols automatically as you write.
-                      </p>
-                    </div>
-                  </Link>
-                  <Link
-                    to="/about-symbols"
-                    onClick={closeMenus}
-                    className="flex items-start gap-3 p-3 rounded-xl hover:bg-slate-50 transition"
-                  >
-                    <BookOpen className="h-5 w-5 text-emerald-700 mt-0.5 shrink-0" />
-                    <div>
-                      <div className="text-sm font-bold text-slate-900">About Symbols &amp; UK Standards</div>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        How symbols support comprehension under the Equality Act &amp; NHS AIS.
-                      </p>
-                    </div>
-                  </Link>
-                </div>
-              )}
-            </div>
-
-            <Link
-              to="/resources"
-              onClick={closeMenus}
-              className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                location.pathname.startsWith('/resources')
-                  ? 'bg-amber-50 text-[#D45A1A]'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-              }`}
-            >
-              Templates &amp; Packs
-            </Link>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('sectors')}
-                onMouseEnter={() => setOpenMenu('sectors')}
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                  location.pathname.startsWith('/sectors')
-                    ? 'bg-amber-50 text-[#D45A1A]'
-                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-                }`}
-              >
-                <span>Who It&apos;s For</span>
-                <ChevronDown className="h-4 w-4 opacity-70" />
-              </button>
-              {openMenu === 'sectors' && (
-                <div className="absolute left-0 top-full mt-1 w-[400px] rounded-2xl bg-white p-4 shadow-xl border border-slate-200 grid grid-cols-1 gap-1.5">
-                  {[
-                    {
-                      to: '/sectors/adult-social-care',
-                      title: 'Adult Social Care & Supported Living',
-                      desc: 'Care plans, hospital passports, routines, and CQC / AIS readiness.',
-                    },
-                    {
-                      to: '/sectors/nhs-health',
-                      title: 'NHS, SaLT & Clinical Teams',
-                      desc: 'Clear explanations, pain scales, and Easy Read clinical sheets.',
-                    },
-                    {
-                      to: '/sectors/send-education',
-                      title: 'SEND Schools & Inclusive Education',
-                      desc: 'Visual timetables, Colourful Semantics, and transition supports.',
-                    },
-                    {
-                      to: '/sectors/families-carers',
-                      title: 'Families & Home Carers',
-                      desc: 'Everyday routines and choice boards with zero software lock-in.',
-                    },
-                  ].map((item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={closeMenus}
-                      className="block p-2.5 rounded-xl hover:bg-slate-50 transition"
-                    >
-                      <div className="text-sm font-bold text-slate-900">{item.title}</div>
-                      <p className="text-xs text-slate-600 mt-0.5">{item.desc}</p>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
+          {/* Primary Hover Navigation */}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+            {(
+              [
+                { key: 'studio', label: 'Studio & Tools' },
+                { key: 'sectors', label: 'Sectors' },
+                { key: 'symbols', label: 'About Symbols' },
+                { key: 'resources', label: 'Guides & Packs' },
+              ] as const
+            ).map((item) => {
+              const isOpen = openMenu === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onMouseEnter={() => handleOpenMenu(item.key)}
+                  onFocus={() => handleOpenMenu(item.key)}
+                  onClick={() => setOpenMenu((prev) => (prev === item.key ? null : item.key))}
+                  aria-expanded={isOpen}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold tracking-wide transition ${
+                    isOpen
+                      ? 'bg-white/10 text-amber-300'
+                      : 'text-slate-200 hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-amber-400' : 'text-slate-400'
+                    }`}
+                  />
+                </button>
+              );
+            })}
             <Link
               to="/trust"
-              onClick={closeMenus}
-              className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition ${
-                location.pathname.startsWith('/trust')
-                  ? 'bg-amber-50 text-[#D45A1A]'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
-              }`}
+              onMouseEnter={() => setOpenMenu(null)}
+              className="rounded-lg px-3.5 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
             >
-              Governance &amp; Licensing
+              Trust &amp; CQC
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-2.5 shrink-0">
             {staffSession ? (
-              <div className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-2 py-1.5">
-                <div className="text-right leading-tight">
-                  <div className="text-xs font-bold text-slate-900">{staffSession.name}</div>
-                  <div className="text-[10px] font-medium text-slate-500">{staffSession.role}</div>
-                </div>
+              <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                <User className="h-3.5 w-3.5" />
+                <span className="max-w-36 truncate">{staffSession.name}</span>
                 <button
                   type="button"
                   onClick={handleStaffSignOut}
-                  title="Sign out"
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition"
+                  title="Sign out local staff session"
+                  className="ml-1 rounded p-0.5 text-emerald-200/80 hover:bg-white/10 hover:text-white"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  <LogOut className="h-3 w-3" />
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setStaffModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50 transition"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
               >
-                <User className="h-4 w-4 text-slate-600" />
+                <User className="h-3.5 w-3.5 text-amber-400" />
                 <span>Staff Sign In</span>
               </button>
             )}
 
             <Link
               to="/studio"
-              onClick={closeMenus}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D45A1A] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[#b94b13] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-4 py-2 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(227,108,43,0.35)] transition hover:brightness-110"
             >
               <span>Open Studio</span>
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
+
+        {/* Full-Width Hover Mega-Menu Panel */}
+        {activeMega && (
+          <div
+            onMouseEnter={clearCloseTimer}
+            onMouseLeave={handleScheduleClose}
+            className="absolute inset-x-0 top-full border-b border-white/10 bg-[#11141B]/98 shadow-2xl backdrop-blur-xl"
+          >
+            <div className="mx-auto max-w-7xl px-6 py-7">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <div className="lg:col-span-3 flex flex-col justify-between border-b border-white/10 pb-5 lg:border-b-0 lg:border-r lg:pr-6 lg:pb-0">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-400">
+                      Explore Spark
+                    </p>
+                    <h3 className="mt-2 text-lg font-black tracking-tight text-white">
+                      {activeMega.heading}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                      {activeMega.summary}
+                    </p>
+                  </div>
+                  <Link
+                    to="/studio"
+                    onClick={() => setOpenMenu(null)}
+                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-400 hover:text-amber-300"
+                  >
+                    <span>Launch Staff Studio</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="lg:col-span-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {activeMega.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.title}
+                        to={item.to}
+                        onClick={() => setOpenMenu(null)}
+                        className="group flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.03] p-3.5 transition hover:border-amber-400/40 hover:bg-white/[0.07]"
+                      >
+                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-500/10 text-amber-400 transition group-hover:bg-amber-500/20">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-extrabold text-white group-hover:text-amber-300 transition">
+                              {item.title}
+                            </span>
+                            {item.badge && (
+                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-300">
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-[11px] leading-snug text-slate-400">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      {/* Main Content */}
+      <main className="flex-1 bg-white">{children}</main>
 
-      <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
-        <div className="mx-auto max-w-7xl px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-          <div>
-            <div className="flex items-center gap-2.5 mb-4">
-              <SparkLogo className="h-8 w-8 text-[#E36C2B]" />
-              <span className="text-lg font-extrabold text-white">Spark Symbol Studio</span>
+      {/* Editorial Footer */}
+      <footer className="border-t border-white/10 bg-[#0B0D11] text-slate-300">
+        <div className="mx-auto max-w-7xl px-6 py-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <SparkLogo />
+              <div>
+                <div className="text-base font-black tracking-tight text-white">
+                  Spark Symbol Studio
+                </div>
+                <div className="text-[11px] font-semibold text-slate-400">
+                  Accessible Communication OS for UK Care, NHS &amp; Education
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Browser-first, offline-capable symbol authoring platform for UK care staff, SaLT
-              clinicians, schools, and managers. No Windows installers and no 100-symbol sharing caps.
+            <p className="max-w-sm text-xs leading-relaxed text-slate-400">
+              Offline-first visual communication, Easy Read A4 publishing, and touch-to-speak
+              talkers designed with zero PII transmission and zero 100-symbol distribution caps.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 text-[11px] text-emerald-300">
-              <FileCheck2 className="h-3.5 w-3.5 shrink-0" />
+            <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5" />
               <span>Open Board Format (.obf) · Zero-PII Offline PWA</span>
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-1.5">
-              <LayoutGrid className="h-3.5 w-3.5 text-[#E36C2B]" />
-              <span>Authoring Tools</span>
-            </h3>
-            <ul className="space-y-2.5 text-xs">
-              <li><Link to="/studio" className="hover:text-white transition">Board &amp; Grid Studio</Link></li>
-              <li><Link to="/studio?tab=easyread" className="hover:text-white transition">Symbol Writer (Easy Read A4)</Link></li>
-              <li><Link to="/resources" className="hover:text-white transition">Templates &amp; Resource Packs</Link></li>
-              <li><Link to="/about-symbols" className="hover:text-white transition">About Symbols &amp; UK Duties</Link></li>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 mb-3">
+              Studio Tools
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li><Link to="/studio" className="hover:text-white transition">Board Builder (A4)</Link></li>
+              <li><Link to="/studio?tab=easyread" className="hover:text-white transition">Symbol Writer A4</Link></li>
+              <li><Link to="/calm" className="hover:text-white transition">Calm Space &amp; Check-In</Link></li>
+              <li><Link to="/kiosk" className="hover:text-white transition">Live Kiosk Talker</Link></li>
+              <li><Link to="/resources" className="hover:text-white transition">Templates &amp; Packs</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-[#E36C2B]" />
-              <span>Who It&apos;s For</span>
-            </h3>
-            <ul className="space-y-2.5 text-xs">
-              <li><Link to="/sectors/adult-social-care" className="hover:text-white transition">Adult Social Care &amp; Care Homes</Link></li>
-              <li><Link to="/sectors/nhs-health" className="hover:text-white transition">NHS, SaLT &amp; Clinical Teams</Link></li>
-              <li><Link to="/sectors/send-education" className="hover:text-white transition">SEND &amp; Inclusive Education</Link></li>
-              <li><Link to="/sectors/families-carers" className="hover:text-white transition">Families &amp; Home Carers</Link></li>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 mb-3">
+              Sectors
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li><Link to="/sectors/adult-social-care" className="hover:text-white transition">Adult Social Care &amp; CQC</Link></li>
+              <li><Link to="/sectors/nhs-health" className="hover:text-white transition">NHS &amp; Acute Care</Link></li>
+              <li><Link to="/sectors/send-education" className="hover:text-white transition">SEND, Primary &amp; Early Years</Link></li>
+              <li><Link to="/sectors/families-carers" className="hover:text-white transition">Families &amp; Carers</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-white mb-4 flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#E36C2B]" />
-              <span>Governance &amp; Licensing</span>
-            </h3>
-            <ul className="space-y-2.5 text-xs">
-              <li><Link to="/trust" className="hover:text-white transition">Procurement &amp; DPIA Overview</Link></li>
-              <li><Link to="/trust#zero-pii" className="hover:text-white transition">Zero-PII &amp; UK GDPR Architecture</Link></li>
-              <li><Link to="/trust#cqc-ais" className="hover:text-white transition">CQC Reg 9 &amp; NHS AIS Readiness</Link></li>
-              <li><Link to="/trust#licensing" className="hover:text-white transition">Open Symbol Licensing (No Caps)</Link></li>
+            <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 mb-3">
+              Governance &amp; Standards
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li><Link to="/about-symbols" className="hover:text-white transition">About Symbols</Link></li>
+              <li><Link to="/about-symbols#non-reader-test" className="hover:text-white transition">Non-Reader Test</Link></li>
+              <li><Link to="/trust" className="hover:text-white transition">DPIA &amp; UK GDPR Hub</Link></li>
+              <li><Link to="/trust" className="hover:text-white transition">CQC Reg 9 &amp; NHS AIS</Link></li>
             </ul>
           </div>
         </div>
-
-        <div className="border-t border-slate-800/90 bg-slate-950">
-          <div className="mx-auto max-w-7xl px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <p>© {new Date().getFullYear()} Spark Symbol Studio. Built for UK care &amp; clinical teams.</p>
-            <p>
-              Local-first device storage · Zero resident data uploaded · Open .obf export included.
-            </p>
-          </div>
+        <div className="border-t border-white/10 py-5 px-6 text-center text-[11px] text-slate-500">
+          Spark Symbol Studio · Built in the UK for dignity, clarity, and inclusive communication.
         </div>
       </footer>
 
+      {/* Local Staff Session Sign-In Modal */}
       {staffModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setStaffModalOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="staff-signin-title"
-          onClick={() => setStaffModalOpen(false)}
+          aria-label="Local Staff Sign In"
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-6"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h2 id="staff-signin-title" className="text-lg font-extrabold text-slate-900">
-                  Staff Workspace Sign In
-                </h2>
-                <p className="text-xs text-slate-600 mt-1">
-                  Saved locally on this device so your role and boards stay organised on shift.
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                  <ShieldCheck className="h-3 w-3" />
+                  100% Local Device Session
+                </span>
+                <h2 className="mt-2 text-lg font-black text-slate-950">Staff Authoring Sign In</h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Stamps your name &amp; role onto optional CQC review footers. Stored only on this device.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setStaffModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
-                aria-label="Close sign in dialog"
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -415,14 +570,13 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
             <form onSubmit={handleStaffSignIn} className="space-y-4">
               <div>
-                <label htmlFor="staff-name" className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label htmlFor="staff-name-input" className="block text-xs font-bold text-slate-700 mb-1">
                   Your Name or Initials
                 </label>
                 <input
-                  id="staff-name"
+                  id="staff-name-input"
                   type="text"
                   required
-                  autoFocus
                   value={staffName}
                   onChange={(e) => setStaffName(e.target.value)}
                   placeholder="e.g. Sarah T. or Shift Lead"
@@ -431,11 +585,11 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               </div>
 
               <div>
-                <label htmlFor="staff-role" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Team Role
+                <label htmlFor="staff-role-select" className="block text-xs font-bold text-slate-700 mb-1">
+                  Role
                 </label>
                 <select
-                  id="staff-role"
+                  id="staff-role-select"
                   value={staffRole}
                   onChange={(e) => setStaffRole(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#D45A1A] focus:outline-none"
@@ -448,28 +602,22 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 </select>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>No password required for local authoring. Zero personal data leaves this device.</span>
+              <div className="flex flex-col gap-2 pt-2">
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#D45A1A] py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#b84710]"
+                >
+                  Continue to Staff Studio →
+                </button>
+                <button
+                  type="button"
+                  onClick={handleContinueAsGuest}
+                  className="w-full rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                >
+                  Continue without signing in
+                </button>
               </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-[#D45A1A] py-3 text-sm font-bold text-white hover:bg-[#b84710] transition"
-              >
-                Sign In &amp; Open Studio
-              </button>
             </form>
-
-            <div className="mt-4 pt-4 border-t border-slate-100 text-center">
-              <button
-                type="button"
-                onClick={handleContinueAsGuest}
-                className="text-xs font-bold text-slate-600 hover:text-slate-900 underline underline-offset-4"
-              >
-                Continue straight to Studio without signing in →
-              </button>
-            </div>
           </div>
         </div>
       )}
