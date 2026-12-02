@@ -1384,7 +1384,22 @@ function StudioWorkspace() {
       });
       if (seeded.length > 0) {
         setSentenceStripItems(seeded);
-        setActiveTab("templates");
+        const boardCards = seeded
+          .filter((item) => Boolean(item.imageSrc))
+          .map((item, idx) => ({
+            id: `url_board_${idx}_${Date.now()}`,
+            title: item.label,
+            actionText: item.label,
+            keywords: [item.label.toLowerCase()],
+            imageSrc: item.imageSrc,
+          }));
+        if (boardCards.length > 0) {
+          setCustomBoard(boardCards);
+          setBoardTitle(rawSentence.slice(0, 48));
+        }
+        if (!requestedTab) {
+          setActiveTab("templates");
+        }
       }
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete("sentence");

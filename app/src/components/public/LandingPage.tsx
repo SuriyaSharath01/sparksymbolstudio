@@ -2,19 +2,20 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Building2,
   CheckCircle2,
-  Volume2,
+  FileText,
+  Image as ImageIcon,
+  LayoutGrid,
+  Palette,
   Printer,
   Scissors,
-  ShieldCheck,
-  Image as ImageIcon,
-  Palette,
-  Type,
   Search,
-  UserCheck,
+  ShieldCheck,
   Sparkles,
-  FileText,
-  LayoutGrid,
+  Type,
+  UserCheck,
+  Volume2,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { usePersona } from '../../context/PersonaContext';
@@ -53,6 +54,7 @@ const ABSTRACT_WORDS = new Set([
   'are',
   'was',
   'were',
+  'and',
 ]);
 
 const PRESET_BOARDS: PresetExample[] = [
@@ -83,7 +85,7 @@ const HERO_VERIFIED_FALLBACKS: Record<string, string> = {
   break: '/symbols/spark-core/quiet_break.svg',
   doctor: '/symbols/spark-core/doctor.svg',
   nurse: '/symbols/spark-core/nurse.svg',
-  hospital: '/symbols/spark-core/hospital_passport.svg',
+  hospital: '/symbols/spark-core/hospital.webp',
   clinic: '/symbols/spark-core/clinic.svg',
   home: '/symbols/spark-core/home.svg',
   safe: '/symbols/spark-core/safe.svg',
@@ -91,9 +93,47 @@ const HERO_VERIFIED_FALLBACKS: Record<string, string> = {
   go: '/symbols/spark-core/go.webp',
   drink: '/symbols/spark-core/drink.webp',
   eat: '/symbols/spark-core/eat.webp',
-  wash: '/symbols/spark-core/wash.webp',
-  hands: '/symbols/clean_hands.svg',
+  wash: '/symbols/spark-core/handwashing.webp',
+  hands: '/symbols/spark-core/handwashing.webp',
+  breakfast: '/symbols/spark-core/breakfast.webp',
+  water: '/symbols/spark-core/water.webp',
+  toilet: '/symbols/spark-core/toilet.webp',
 };
+
+const SECTOR_PATHWAYS = [
+  {
+    badge: 'Care & Support',
+    title: 'Adult Social Care & CQC',
+    desc: 'Person-centred Now/Next boards, mealtime choices, and Regulation 9 / AIS review footers built for care shifts.',
+    guideTo: '/sectors/adult-social-care',
+    studioTo: '/studio?sentence=Wash%20hands%20drink%20tea',
+    studioLabel: 'Open Shift Board',
+  },
+  {
+    badge: 'Healthcare',
+    title: 'NHS & Acute Hospitals',
+    desc: 'Accessible Information Standard triage cards, hospital passports, and pocket lanyard strips for clinics and wards.',
+    guideTo: '/sectors/nhs-health',
+    studioTo: '/studio?sentence=Go%20hospital%20nurse%20safe',
+    studioLabel: 'Open Hospital Pack',
+  },
+  {
+    badge: 'Education',
+    title: 'SEND Schools & SaLT',
+    desc: 'Colourful Semantics sentence strips, visual timetables, and dyslexia-friendly A4 worksheets without per-PC licences.',
+    guideTo: '/sectors/send-education',
+    studioTo: '/studio?tab=easyread',
+    studioLabel: 'Open Symbol Writer',
+  },
+  {
+    badge: 'Home & Outings',
+    title: 'Families & Carers',
+    desc: 'Simple home routines, sensory calm cards, and outing strips that run offline on any iPad, phone, or laptop.',
+    guideTo: '/sectors/families-carers',
+    studioTo: '/studio?sentence=Wait%20quiet%20listen%20help',
+    studioLabel: 'Open Routine Strip',
+  },
+];
 
 const CORE_AUTHORING_FEATURES = [
   {
@@ -119,21 +159,21 @@ const CORE_AUTHORING_FEATURES = [
   {
     icon: Type,
     title: 'Customise symbol text',
-    desc: 'Edit labels above or below any tile, simplify small joining words, and switch to clear accessible fonts in one click.',
+    desc: 'Click any card on the A4 sheet to edit captions inline, toggle UPPERCASE, and switch to OpenDyslexic in one click.',
   },
   {
     icon: Search,
     title: 'Context-sensitive symbols',
-    desc: 'Search across your complete Spark Core library and swap any symbol instantly so the exact clinical or everyday meaning is shown.',
+    desc: 'Search across 456 Spark Core symbols and 60,000+ open-licensed pictograms docked permanently beside your A4 sheet.',
   },
 ];
 
 const TEMPLATE_SHOWCASE = [
   {
     title: 'Visual Timetables',
-    tag: 'A4 Portrait / Landscape',
+    tag: '2×2 · 3×2 · 3×3 Grids',
     desc: 'Structured morning, afternoon, and evening shift schedules ready to print and laminate.',
-    to: '/studio',
+    to: '/studio?sentence=Wash%20hands%20drink%20tea',
   },
   {
     title: 'Colourful Semantics & Easy Read',
@@ -143,15 +183,15 @@ const TEMPLATE_SHOWCASE = [
   },
   {
     title: 'Now & Next / Choice Boards',
-    tag: '2, 4, 6 or 12 Cells',
+    tag: '2×1 & 2×2 Large Cards',
     desc: 'Clear transition prompts and mealtime choice grids with consistent borders and large labels.',
-    to: '/studio',
+    to: '/studio?sentence=Wait%20quiet%20listen%20help',
   },
   {
-    title: 'Pocket Lanyard & Hospital Cards',
-    tag: 'Cut-Line Ready',
-    desc: 'Compact keyring communication cards with dashed trim guides for outings and acute appointments.',
-    to: '/resources',
+    title: 'Pocket Lanyard & 5cm PECS',
+    tag: '1:1 Cut-Line Ready',
+    desc: 'Compact keyring communication cards and 50mm Velcro tiles with dashed guillotine trim guides.',
+    to: '/studio?sentence=Go%20hospital%20nurse%20safe',
   },
 ];
 
@@ -174,7 +214,7 @@ export const LandingPage: React.FC = () => {
   const { resolvePersonaSymbol } = usePersona();
   const [symbols, setSymbols] = useState<SymbolAsset[]>(() => getMulberryCatalog());
   const [inputText, setInputText] = useState<string>(PRESET_BOARDS[0].phrase);
-  const [heroViewMode, setHeroViewMode] = useState<'a4' | 'lanyard'>('a4');
+  const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
 
   useEffect(() => {
     let active = true;
@@ -199,7 +239,7 @@ export const LandingPage: React.FC = () => {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .slice(0, 12);
+    .slice(0, 10);
 
   const tokens: DemoToken[] = words.map((rawWord) => {
     const clean = rawWord.replace(/^[^\w]+|[^\w]+$/g, '');
@@ -235,15 +275,20 @@ export const LandingPage: React.FC = () => {
 
   const openInStudio = () => {
     const phrase = inputText.trim();
+    if (heroViewMode === 'writer') {
+      navigate('/studio?tab=easyread');
+      return;
+    }
     navigate(
       phrase
-        ? `/studio?tab=easyread&sentence=${encodeURIComponent(phrase)}`
-        : '/studio?tab=easyread',
+        ? `/studio?sentence=${encodeURIComponent(phrase)}`
+        : '/studio',
     );
   };
 
   return (
     <PublicLayout>
+      {/* HERO: Widgit-Style Interactive Symbol Studio Preview */}
       <section className="bg-slate-50 py-14 lg:py-20 px-6 border-b border-slate-200">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div>
@@ -258,8 +303,8 @@ export const LandingPage: React.FC = () => {
 
             <p className="text-lg text-slate-600 mb-8 max-w-xl leading-relaxed">
               Everything care staff, SaLT clinicians, teachers, and managers expect from desktop
-              symbol software—rebuilt as a fast, calm browser studio for A4 sheets, visual
-              timetables, and pocket lanyard cards.
+              symbol software—rebuilt as a fast, calm browser studio for A4 sheets, Symbol Writer
+              documents, and pocket lanyard cards.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3.5 mb-8">
@@ -295,40 +340,52 @@ export const LandingPage: React.FC = () => {
             id="live-demo"
             className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 flex flex-col"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div className="inline-flex bg-slate-100 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setHeroViewMode('a4')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     heroViewMode === 'a4'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Printer className="h-4 w-4" />
-                  <span>A4 Print Sheet</span>
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>A4 Sheet</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroViewMode('writer')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    heroViewMode === 'writer'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Symbol Writer</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setHeroViewMode('lanyard')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     heroViewMode === 'lanyard'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  <Scissors className="h-4 w-4" />
-                  <span>Pocket Lanyard</span>
+                  <Scissors className="h-3.5 w-3.5" />
+                  <span>Lanyard</span>
                 </button>
               </div>
 
               <button
                 type="button"
                 onClick={speakSentence}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 transition"
               >
-                <Volume2 className="h-4 w-4 text-[#D45A1A]" />
+                <Volume2 className="h-3.5 w-3.5 text-[#D45A1A]" />
                 <span>Hear UK Voice</span>
               </button>
             </div>
@@ -353,9 +410,9 @@ export const LandingPage: React.FC = () => {
               })}
             </div>
 
-            <div className="bg-slate-100/80 rounded-2xl border border-slate-200 p-5 flex items-center justify-center min-h-[300px]">
+            <div className="bg-[#E9EDF2] rounded-2xl border border-slate-200 p-5 flex items-center justify-center min-h-[300px]">
               {heroViewMode === 'a4' ? (
-                <div className="bg-white w-full max-w-[340px] shadow-md border border-slate-200 rounded-lg p-5">
+                <div className="bg-white w-full max-w-[350px] shadow-md border border-slate-200 rounded-md p-5">
                   <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
                     <span className="font-black text-slate-900 uppercase text-xs tracking-wider">
                       {previewBoardTitle}
@@ -380,8 +437,43 @@ export const LandingPage: React.FC = () => {
                     ))}
                   </div>
                 </div>
+              ) : heroViewMode === 'writer' ? (
+                <div className="bg-white w-full max-w-[390px] shadow-md border border-slate-200 rounded-md p-5">
+                  <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
+                    <span className="font-black text-slate-900 text-xs tracking-tight">
+                      Symbolised Easy Read
+                    </span>
+                    <span className="text-[10px] font-bold text-[#D45A1A]">LIVE TEXT → SYMBOLS</span>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-x-2.5 gap-y-3 min-h-[150px] py-2">
+                    {tokens.map((tok, idx) =>
+                      tok.imageSrc ? (
+                        <div
+                          key={`${tok.word}-${idx}`}
+                          className="inline-flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2"
+                        >
+                          <img
+                            src={tok.imageSrc}
+                            alt={tok.label}
+                            className="h-9 w-9 object-contain"
+                          />
+                          <span className="mt-1 text-xs font-extrabold text-slate-900">
+                            {tok.word}
+                          </span>
+                        </div>
+                      ) : (
+                        <span
+                          key={`${tok.word}-${idx}`}
+                          className="pb-2 text-xs font-bold text-slate-500"
+                        >
+                          {tok.word}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                </div>
               ) : (
-                <div className="bg-white w-full max-w-[340px] shadow-md border border-slate-200 rounded-lg p-4">
+                <div className="bg-white w-full max-w-[350px] shadow-md border border-slate-200 rounded-md p-4">
                   <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3">
                     <span>Lanyard Keyring Sheet</span>
                     <span className="inline-flex items-center gap-1 text-[#D45A1A]">
@@ -437,6 +529,63 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* WIDGIT-STYLE SECTOR PATHWAYS */}
+      <section className="py-16 bg-white border-b border-slate-200 px-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#D45A1A] mb-2">
+                <Building2 className="h-3.5 w-3.5" />
+                <span>Built for Every Setting</span>
+              </div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                Symbol communication across care, health, schools &amp; home
+              </h2>
+            </div>
+            <Link
+              to="/about-symbols"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#D45A1A] hover:underline"
+            >
+              <span>How symbol literacy works</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {SECTOR_PATHWAYS.map((sector) => (
+              <div
+                key={sector.title}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition hover:border-slate-300 hover:bg-white hover:shadow-md"
+              >
+                <div>
+                  <span className="inline-block rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-extrabold text-[#B84710] mb-3">
+                    {sector.badge}
+                  </span>
+                  <h3 className="text-lg font-extrabold text-slate-900 mb-2">{sector.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{sector.desc}</p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                  <Link
+                    to={sector.studioTo}
+                    className="inline-flex items-center gap-1 text-xs font-extrabold text-[#D45A1A] hover:underline"
+                  >
+                    <span>{sector.studioLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    to={sector.guideTo}
+                    className="text-xs font-bold text-slate-500 hover:text-slate-900"
+                  >
+                    Sector guide
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CORE AUTHORING FEATURES */}
       <section className="py-16 lg:py-20 max-w-7xl mx-auto px-6">
         <div className="max-w-2xl mb-12">
           <div className="text-xs font-bold uppercase tracking-wider text-[#D45A1A] mb-2">
@@ -468,6 +617,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* TEMPLATE SHOWCASE */}
       <section className="py-16 bg-slate-50 border-y border-slate-200 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -514,6 +664,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* COMPARISON & GOVERNANCE CTA */}
       <section className="py-16 lg:py-20 bg-white px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
