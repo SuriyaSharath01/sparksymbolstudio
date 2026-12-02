@@ -104,9 +104,19 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
       "a", "an", "the", "and", "or", "to", "of", "in", "on",
       "at", "for", "with", "is", "are", "was", "were", "by", "from",
     ]);
-    const KNOWN_PHRASES = ["wash hands", "drink tea", "cup of tea", "go home", "quiet break"];
+    const KNOWN_PHRASES = ["wash hands", "cup of tea", "go home", "quiet break"];
 
-    // Tokenise known multi-word phrases first, then remaining words
+    const findBest = (token: string) => {
+      const matches = findSymbolMatches(token, symbols, 6);
+      return (
+        matches.find((m) => m.label.toLowerCase() === token) ||
+        matches.find((m) => m.label.toLowerCase().startsWith(token)) ||
+        matches.find((m) =>
+          m.label.toLowerCase().split(/[\s,/-]+/).includes(token),
+        )
+      );
+    };
+
     const tokens: string[] = [];
     let cursor = 0;
     while (cursor < raw.length) {
@@ -114,7 +124,9 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
         cursor += 1;
         continue;
       }
-      const matchedPhrase = KNOWN_PHRASES.find((p) => raw.startsWith(p, cursor));
+      const matchedPhrase = KNOWN_PHRASES.find(
+        (p) => raw.startsWith(p, cursor) && Boolean(findBest(p)),
+      );
       if (matchedPhrase) {
         tokens.push(matchedPhrase);
         cursor += matchedPhrase.length;
@@ -131,18 +143,17 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
       cursor = nextSpace;
     }
 
-    for (const token of tokens) {
-      const matches = findSymbolMatches(token, symbols, 6);
-      const exactOrPrefix =
-        matches.find((m) => m.label.toLowerCase() === token) ||
-        matches.find((m) => m.label.toLowerCase().startsWith(token)) ||
-        matches.find((m) =>
-          m.label.toLowerCase().split(/[\s,/-]+/).includes(token),
-        );
-      if (exactOrPrefix) {
-        onAddSymbol(exactOrPrefix);
+    const resolved = tokens
+      .map((t) => findBest(t))
+      .filter((sym): sym is PointPopoverSymbol => Boolean(sym));
+
+    resolved.forEach((sym, i) => {
+      if (i === 0) {
+        onAddSymbol(sym);
+      } else {
+        window.setTimeout(() => onAddSymbol(sym), i * 20);
       }
-    }
+    });
     setPhraseInput("");
   };
 
