@@ -82,6 +82,46 @@ export interface CustomBoardWorkspaceProps<
 
 type GridPreset = '2x1' | '2x2' | '3x2' | '3x3';
 
+const PEOPLE_WORDS = new Set([
+  'i', 'me', 'my', 'you', 'he', 'she', 'we', 'they', 'mum', 'dad', 'doctor',
+  'nurse', 'staff', 'carer', 'friend', 'family', 'grandma', 'brother', 'sister', 'person', 'people',
+]);
+
+const VERB_WORDS = new Set([
+  'go', 'stop', 'wait', 'listen', 'eat', 'drink', 'wash', 'brush', 'dress', 'dressed',
+  'walk', 'help', 'want', 'like', 'look', 'read', 'sleep', 'play', 'sit', 'stand',
+  'come', 'give', 'take', 'open', 'close', 'finish', 'dry', 'make', 'cook',
+]);
+
+const FEELING_WORDS = new Set([
+  'happy', 'sad', 'angry', 'tired', 'pain', 'hurt', 'sick', 'scared', 'worried',
+  'calm', 'quiet', 'loud', 'hot', 'cold', 'big', 'small', 'good', 'bad', 'safe',
+  'ready', 'more', 'all done', 'break',
+]);
+
+const SOCIAL_WORDS = new Set([
+  'yes', 'no', 'please', 'thank you', 'thanks', 'hello', 'goodbye', 'sorry',
+  'excuse me', 'what', 'where', 'when', 'who', 'why', 'how',
+]);
+
+function getFitzgeraldCardStyle(label: string): string {
+  const normalized = label.trim().toLowerCase();
+  const tokens = normalized.split(/\s+/);
+  if (SOCIAL_WORDS.has(normalized) || tokens.some((t) => SOCIAL_WORDS.has(t))) {
+    return 'border-[3px] border-pink-500 bg-pink-50/35';
+  }
+  if (PEOPLE_WORDS.has(normalized) || tokens.some((t) => PEOPLE_WORDS.has(t))) {
+    return 'border-[3px] border-amber-400 bg-amber-50/45';
+  }
+  if (FEELING_WORDS.has(normalized) || tokens.some((t) => FEELING_WORDS.has(t))) {
+    return 'border-[3px] border-blue-500 bg-blue-50/35';
+  }
+  if (VERB_WORDS.has(normalized) || tokens.some((t) => VERB_WORDS.has(t))) {
+    return 'border-[3px] border-emerald-500 bg-emerald-50/35';
+  }
+  return 'border-[3px] border-orange-500 bg-orange-50/30';
+}
+
 export function CustomBoardWorkspace<
   TCoreId extends string = string,
   TTemplateId extends string = string,
@@ -115,9 +155,11 @@ export function CustomBoardWorkspace<
   } = props;
 
   const [gridPreset, setGridPreset] = useState<GridPreset>('3x2');
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [fitzgeraldKey, setFitzgeraldKey] = useState<boolean>(false);
+  const [uppercaseLabels, setUppercaseLabels] = useState<boolean>(false);
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const q = symbolSearch.trim();
@@ -205,13 +247,11 @@ export function CustomBoardWorkspace<
   const visibleTiles = activePreset === '2x1' ? customBoard.slice(0, 2) : customBoard;
 
   const gridClass =
-    activePreset === '2x1'
+    activePreset === '2x1' || activePreset === '2x2'
       ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
-      : activePreset === '2x2'
-        ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
-        : activePreset === '3x3'
-          ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-3'
-          : 'grid grid-cols-2 gap-4 sm:grid-cols-3';
+      : activePreset === '3x3'
+        ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-3'
+        : 'grid grid-cols-2 gap-4 sm:grid-cols-3';
 
   const visualSizeClass =
     activePreset === '2x1' || activePreset === '2x2'
@@ -225,8 +265,9 @@ export function CustomBoardWorkspace<
       {/* LEFT: Crisp White A4 Sheet + Sentence Strip Below */}
       <div className="min-w-0 space-y-5">
         <section aria-label="A4 Communication Board Sheet" className="spark-canvas-paper">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="mb-5 space-y-3 border-b-2 border-slate-900 pb-3.5">
+            {/* Row 1: Full-width Editable A4 Board Title */}
+            <div className="flex w-full items-center gap-2.5">
               {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
               <input
                 type="text"
@@ -234,11 +275,12 @@ export function CustomBoardWorkspace<
                 onChange={(e) => setBoardTitle(e.target.value)}
                 aria-label="A4 board title"
                 placeholder="Untitled Communication Board"
-                className="w-full min-w-0 bg-transparent text-lg font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-xl font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Row 2: Widgit Card Formatting & Grid Density Controls */}
+            <div className="no-print flex flex-wrap items-center justify-between gap-2">
               <div
                 role="group"
                 aria-label="A4 grid density"
@@ -267,15 +309,45 @@ export function CustomBoardWorkspace<
                 ))}
               </div>
 
-              {customBoard.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('focus')}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                  onClick={() => setFitzgeraldKey((v) => !v)}
+                  aria-pressed={fitzgeraldKey}
+                  title="Colour-code card borders by part of speech (Fitzgerald Key)"
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                    fitzgeraldKey
+                      ? 'border-amber-400 bg-amber-50 text-amber-950'
+                      : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
                 >
-                  Focus View
+                  Key: {fitzgeraldKey ? 'ON' : 'OFF'}
                 </button>
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => setUppercaseLabels((v) => !v)}
+                  aria-pressed={uppercaseLabels}
+                  title="Switch card text between Title Case and UPPERCASE"
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                    uppercaseLabels
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {uppercaseLabels ? 'AA' : 'Aa'}
+                </button>
+
+                {customBoard.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('focus')}
+                    className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    Focus View
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -315,7 +387,11 @@ export function CustomBoardWorkspace<
               {visibleTiles.map((tile, idx) => (
                 <div
                   key={tile.id}
-                  className="group relative flex min-h-[168px] flex-col items-center justify-between rounded-xl border-2 border-slate-900 bg-white p-3.5 text-center transition hover:border-[#E36C2B]"
+                  className={`group relative flex min-h-[168px] flex-col items-center justify-between rounded-xl p-3.5 text-center transition ${
+                    fitzgeraldKey
+                      ? getFitzgeraldCardStyle(tile.title)
+                      : 'border-2 border-slate-900 bg-white hover:border-[#E36C2B]'
+                  }`}
                 >
                   {/* Subtle hover controls — hidden during print */}
                   <div className="no-print absolute top-1.5 right-1.5 left-1.5 flex items-center justify-between opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
@@ -372,7 +448,9 @@ export function CustomBoardWorkspace<
                     value={tile.title}
                     onChange={(e) => handleRenameTile(tile.id, e.target.value)}
                     aria-label={`Caption for ${tile.title}`}
-                    className="mt-1 w-full rounded bg-transparent px-1 py-0.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-slate-100 focus:bg-orange-50 focus:outline-none"
+                    className={`mt-1 w-full rounded bg-transparent px-1 py-0.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-white/70 focus:bg-orange-50 focus:outline-none ${
+                      uppercaseLabels ? 'uppercase' : ''
+                    }`}
                   />
                 </div>
               ))}
@@ -417,7 +495,7 @@ export function CustomBoardWorkspace<
       {/* RIGHT: Widgit-Style Docked Symbol Library */}
       <aside
         aria-label="Symbol Library"
-        className="no-print rounded-xl border border-slate-300 bg-white p-3.5 shadow-sm lg:sticky lg:top-4"
+        className="no-print rounded-xl border border-slate-300 bg-white p-3.5 shadow-sm md:sticky md:top-4"
       >
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
