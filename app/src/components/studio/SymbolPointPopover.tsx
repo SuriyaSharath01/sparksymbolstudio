@@ -94,9 +94,16 @@ export function findSymbolMatches(
   const results: PointPopoverSymbol[] = [];
   const seen = new Set<string>();
 
+  const isSparkCore = (sym: PointPopoverSymbol) =>
+    sym.svgPath.includes('/symbols/spark-core/');
+
   const addMatches = (list?: PointPopoverSymbol[]) => {
     if (!list) return;
-    for (const sym of list) {
+    const ordered = [
+      ...list.filter(isSparkCore),
+      ...list.filter((s) => !isSparkCore(s)),
+    ];
+    for (const sym of ordered) {
       if (seen.has(sym.svgPath)) continue;
       seen.add(sym.svgPath);
       results.push(sym);
@@ -114,7 +121,10 @@ export function findSymbolMatches(
     if (results.length >= maxResults) return results;
   }
 
-  return results;
+  return [
+    ...results.filter(isSparkCore),
+    ...results.filter((s) => !isSparkCore(s)),
+  ];
 }
 
 function formatPopoverLabel(raw: string): string {

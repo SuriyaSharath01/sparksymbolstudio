@@ -107,14 +107,16 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
     const KNOWN_PHRASES = ["wash hands", "cup of tea", "go home", "quiet break"];
 
     const findBest = (token: string) => {
-      const matches = findSymbolMatches(token, symbols, 6);
-      return (
-        matches.find((m) => m.label.toLowerCase() === token) ||
-        matches.find((m) => m.label.toLowerCase().startsWith(token)) ||
-        matches.find((m) =>
+      const matches = findSymbolMatches(token, symbols, 10);
+      const sparkOnly = matches.filter((m) => m.svgPath.includes("/symbols/spark-core/"));
+      const pick = (pool: PointPopoverSymbol[]) =>
+        pool.find((m) => m.label.toLowerCase() === token) ||
+        pool.find((m) => m.label.toLowerCase().startsWith(token)) ||
+        pool.find((m) =>
           m.label.toLowerCase().split(/[\s,/-]+/).includes(token),
-        )
-      );
+        ) ||
+        pool[0];
+      return pick(sparkOnly) || pick(matches);
     };
 
     const tokens: string[] = [];
