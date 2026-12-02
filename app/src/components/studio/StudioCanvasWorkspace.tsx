@@ -84,6 +84,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
   const [selectedCellId, setSelectedCellId] = useState<string | null>(
     initialCells[0]?.id || null
   );
+  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
   const [dyslexicFont, setDyslexicFont] = useState<boolean>(false);
   const [symbolQuery, setSymbolQuery] = useState<string>('');
   const [showBulkPaste, setShowBulkPaste] = useState<boolean>(false);
@@ -154,6 +155,12 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     };
     updateActivePage((prev) => ({ ...prev, cells: [...prev.cells, newCell] }));
     setSelectedCellId(newCell.id);
+    setIsInspectorOpen(true);
+  };
+
+  const selectCell = (id: string) => {
+    setSelectedCellId(id);
+    setIsInspectorOpen(true);
   };
 
   const duplicateCell = (id: string) => {
@@ -223,6 +230,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     }));
     if (selectedCellId === id) {
       setSelectedCellId(null);
+      setIsInspectorOpen(false);
     }
   };
 
@@ -511,50 +519,51 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Main 3-Column Studio Workspace: Symbol Tray | Live Sheet Canvas | Cell Inspector */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Left: Quick Symbol Adder */}
-        <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs lg:col-span-3 print:hidden">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-            Add Symbols to Grid
-          </h3>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-slate-400" />
-            <input
-              type="text"
-              value={symbolQuery}
-              onChange={(e) => setSymbolQuery(e.target.value)}
-              placeholder="Search 60,000+ symbols..."
-              className="w-full rounded-lg border border-slate-300 py-1.5 pr-2.5 pl-8 text-xs font-semibold text-slate-800 focus:border-slate-600 focus:outline-none"
-            />
+      {/* Main studio workspace: symbol picker, A4 canvas, and optional inspector */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-4">
+          {/* Quick symbol adder */}
+          <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs print:hidden">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              Add Symbols to Grid
+            </h3>
+            <div className="relative max-w-md">
+              <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={symbolQuery}
+                onChange={(e) => setSymbolQuery(e.target.value)}
+                placeholder="Search 60,000+ symbols..."
+                className="w-full rounded-lg border border-slate-300 py-1.5 pr-2.5 pl-8 text-xs font-semibold text-slate-800 focus:border-slate-600 focus:outline-none"
+              />
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {quickSymbolHits.map((sym) => (
+                <button
+                  key={sym.id}
+                  type="button"
+                  onClick={() => addSymbolCell(sym)}
+                  className="flex min-w-20 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-center transition hover:border-[#E36C2B] hover:bg-orange-50"
+                >
+                  <img
+                    src={sym.svgPath}
+                    alt={sym.label}
+                    className="h-10 w-10 object-contain"
+                  />
+                  <span className="mt-1 line-clamp-1 text-[10px] font-bold text-slate-800">
+                    {sym.label}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {quickSymbolHits.map((sym) => (
-              <button
-                key={sym.id}
-                type="button"
-                onClick={() => addSymbolCell(sym)}
-                className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-center transition hover:border-[#E36C2B] hover:bg-orange-50"
-              >
-                <img
-                  src={sym.svgPath}
-                  alt={sym.label}
-                  className="h-10 w-10 object-contain"
-                />
-                <span className="mt-1 line-clamp-1 text-[10px] font-bold text-slate-800">
-                  {sym.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
 
-        {/* Center: Live Document Sheet */}
-        <div className="lg:col-span-6 print:col-span-12">
-          <div
-            style={{ backgroundColor: page.background }}
-            className="rounded-2xl border border-slate-300 p-6 shadow-sm print:border-0 print:p-2 print:shadow-none"
-          >
+          {/* Center: Live A4 document sheet */}
+          <div className="min-w-0 print:col-span-12">
+            <div
+              style={{ backgroundColor: page.background }}
+              className="mx-auto min-h-[65vh] w-full max-w-[920px] rounded-2xl border border-slate-300 p-6 shadow-sm print:border-0 print:p-2 print:shadow-none"
+            >
             <div className="mb-4 flex items-baseline justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
@@ -586,7 +595,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
                   key={cell.id}
                   cell={cell}
                   isSelected={selectedCellId === cell.id}
-                  onSelect={setSelectedCellId}
+                  onSelect={selectCell}
                   onCaptionChange={(id, caption) => updateCell(id, { caption })}
                 />
               ))}
@@ -596,26 +605,30 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
               <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 py-12 text-center">
                 <Plus className="h-6 w-6 text-slate-400" />
                 <p className="mt-1 text-xs font-bold text-slate-600">
-                  Click any symbol on the left or choose a Clinical Layout above
+                  Click any symbol above or choose a Clinical Layout above
                 </p>
               </div>
             )}
+            </div>
           </div>
         </div>
 
         {/* Right: Cell Inspector */}
-        <div className="lg:col-span-3 print:hidden">
-          <CellInspector
-            cell={selectedCell}
-            onUpdate={(patch) => {
-              if (selectedCell) updateCell(selectedCell.id, patch);
-            }}
-            onDuplicate={duplicateCell}
-            onDelete={deleteCell}
-            onSaveWordBinding={(c) => void handleSaveWordBinding(c)}
-            savedBindingNotice={savedBindingNotice}
-          />
-        </div>
+        {isInspectorOpen && (
+          <div className="sticky top-4 h-fit w-80 max-w-full print:hidden">
+            <CellInspector
+              cell={selectedCell}
+              onUpdate={(patch) => {
+                if (selectedCell) updateCell(selectedCell.id, patch);
+              }}
+              onDuplicate={duplicateCell}
+              onDelete={deleteCell}
+              onSaveWordBinding={(c) => void handleSaveWordBinding(c)}
+              savedBindingNotice={savedBindingNotice}
+              onClose={() => setIsInspectorOpen(false)}
+            />
+          </div>
+        )}
       </div>
       {liveTalkerActive && (
         <LiveTalkerOverlay

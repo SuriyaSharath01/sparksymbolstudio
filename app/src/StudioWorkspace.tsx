@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { CommunicationPassport, ReviewLog } from './types/passport';
 import { AISReviewBanner } from './components/passport/AISReviewBanner';
 import { exportCQCEvidence } from './utils/cqcExport';
-import { ParkItPocket } from './components/layout/ParkItPocket';
 import { SanctuaryDrawer } from './components/studio/SanctuaryDrawer';
 import { PatternInsights } from './components/studio/PatternInsights';
 import { useCalmState } from './context/CalmStateContext';
@@ -19,14 +18,11 @@ import {
   ListOrdered,
   Compass,
   HeartHandshake,
-  Zap,
-  Layers,
   X,
   FolderOpen,
   BookOpen,
   Download,
   Upload,
-  Sparkles,
   Wind,
 } from 'lucide-react';
 import { type FocusStep } from './components/FocusCard';
@@ -290,6 +286,20 @@ import { getMulberryCatalog, loadOpenMojiCatalog, searchLocalSymbols } from './u
 import { PersonaSwitcher } from './components/PersonaSwitcher';
 import { SymbolSearchSidebar } from './components/SymbolSearchSidebar';
 
+function getStaffSessionBadge(): string {
+  if (typeof window === 'undefined') return 'Staff session unavailable';
+  try {
+    const raw = window.localStorage.getItem('spark_staff_session');
+    if (!raw) return 'No staff session';
+    const session = JSON.parse(raw) as { name?: string; role?: string };
+    return session.name && session.role
+      ? `${session.name} · ${session.role}`
+      : 'No staff session';
+  } catch {
+    return 'No staff session';
+  }
+}
+
 function StudioWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
   const seededFromUrlRef = useRef<string | null>(null);
@@ -375,6 +385,7 @@ function StudioWorkspace() {
     };
   }, [heroSearchQuery]);
   const [activeTab, setActiveTab] = useState<AppTab>('templates');
+  const [isRailCollapsed, setIsRailCollapsed] = useState<boolean>(false);
   const [topSearch, setTopSearch] = useState<string>('');
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<ResourceTemplateId>('now_next_then');
@@ -931,7 +942,7 @@ function StudioWorkspace() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        quickSearchInputRef.current?.focus();
+        setShowEngineSidebar(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -941,6 +952,7 @@ function StudioWorkspace() {
     <div data-active-tab={activeTab} data-low-arousal={lowArousalMode ? "true" : "false"} className={`flex h-screen flex-col overflow-hidden text-slate-900 transition-colors print:block print:h-auto print:overflow-visible ${lowArousalMode ? "bg-[#eef2ef]" : "bg-[#f4f5f7]"}`}>
       {/* Slim Single-Row Studio Top Bar */}
       <header className="no-print relative z-30 shrink-0">
+        <div className="hidden">
         {activeTab === 'focus' ? (
           <div className="border-b border-slate-300 bg-[#eef2ef]/95 px-6 py-2.5 text-slate-900 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
@@ -1140,6 +1152,109 @@ function StudioWorkspace() {
             </div>
           </div>
         )}
+        </div>
+        <div className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 shadow-sm">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Link
+              to="/"
+              className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+            >
+              ← Back
+            </Link>
+            <input
+              type="text"
+              value={boardTitle}
+              onChange={(e) => setBoardTitle(e.target.value)}
+              aria-label="Board title"
+              className="min-w-0 w-56 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-extrabold text-slate-900 hover:border-slate-200 focus:border-slate-300 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowEngineSidebar(true)}
+            className="flex h-10 w-full max-w-xl shrink items-center justify-between gap-3 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Search className="h-4 w-4 shrink-0 text-[#E36C2B]" />
+              <span className="truncate">Search Symbols &amp; Actions</span>
+            </span>
+            <span className="hidden shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 sm:inline">
+              ⌘ K
+            </span>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              title={getStaffSessionBadge()}
+              className="max-w-48 truncate rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-900 sm:px-3 sm:text-xs"
+            >
+              <span className="sm:hidden">Staff</span>
+              <span className="hidden sm:inline">{getStaffSessionBadge()}</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleExportObf}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Save .obf</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerPrint('a4')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E36C2B] px-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Print A4</span>
+            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowExportMenu((v) => !v)}
+                aria-label="More print and export options"
+                aria-expanded={showExportMenu}
+                className="rounded-lg border border-slate-200 px-2 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+              >
+                ⋯
+              </button>
+              {showExportMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowExportMenu(false)}
+                  />
+                  <div className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        triggerPrint('pocket');
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
+                    >
+                      <Printer className="h-3.5 w-3.5 text-slate-600" />
+                      Print Pocket / Lanyard Cards
+                    </button>
+                    <label className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100">
+                      <Upload className="h-3.5 w-3.5 text-slate-500" />
+                      Load Saved Board
+                      <input
+                        type="file"
+                        accept=".obf,.json,application/json"
+                        onChange={(e) => {
+                          setShowExportMenu(false);
+                          handleImportObf(e);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </header>
 
       {showGovernanceDrawer && (
@@ -1333,49 +1448,43 @@ function StudioWorkspace() {
         {activeTab !== 'focus' && (
           <aside
             aria-label="Studio navigation"
-            className={`hidden md:flex w-56 lg:w-60 shrink-0 flex-col justify-between border-r overflow-y-auto ${
+            className={`hidden md:flex ${isRailCollapsed ? 'w-16' : 'w-64'} shrink-0 flex-col justify-between border-r overflow-y-auto transition-[width] ${
               lowArousalMode
                 ? 'border-slate-300 bg-[#e6ece8] text-slate-800'
                 : 'border-slate-200 bg-white text-slate-800'
             }`}
           >
-            <div className="p-3 space-y-4">
+            <div className={`${isRailCollapsed ? 'p-2' : 'p-3'} space-y-4`}>
               {[
                 {
-                  group: '1. Boards & Packs',
+                  group: 'Create',
                   items: [
-                    { id: 'studio' as AppTab, label: 'Studio Canvas', icon: Sparkles },
                     { id: 'templates' as AppTab, label: 'Board Builder', icon: LayoutTemplate },
-                    { id: 'packs' as AppTab, label: 'Support Packs', icon: FolderOpen },
-                    { id: 'wants' as AppTab, label: 'Choice & Request', icon: HeartHandshake },
-                    { id: 'community' as AppTab, label: 'Visual Schedules', icon: Compass },
-                  ],
-                },
-                {
-                  group: '2. Write & Stories',
-                  items: [
-                    { id: 'easyread' as AppTab, label: 'Symbol Writer (A4)', icon: BookOpen },
+                    { id: 'easyread' as AppTab, label: 'Symbol Writer A4', icon: BookOpen },
                     { id: 'stories' as AppTab, label: 'Social Stories', icon: BookOpen },
                   ],
                 },
                 {
-                  group: '3. Focus & Calm',
+                  group: 'Templates & Packs',
                   items: [
-                    { id: 'focus' as AppTab, label: '1-Step Focus Mode', icon: Layers },
-                    { id: 'anchors' as AppTab, label: 'Core Anchor Cards', icon: Zap },
+                    { id: 'community' as AppTab, label: 'Visual Schedules', icon: Compass },
+                    { id: 'wants' as AppTab, label: 'Choice Boards', icon: HeartHandshake },
+                    { id: 'packs' as AppTab, label: 'Support Packs', icon: FolderOpen },
                   ],
                 },
                 {
-                  group: '4. Media & Photos',
+                  group: 'My Photos',
                   items: [
-                    { id: 'media' as AppTab, label: 'Resident Photos', icon: Camera },
+                    { id: 'media' as AppTab, label: 'My Photos', icon: Camera },
                   ],
                 },
               ].map((section) => (
                 <div key={section.group}>
-                  <p className="px-2.5 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                    {section.group}
-                  </p>
+                  {!isRailCollapsed && (
+                    <p className="mb-1 px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                      {section.group}
+                    </p>
+                  )}
                   <div className="space-y-0.5">
                     {section.items.map((item) => {
                       const Icon = item.icon;
@@ -1385,6 +1494,8 @@ function StudioWorkspace() {
                           key={item.id}
                           type="button"
                           onClick={() => setActiveTab(item.id)}
+                          title={isRailCollapsed ? item.label : undefined}
+                          aria-label={item.label}
                           className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                             isActive
                               ? lowArousalMode
@@ -1394,7 +1505,7 @@ function StudioWorkspace() {
                           }`}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
-                          <span className="truncate">{item.label}</span>
+                          {!isRailCollapsed && <span className="truncate">{item.label}</span>}
                         </button>
                       );
                     })}
@@ -1403,20 +1514,15 @@ function StudioWorkspace() {
               ))}
             </div>
 
-            <div className="border-t border-slate-200 p-3 space-y-1.5 text-xs font-bold">
-              <Link
-                to="/kiosk"
-                className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-700 hover:bg-slate-100 transition"
+            <div className="border-t border-slate-200 p-2">
+              <button
+                type="button"
+                onClick={() => setIsRailCollapsed((collapsed) => !collapsed)}
+                aria-label={isRailCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+                className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
               >
-                <span>Full Kiosk Talker</span>
-                <span>↗</span>
-              </Link>
-              <Link
-                to="/"
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
-              >
-                <span>← Platform Home</span>
-              </Link>
+                {isRailCollapsed ? '›' : 'Collapse navigation'}
+              </button>
             </div>
           </aside>
         )}
@@ -1467,8 +1573,7 @@ function StudioWorkspace() {
                         { id: 'wants' as AppTab, label: 'Choice & Request Boards' },
                         { id: 'community' as AppTab, label: 'Visual Schedules' },
                         { id: 'stories' as AppTab, label: 'Social Stories' },
-                        { id: 'media' as AppTab, label: 'Resident Photos' },
-                        { id: 'focus' as AppTab, label: 'Resident Focus Mode' },
+                        { id: 'media' as AppTab, label: 'My Photos' },
                       ].map((t) => (
                         <button
                           key={t.id}
@@ -1544,8 +1649,8 @@ function StudioWorkspace() {
             </div>
           )}
 
-          <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 pb-12">
-            <div className="mx-auto max-w-6xl">
+          <main className="flex-1 min-w-0 overflow-y-auto px-4 sm:px-6 py-5 pb-12">
+            <div className="w-full">
               <div className="no-print mb-3 flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -1848,7 +1953,6 @@ function StudioWorkspace() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <ParkItPocket variant="docked" />
                 <button
                   type="button"
                   onClick={() => setShowLaunchpad((v) => !v)}
@@ -1868,7 +1972,7 @@ function StudioWorkspace() {
           )}
         </div>
 
-        {activeTab !== 'focus' && showEngineSidebar && (
+        {showEngineSidebar && (
           <SymbolSearchSidebar
             onClose={() => setShowEngineSidebar(false)}
             onSelectSymbol={(item) => {
@@ -1880,6 +1984,7 @@ function StudioWorkspace() {
                 imageSrc: item.image_url,
               });
               setActiveTab('templates');
+              setShowEngineSidebar(false);
             }}
           />
         )}

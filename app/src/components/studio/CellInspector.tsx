@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2, Copy } from 'lucide-react';
+import { Trash2, Copy, X } from 'lucide-react';
 import type { CellBorderStyle, CellDisplayMode, StudioCell } from '../../types/studio';
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
   onDelete: (id: string) => void;
   onSaveWordBinding?: (cell: StudioCell) => void;
   savedBindingNotice?: boolean;
+  onClose?: () => void;
 }
 
 const DISPLAY_MODES: { value: CellDisplayMode; label: string }[] = [
@@ -45,13 +46,27 @@ export const CellInspector: React.FC<Props> = ({
   onDelete,
   onSaveWordBinding,
   savedBindingNotice,
+  onClose,
 }) => {
   if (!cell) {
     return (
       <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs print:hidden">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-          Cell Inspector
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Cell Inspector
+          </h3>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title="Close cell inspector"
+              aria-label="Close cell inspector"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
         <p className="mt-2 text-xs font-medium leading-relaxed text-slate-600">
           Click any cell on the canvas to switch between <strong>Symbol + Text</strong>,{' '}
           <strong>Symbol Only</strong>, or <strong>Text Only</strong>, edit captions
@@ -68,6 +83,17 @@ export const CellInspector: React.FC<Props> = ({
           Cell Inspector
         </h3>
         <div className="flex items-center gap-1">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title="Close cell inspector"
+              aria-label="Close cell inspector"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onDuplicate(cell.id)}

@@ -56,7 +56,7 @@ export const SymbolSearchSidebar: React.FC<Props> = ({ onSelectSymbol, onClose }
   }, [query, activeSource]);
 
   return (
-    <aside className="fixed inset-y-14 right-0 z-30 flex w-72 sm:w-80 shrink-0 flex-col border-l border-slate-200 bg-white p-3 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:h-full lg:shadow-none">
+    <aside className="fixed inset-y-14 right-0 z-30 flex w-80 max-w-[calc(100vw-1rem)] shrink-0 flex-col border-l border-slate-200 bg-white p-3 shadow-2xl lg:static lg:inset-auto lg:z-auto lg:h-full lg:shadow-none">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs font-extrabold tracking-wide text-slate-800 uppercase">
           23k Symbol &amp; UK Food Engine

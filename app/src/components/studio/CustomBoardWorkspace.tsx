@@ -85,8 +85,6 @@ export function CustomBoardWorkspace<
 >(props: CustomBoardWorkspaceProps<TCoreId, TTemplateId>) {
   const {
     customBoard,
-    boardTitle,
-    setBoardTitle,
     removeBoardTile,
     addTileToBoard,
     symbolSearch,
@@ -240,17 +238,16 @@ export function CustomBoardWorkspace<
 
       <TemplateGrid onSelectAction={handleTemplatePillAction} />
 
-      <div className="rounded-xl border-2 border-slate-900 bg-white p-4">
+      <div className="mx-auto min-h-[65vh] w-full max-w-[920px] rounded-xl border-2 border-slate-900 bg-white p-6 shadow-md sm:p-8">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div className="flex flex-1 items-center gap-2.5">
             {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
-            <input
-              type="text"
-              value={boardTitle}
-              onChange={(e) => setBoardTitle(e.target.value)}
-              aria-label="Resource title"
-              className="w-full max-w-sm rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-base font-extrabold text-slate-900 focus:border-[#E36C2B] focus:bg-white focus:outline-none"
-            />
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900">Board canvas</h2>
+              <p className="text-[11px] font-medium text-slate-500">
+                Arrange symbols for your A4 communication board
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
