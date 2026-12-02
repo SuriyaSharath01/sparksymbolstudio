@@ -95,7 +95,7 @@ const manifestExtraSymbols: MulberrySymbol[] = doneManifestSymbols
   .map((entry) => ({
     id: `spark_core_${entry.slug}`,
     label: entry.label,
-    filename: `${entry.slug}.svg`,
+    filename: entry.svgPath.split('/').pop() || `${entry.slug}.svg`,
     svgPath: entry.svgPath,
     tags: Array.from(
       new Set([

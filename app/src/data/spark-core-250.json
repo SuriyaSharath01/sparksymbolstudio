@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
-  "total": 250,
-  "done": 36,
-  "todo": 214,
-  "generatedAt": "2026-11-24T10:21:25.791Z",
+  "total": 456,
+  "done": 456,
+  "todo": 0,
+  "generatedAt": "2026-12-02T10:04:05.000Z",
   "symbols": [
     {
       "id": 1,
@@ -114,8 +114,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/my.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/my.webp",
       "aliases": [
         "my",
         "mine"
@@ -130,8 +130,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/your.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/your.webp",
       "aliases": [
         "your",
         "yours"
@@ -184,8 +184,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/please.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/please.webp",
       "aliases": [
         "please"
       ],
@@ -199,8 +199,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/thank_you.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/thank_you.webp",
       "aliases": [
         "thank you",
         "thanks",
@@ -216,8 +216,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/hello.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hello.webp",
       "aliases": [
         "hello",
         "hi",
@@ -233,8 +233,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/goodbye.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/goodbye.webp",
       "aliases": [
         "goodbye",
         "bye",
@@ -250,8 +250,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/sorry.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sorry.webp",
       "aliases": [
         "sorry",
         "apologise",
@@ -267,8 +267,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/what.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/what.webp",
       "aliases": [
         "what"
       ],
@@ -282,8 +282,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/who.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/who.webp",
       "aliases": [
         "who"
       ],
@@ -297,8 +297,8 @@
       "fitzgerald": "pink",
       "personaEligible": false,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/where.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/where.webp",
       "aliases": [
         "where"
       ],
@@ -312,8 +312,8 @@
       "fitzgerald": "pink",
       "personaEligible": false,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/when.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/when.webp",
       "aliases": [
         "when"
       ],
@@ -327,8 +327,8 @@
       "fitzgerald": "pink",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/why.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/why.webp",
       "aliases": [
         "why"
       ],
@@ -342,8 +342,8 @@
       "fitzgerald": "pink",
       "personaEligible": false,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/how.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/how.webp",
       "aliases": [
         "how"
       ],
@@ -357,8 +357,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/more.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/more.webp",
       "aliases": [
         "more",
         "extra",
@@ -374,8 +374,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/finished.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/finished.webp",
       "aliases": [
         "finished",
         "all done",
@@ -392,8 +392,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/want.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/want.webp",
       "aliases": [
         "want",
         "would like",
@@ -409,8 +409,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 1,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/need.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/need.webp",
       "aliases": [
         "need",
         "must",
@@ -426,8 +426,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/go.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/go.webp",
       "aliases": [
         "go",
         "leave",
@@ -460,8 +460,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/stop.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/stop.webp",
       "aliases": [
         "stop",
         "halt",
@@ -611,8 +611,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/like.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/like.webp",
       "aliases": [
         "like",
         "enjoy",
@@ -628,8 +628,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/dislike.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dislike.webp",
       "aliases": [
         "dislike",
         "don't like",
@@ -645,8 +645,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/come.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/come.webp",
       "aliases": [
         "come",
         "come here"
@@ -661,8 +661,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/say.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/say.webp",
       "aliases": [
         "say",
         "speak",
@@ -678,8 +678,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tell.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tell.webp",
       "aliases": [
         "tell",
         "explain",
@@ -695,8 +695,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/show.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/show.webp",
       "aliases": [
         "show",
         "demonstrate",
@@ -712,8 +712,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/give.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/give.webp",
       "aliases": [
         "give",
         "hand over",
@@ -729,8 +729,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/take.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/take.webp",
       "aliases": [
         "take",
         "grab",
@@ -746,8 +746,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/get.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/get.webp",
       "aliases": [
         "get",
         "receive",
@@ -763,8 +763,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/make.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/make.webp",
       "aliases": [
         "make",
         "create",
@@ -780,8 +780,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/do.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/do.webp",
       "aliases": [
         "do",
         "act",
@@ -797,8 +797,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/put.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/put.webp",
       "aliases": [
         "put",
         "place",
@@ -814,8 +814,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/open.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/open.webp",
       "aliases": [
         "open",
         "unlock"
@@ -830,8 +830,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 2,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/close.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/close.webp",
       "aliases": [
         "close",
         "shut"
@@ -846,8 +846,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/start.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/start.webp",
       "aliases": [
         "start",
         "begin"
@@ -862,8 +862,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/try.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/try.webp",
       "aliases": [
         "try",
         "attempt",
@@ -879,8 +879,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/find.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/find.webp",
       "aliases": [
         "find",
         "search",
@@ -896,8 +896,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/keep.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/keep.webp",
       "aliases": [
         "keep",
         "store",
@@ -913,8 +913,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/share.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/share.webp",
       "aliases": [
         "share",
         "divide"
@@ -929,8 +929,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/turn.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/turn.webp",
       "aliases": [
         "turn",
         "rotate",
@@ -946,8 +946,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/push.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/push.webp",
       "aliases": [
         "push",
         "press"
@@ -962,8 +962,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/pull.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pull.webp",
       "aliases": [
         "pull",
         "tug"
@@ -978,8 +978,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/read.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/read.webp",
       "aliases": [
         "read",
         "reading"
@@ -994,8 +994,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/write.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/write.webp",
       "aliases": [
         "write",
         "writing",
@@ -1011,8 +1011,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/learn.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/learn.webp",
       "aliases": [
         "learn",
         "study"
@@ -1027,8 +1027,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/think.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/think.webp",
       "aliases": [
         "think",
         "wonder",
@@ -1044,8 +1044,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/understand.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/understand.webp",
       "aliases": [
         "understand",
         "get it",
@@ -1061,8 +1061,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/remember.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/remember.webp",
       "aliases": [
         "remember",
         "recall"
@@ -1077,8 +1077,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/forget.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/forget.webp",
       "aliases": [
         "forget",
         "forgot"
@@ -1093,8 +1093,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/feel.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/feel.webp",
       "aliases": [
         "feel",
         "feeling",
@@ -1110,8 +1110,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/walk.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/walk.webp",
       "aliases": [
         "walk",
         "walking",
@@ -1127,8 +1127,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/sit.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sit.webp",
       "aliases": [
         "sit",
         "sitting",
@@ -1144,8 +1144,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/stand.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/stand.webp",
       "aliases": [
         "stand",
         "standing",
@@ -1161,8 +1161,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/sleep.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sleep.webp",
       "aliases": [
         "sleep",
         "sleeping",
@@ -1178,8 +1178,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/rest.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/rest.webp",
       "aliases": [
         "rest",
         "relax",
@@ -1195,8 +1195,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/eat.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/eat.webp",
       "aliases": [
         "eat",
         "eating",
@@ -1212,8 +1212,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/drink.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/drink.webp",
       "aliases": [
         "drink",
         "drinking",
@@ -1229,8 +1229,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/wash.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/wash.webp",
       "aliases": [
         "wash",
         "rinse"
@@ -1245,8 +1245,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 3,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/clean.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/clean.webp",
       "aliases": [
         "clean",
         "tidy",
@@ -1363,8 +1363,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/child.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/child.webp",
       "aliases": [
         "child",
         "kid"
@@ -1379,8 +1379,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/baby.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/baby.webp",
       "aliases": [
         "baby",
         "infant"
@@ -1395,8 +1395,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/family.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/family.webp",
       "aliases": [
         "family",
         "relatives"
@@ -1411,8 +1411,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/mum.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/mum.webp",
       "aliases": [
         "mum",
         "mother",
@@ -1428,8 +1428,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/dad.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dad.webp",
       "aliases": [
         "dad",
         "father",
@@ -1445,8 +1445,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/friend.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/friend.webp",
       "aliases": [
         "friend",
         "mate",
@@ -1513,8 +1513,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/dentist.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dentist.webp",
       "aliases": [
         "dentist",
         "dental"
@@ -1529,8 +1529,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/therapist.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/therapist.webp",
       "aliases": [
         "therapist",
         "salt",
@@ -1548,8 +1548,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/pharmacist.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pharmacist.webp",
       "aliases": [
         "pharmacist",
         "chemist"
@@ -1564,8 +1564,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/teacher.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/teacher.webp",
       "aliases": [
         "teacher",
         "educator"
@@ -1580,8 +1580,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tutor.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tutor.webp",
       "aliases": [
         "tutor",
         "lecturer",
@@ -1597,8 +1597,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/student.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/student.webp",
       "aliases": [
         "student",
         "learner",
@@ -1614,8 +1614,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/classmate.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/classmate.webp",
       "aliases": [
         "classmate",
         "peer",
@@ -1631,8 +1631,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/manager.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/manager.webp",
       "aliases": [
         "manager",
         "lead",
@@ -1649,8 +1649,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/visitor.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/visitor.webp",
       "aliases": [
         "visitor",
         "guest"
@@ -1665,8 +1665,8 @@
       "fitzgerald": "yellow",
       "personaEligible": true,
       "batch": 4,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/everyone.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/everyone.webp",
       "aliases": [
         "everyone",
         "everybody",
@@ -1701,8 +1701,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/happy.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/happy.webp",
       "aliases": [
         "happy",
         "glad",
@@ -1719,8 +1719,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/sad.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sad.webp",
       "aliases": [
         "sad",
         "upset",
@@ -1737,8 +1737,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/angry.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/angry.webp",
       "aliases": [
         "angry",
         "cross",
@@ -1755,8 +1755,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/worried.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/worried.webp",
       "aliases": [
         "worried",
         "concerned",
@@ -1772,8 +1772,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/anxious.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/anxious.webp",
       "aliases": [
         "anxious",
         "panicky",
@@ -1789,8 +1789,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/scared.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/scared.webp",
       "aliases": [
         "scared",
         "afraid",
@@ -1806,8 +1806,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/excited.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/excited.webp",
       "aliases": [
         "excited",
         "thrilled",
@@ -1823,8 +1823,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bored.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bored.webp",
       "aliases": [
         "bored",
         "fed up"
@@ -1839,8 +1839,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tired.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tired.webp",
       "aliases": [
         "tired",
         "sleepy",
@@ -1857,8 +1857,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/confused.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/confused.webp",
       "aliases": [
         "confused",
         "puzzled",
@@ -1874,8 +1874,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/frustrated.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/frustrated.webp",
       "aliases": [
         "frustrated",
         "annoyed",
@@ -1891,8 +1891,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/overwhelmed.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/overwhelmed.webp",
       "aliases": [
         "overwhelmed",
         "overloaded",
@@ -1908,8 +1908,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/lonely.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lonely.webp",
       "aliases": [
         "lonely",
         "isolated",
@@ -1925,8 +1925,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/proud.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/proud.webp",
       "aliases": [
         "proud",
         "achieved"
@@ -1941,8 +1941,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/embarrassed.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/embarrassed.webp",
       "aliases": [
         "embarrassed",
         "shy",
@@ -1958,8 +1958,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/surprised.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/surprised.webp",
       "aliases": [
         "surprised",
         "shocked",
@@ -1992,8 +1992,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/unsafe.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/unsafe.webp",
       "aliases": [
         "unsafe",
         "danger",
@@ -2010,8 +2010,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/comfortable.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/comfortable.webp",
       "aliases": [
         "comfortable",
         "comfy",
@@ -2027,8 +2027,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/uncomfortable.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/uncomfortable.webp",
       "aliases": [
         "uncomfortable",
         "uneasy",
@@ -2044,8 +2044,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/pain.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pain.webp",
       "aliases": [
         "pain",
         "hurt",
@@ -2062,8 +2062,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/unwell.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/unwell.webp",
       "aliases": [
         "unwell",
         "sick",
@@ -2080,8 +2080,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/hungry.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hungry.webp",
       "aliases": [
         "hungry",
         "starving",
@@ -2097,8 +2097,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 5,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/thirsty.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/thirsty.webp",
       "aliases": [
         "thirsty",
         "dry",
@@ -2131,8 +2131,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/next.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/next.webp",
       "aliases": [
         "next",
         "following",
@@ -2164,8 +2164,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/now.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/now.webp",
       "aliases": [
         "now",
         "right now",
@@ -2181,8 +2181,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/later.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/later.webp",
       "aliases": [
         "later",
         "soon",
@@ -2215,8 +2215,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/today.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/today.webp",
       "aliases": [
         "today"
       ],
@@ -2230,8 +2230,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tomorrow.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tomorrow.webp",
       "aliases": [
         "tomorrow"
       ],
@@ -2245,8 +2245,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/yesterday.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/yesterday.webp",
       "aliases": [
         "yesterday"
       ],
@@ -2260,8 +2260,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/morning.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/morning.webp",
       "aliases": [
         "morning",
         "am"
@@ -2276,8 +2276,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/afternoon.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/afternoon.webp",
       "aliases": [
         "afternoon",
         "midday",
@@ -2293,8 +2293,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/evening.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/evening.webp",
       "aliases": [
         "evening",
         "dusk"
@@ -2309,8 +2309,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/night.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/night.webp",
       "aliases": [
         "night",
         "bedtime",
@@ -2326,8 +2326,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/loud.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/loud.webp",
       "aliases": [
         "loud",
         "noisy",
@@ -2343,8 +2343,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/quiet.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/quiet.webp",
       "aliases": [
         "quiet",
         "hush",
@@ -2361,8 +2361,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/hot.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hot.webp",
       "aliases": [
         "hot",
         "warm",
@@ -2378,8 +2378,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/cold.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cold.webp",
       "aliases": [
         "cold",
         "chilly",
@@ -2395,8 +2395,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/big.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/big.webp",
       "aliases": [
         "big",
         "large",
@@ -2412,8 +2412,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/small.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/small.webp",
       "aliases": [
         "small",
         "little",
@@ -2429,8 +2429,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/fast.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/fast.webp",
       "aliases": [
         "fast",
         "quick",
@@ -2446,8 +2446,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/slow.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/slow.webp",
       "aliases": [
         "slow",
         "gentle",
@@ -2463,8 +2463,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/good.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/good.webp",
       "aliases": [
         "good",
         "great",
@@ -2481,8 +2481,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bad.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bad.webp",
       "aliases": [
         "bad",
         "poor",
@@ -2498,8 +2498,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/same.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/same.webp",
       "aliases": [
         "same",
         "equal",
@@ -2515,8 +2515,8 @@
       "fitzgerald": "blue",
       "personaEligible": false,
       "batch": 6,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/different.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/different.webp",
       "aliases": [
         "different",
         "other",
@@ -2532,8 +2532,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/in.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/in.webp",
       "aliases": [
         "in",
         "inside",
@@ -2549,8 +2549,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/out.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/out.webp",
       "aliases": [
         "out",
         "outside"
@@ -2565,8 +2565,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/on.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/on.webp",
       "aliases": [
         "on",
         "on top"
@@ -2581,8 +2581,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/off.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/off.webp",
       "aliases": [
         "off",
         "switch off"
@@ -2597,8 +2597,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/up.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/up.webp",
       "aliases": [
         "up",
         "upstairs",
@@ -2614,8 +2614,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/down.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/down.webp",
       "aliases": [
         "down",
         "downstairs",
@@ -2631,8 +2631,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/under.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/under.webp",
       "aliases": [
         "under",
         "below",
@@ -2648,8 +2648,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/here.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/here.webp",
       "aliases": [
         "here"
       ],
@@ -2663,8 +2663,8 @@
       "fitzgerald": "slate",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/there.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/there.webp",
       "aliases": [
         "there",
         "over there"
@@ -2679,8 +2679,8 @@
       "fitzgerald": "blue",
       "personaEligible": true,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/ready.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ready.webp",
       "aliases": [
         "ready",
         "set",
@@ -2713,8 +2713,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bedroom.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bedroom.webp",
       "aliases": [
         "bedroom",
         "my room"
@@ -2729,8 +2729,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/toilet.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/toilet.webp",
       "aliases": [
         "toilet",
         "loo",
@@ -2747,8 +2747,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/shower.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shower.webp",
       "aliases": [
         "shower",
         "wash"
@@ -2763,8 +2763,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bath.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bath.webp",
       "aliases": [
         "bath",
         "bathtub"
@@ -2779,8 +2779,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/kitchen.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/kitchen.webp",
       "aliases": [
         "kitchen"
       ],
@@ -2794,8 +2794,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/garden.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/garden.webp",
       "aliases": [
         "garden",
         "yard",
@@ -2811,8 +2811,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bed.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bed.webp",
       "aliases": [
         "bed"
       ],
@@ -2826,8 +2826,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/chair.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/chair.webp",
       "aliases": [
         "chair",
         "seat"
@@ -2842,8 +2842,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/door.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/door.webp",
       "aliases": [
         "door",
         "entrance",
@@ -2859,8 +2859,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/clothes.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/clothes.webp",
       "aliases": [
         "clothes",
         "dress",
@@ -2877,8 +2877,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/shoes.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shoes.webp",
       "aliases": [
         "shoes",
         "trainers",
@@ -2894,8 +2894,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bag.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bag.webp",
       "aliases": [
         "bag",
         "backpack",
@@ -2911,8 +2911,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/key.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/key.webp",
       "aliases": [
         "key",
         "keys"
@@ -2927,7 +2927,7 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 7,
-      "status": "todo",
+      "status": "done",
       "svgPath": "/symbols/spark-core/money.svg",
       "aliases": [
         "money",
@@ -2963,8 +2963,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/coffee.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/coffee.webp",
       "aliases": [
         "coffee",
         "latte",
@@ -2980,8 +2980,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/water.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/water.webp",
       "aliases": [
         "water",
         "hydration"
@@ -2996,8 +2996,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/juice.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/juice.webp",
       "aliases": [
         "juice",
         "squash"
@@ -3012,8 +3012,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/breakfast.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/breakfast.webp",
       "aliases": [
         "breakfast",
         "cereal"
@@ -3028,8 +3028,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/lunch.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lunch.webp",
       "aliases": [
         "lunch",
         "sandwich"
@@ -3044,8 +3044,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/dinner.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dinner.webp",
       "aliases": [
         "dinner",
         "supper",
@@ -3061,8 +3061,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/snack.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/snack.webp",
       "aliases": [
         "snack",
         "biscuit",
@@ -3078,8 +3078,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/fruit.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/fruit.webp",
       "aliases": [
         "fruit",
         "apple",
@@ -3095,8 +3095,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bread.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bread.webp",
       "aliases": [
         "bread",
         "toast"
@@ -3128,8 +3128,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/break.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/break.webp",
       "aliases": [
         "break",
         "pause",
@@ -3145,8 +3145,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/play.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/play.webp",
       "aliases": [
         "play",
         "game",
@@ -3162,8 +3162,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/music.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/music.webp",
       "aliases": [
         "music",
         "song",
@@ -3179,8 +3179,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tv.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tv.webp",
       "aliases": [
         "tv",
         "television",
@@ -3197,8 +3197,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/art.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/art.webp",
       "aliases": [
         "art",
         "draw",
@@ -3215,8 +3215,8 @@
       "fitzgerald": "orange",
       "personaEligible": true,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/exercise.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/exercise.webp",
       "aliases": [
         "exercise",
         "gym",
@@ -3233,8 +3233,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/park.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/park.webp",
       "aliases": [
         "park",
         "walk in the park"
@@ -3249,8 +3249,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/shop.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shop.webp",
       "aliases": [
         "shop",
         "shopping",
@@ -3262,19 +3262,19 @@
     {
       "id": 195,
       "slug": "cafe",
-      "label": "Café",
+      "label": "Caf\u00e9",
       "category": "Leisure & Community",
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/cafe.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cafe.webp",
       "aliases": [
         "cafe",
-        "café",
+        "caf\u00e9",
         "coffee shop"
       ],
-      "visualPrompt": "Clean modern UK AAC symbol illustration, crisp uniform dark charcoal outlines, warm muted flat colours, centred icon with generous margin on a pure solid white background, zero text, zero letters, zero numbers, no border frame, high legibility for Easy Read: cosy café table with two chairs and a steaming mug on top"
+      "visualPrompt": "Clean modern UK AAC symbol illustration, crisp uniform dark charcoal outlines, warm muted flat colours, centred icon with generous margin on a pure solid white background, zero text, zero letters, zero numbers, no border frame, high legibility for Easy Read: cosy caf\u00e9 table with two chairs and a steaming mug on top"
     },
     {
       "id": 196,
@@ -3284,8 +3284,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bus.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bus.webp",
       "aliases": [
         "bus",
         "coach"
@@ -3300,8 +3300,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/train.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/train.webp",
       "aliases": [
         "train",
         "station",
@@ -3317,8 +3317,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/car.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/car.webp",
       "aliases": [
         "car",
         "taxi",
@@ -3334,8 +3334,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/bike.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bike.webp",
       "aliases": [
         "bike",
         "bicycle",
@@ -3351,8 +3351,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 8,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/celebrate.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/celebrate.webp",
       "aliases": [
         "celebrate",
         "birthday",
@@ -3369,8 +3369,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/school.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/school.webp",
       "aliases": [
         "school",
         "primary",
@@ -3386,8 +3386,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/college.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/college.webp",
       "aliases": [
         "college",
         "sixth form"
@@ -3402,8 +3402,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/university.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/university.webp",
       "aliases": [
         "university",
         "uni",
@@ -3419,8 +3419,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/classroom.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/classroom.webp",
       "aliases": [
         "classroom",
         "lecture",
@@ -3436,8 +3436,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/library.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/library.webp",
       "aliases": [
         "library",
         "bookshelf"
@@ -3452,8 +3452,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/book.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/book.webp",
       "aliases": [
         "book",
         "notebook",
@@ -3469,8 +3469,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/pen.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pen.webp",
       "aliases": [
         "pen",
         "pencil"
@@ -3485,8 +3485,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/laptop.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/laptop.webp",
       "aliases": [
         "laptop",
         "computer",
@@ -3502,8 +3502,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/phone.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/phone.webp",
       "aliases": [
         "phone",
         "mobile",
@@ -3519,8 +3519,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/tablet.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tablet.webp",
       "aliases": [
         "tablet",
         "ipad",
@@ -3536,8 +3536,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/timetable.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/timetable.webp",
       "aliases": [
         "timetable",
         "schedule",
@@ -3553,8 +3553,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/homework.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/homework.webp",
       "aliases": [
         "homework",
         "assignment",
@@ -3570,8 +3570,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/exam.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/exam.webp",
       "aliases": [
         "exam",
         "test",
@@ -3587,8 +3587,8 @@
       "fitzgerald": "orange",
       "personaEligible": true,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/group.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/group.webp",
       "aliases": [
         "group",
         "team",
@@ -3604,8 +3604,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/work.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/work.webp",
       "aliases": [
         "work",
         "job",
@@ -3622,8 +3622,8 @@
       "fitzgerald": "orange",
       "personaEligible": true,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/meeting.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/meeting.webp",
       "aliases": [
         "meeting",
         "review",
@@ -3639,8 +3639,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/task.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/task.webp",
       "aliases": [
         "task",
         "job",
@@ -3657,8 +3657,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/goal.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/goal.webp",
       "aliases": [
         "goal",
         "target",
@@ -3674,8 +3674,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/calendar.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/calendar.webp",
       "aliases": [
         "calendar",
         "appointment",
@@ -3691,8 +3691,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/message.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/message.webp",
       "aliases": [
         "message",
         "email",
@@ -3709,8 +3709,8 @@
       "fitzgerald": "pink",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/question.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/question.webp",
       "aliases": [
         "question",
         "query"
@@ -3725,8 +3725,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/answer.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/answer.webp",
       "aliases": [
         "answer",
         "reply",
@@ -3742,8 +3742,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/rule.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/rule.webp",
       "aliases": [
         "rule",
         "rules",
@@ -3760,8 +3760,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/choice.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/choice.webp",
       "aliases": [
         "choice",
         "option",
@@ -3777,8 +3777,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 9,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/plan.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/plan.webp",
       "aliases": [
         "plan",
         "plan ahead",
@@ -3794,8 +3794,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/support_plan.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/support_plan.webp",
       "aliases": [
         "support plan",
         "care plan",
@@ -3812,8 +3812,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/social_story.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/social_story.webp",
       "aliases": [
         "social story",
         "story"
@@ -3862,8 +3862,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/hospital.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hospital.webp",
       "aliases": [
         "hospital",
         "ward",
@@ -3879,8 +3879,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/medicine.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/medicine.webp",
       "aliases": [
         "medicine",
         "medication",
@@ -3897,8 +3897,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/injection.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/injection.webp",
       "aliases": [
         "injection",
         "jab",
@@ -3915,8 +3915,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/first_aid.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/first_aid.webp",
       "aliases": [
         "first aid",
         "plaster",
@@ -3933,8 +3933,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/emergency.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/emergency.webp",
       "aliases": [
         "emergency",
         "999",
@@ -3951,8 +3951,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/seizure.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/seizure.webp",
       "aliases": [
         "seizure",
         "epilepsy",
@@ -3968,8 +3968,8 @@
       "fitzgerald": "orange",
       "personaEligible": true,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/recovery_position.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/recovery_position.webp",
       "aliases": [
         "recovery position"
       ],
@@ -3983,8 +3983,8 @@
       "fitzgerald": "green",
       "personaEligible": true,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/breathing.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/breathing.webp",
       "aliases": [
         "deep breath",
         "breathe",
@@ -4000,8 +4000,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/consent.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/consent.webp",
       "aliases": [
         "consent",
         "permission",
@@ -4017,8 +4017,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/privacy.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/privacy.webp",
       "aliases": [
         "privacy",
         "private",
@@ -4034,8 +4034,8 @@
       "fitzgerald": "orange",
       "personaEligible": true,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/independence.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/independence.webp",
       "aliases": [
         "independence",
         "independent",
@@ -4051,8 +4051,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/routine.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/routine.webp",
       "aliases": [
         "routine",
         "daily routine"
@@ -4067,8 +4067,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/change.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/change.webp",
       "aliases": [
         "change",
         "transition",
@@ -4084,8 +4084,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/handwashing.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/handwashing.webp",
       "aliases": [
         "wash hands",
         "handwashing",
@@ -4101,8 +4101,8 @@
       "fitzgerald": "green",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/toothbrushing.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/toothbrushing.webp",
       "aliases": [
         "brush teeth",
         "toothbrushing",
@@ -4118,8 +4118,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/wheelchair.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/wheelchair.webp",
       "aliases": [
         "wheelchair",
         "mobility"
@@ -4134,8 +4134,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/hoist.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hoist.webp",
       "aliases": [
         "hoist",
         "transfer",
@@ -4151,8 +4151,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/ear_defenders.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ear_defenders.webp",
       "aliases": [
         "ear defenders",
         "ear plugs",
@@ -4168,8 +4168,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/sensory_blanket.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sensory_blanket.webp",
       "aliases": [
         "weighted blanket",
         "blanket",
@@ -4185,8 +4185,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/safe_space.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/safe_space.webp",
       "aliases": [
         "safe space",
         "quiet room",
@@ -4202,8 +4202,8 @@
       "fitzgerald": "orange",
       "personaEligible": false,
       "batch": 10,
-      "status": "todo",
-      "svgPath": "/symbols/spark-core/soft_food.svg",
+      "status": "done",
+      "svgPath": "/symbols/spark-core/soft_food.webp",
       "aliases": [
         "soft food",
         "pureed",
@@ -4211,6 +4211,3347 @@
         "thickened"
       ],
       "visualPrompt": "Clean modern UK AAC symbol illustration, crisp uniform dark charcoal outlines, warm muted flat colours, centred icon with generous margin on a pure solid white background, zero text, zero letters, zero numbers, no border frame, high legibility for Easy Read: smooth bowl of mashed soft food with a clean spoon resting neatly beside it"
+    },
+    {
+      "id": 251,
+      "slug": "accessible_parking",
+      "label": "Accessible Parking",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/accessible_parking.webp",
+      "aliases": [
+        "accessible parking",
+        "accessible",
+        "parking"
+      ]
+    },
+    {
+      "id": 252,
+      "slug": "adaptive_trike",
+      "label": "Adaptive Trike",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/adaptive_trike.webp",
+      "aliases": [
+        "adaptive trike",
+        "adaptive",
+        "trike"
+      ]
+    },
+    {
+      "id": 253,
+      "slug": "aeroplane",
+      "label": "Aeroplane",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/aeroplane.webp",
+      "aliases": [
+        "aeroplane"
+      ]
+    },
+    {
+      "id": 254,
+      "slug": "aldi",
+      "label": "Aldi",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/aldi.webp",
+      "aliases": [
+        "aldi"
+      ]
+    },
+    {
+      "id": 255,
+      "slug": "aldi_labelled",
+      "label": "Aldi Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/aldi_labelled.webp",
+      "aliases": [
+        "aldi labelled",
+        "aldi",
+        "labelled"
+      ]
+    },
+    {
+      "id": 256,
+      "slug": "angry_upset",
+      "label": "Angry Upset",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/angry_upset.webp",
+      "aliases": [
+        "angry upset",
+        "angry",
+        "upset"
+      ]
+    },
+    {
+      "id": 257,
+      "slug": "anxious_worried",
+      "label": "Anxious Worried",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/anxious_worried.webp",
+      "aliases": [
+        "anxious worried",
+        "anxious",
+        "worried"
+      ]
+    },
+    {
+      "id": 258,
+      "slug": "arcade_machines",
+      "label": "Arcade Machines",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/arcade_machines.webp",
+      "aliases": [
+        "arcade machines",
+        "arcade",
+        "machines"
+      ]
+    },
+    {
+      "id": 259,
+      "slug": "arts_crafts",
+      "label": "Arts Crafts",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/arts_crafts.webp",
+      "aliases": [
+        "arts crafts",
+        "arts",
+        "crafts"
+      ]
+    },
+    {
+      "id": 260,
+      "slug": "asda",
+      "label": "Asda",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/asda.webp",
+      "aliases": [
+        "asda"
+      ]
+    },
+    {
+      "id": 261,
+      "slug": "asda_labelled",
+      "label": "Asda Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/asda_labelled.webp",
+      "aliases": [
+        "asda labelled",
+        "asda",
+        "labelled"
+      ]
+    },
+    {
+      "id": 262,
+      "slug": "ask_woman",
+      "label": "Ask Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ask_woman.svg",
+      "aliases": [
+        "ask woman",
+        "ask",
+        "woman"
+      ]
+    },
+    {
+      "id": 263,
+      "slug": "back_pain",
+      "label": "Back Pain",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/back_pain.webp",
+      "aliases": [
+        "back pain",
+        "back",
+        "pain"
+      ]
+    },
+    {
+      "id": 264,
+      "slug": "back_seat",
+      "label": "Back Seat",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/back_seat.webp",
+      "aliases": [
+        "back seat",
+        "back",
+        "seat"
+      ]
+    },
+    {
+      "id": 265,
+      "slug": "bad_smell",
+      "label": "Bad Smell",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bad_smell.webp",
+      "aliases": [
+        "bad smell",
+        "bad",
+        "smell"
+      ]
+    },
+    {
+      "id": 266,
+      "slug": "baking_cooking",
+      "label": "Baking Cooking",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/baking_cooking.webp",
+      "aliases": [
+        "baking cooking",
+        "baking",
+        "cooking"
+      ]
+    },
+    {
+      "id": 267,
+      "slug": "barber_hairdresser",
+      "label": "Barber Hairdresser",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/barber_hairdresser.webp",
+      "aliases": [
+        "barber hairdresser",
+        "barber",
+        "hairdresser"
+      ]
+    },
+    {
+      "id": 268,
+      "slug": "barber_hairdresser_labelled",
+      "label": "Barber Hairdresser Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/barber_hairdresser_labelled.webp",
+      "aliases": [
+        "barber hairdresser labelled",
+        "barber",
+        "hairdresser",
+        "labelled"
+      ]
+    },
+    {
+      "id": 269,
+      "slug": "beach_walk",
+      "label": "Beach Walk",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/beach_walk.webp",
+      "aliases": [
+        "beach walk",
+        "beach",
+        "walk"
+      ]
+    },
+    {
+      "id": 270,
+      "slug": "black_cab_taxi",
+      "label": "Black Cab Taxi",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/black_cab_taxi.webp",
+      "aliases": [
+        "black cab taxi",
+        "black",
+        "cab",
+        "taxi"
+      ]
+    },
+    {
+      "id": 271,
+      "slug": "bleeding_cut",
+      "label": "Bleeding Cut",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bleeding_cut.webp",
+      "aliases": [
+        "bleeding cut",
+        "bleeding",
+        "cut"
+      ]
+    },
+    {
+      "id": 272,
+      "slug": "blood_pressure_check",
+      "label": "Blood Pressure Check",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/blood_pressure_check.webp",
+      "aliases": [
+        "blood pressure check",
+        "blood",
+        "pressure",
+        "check"
+      ]
+    },
+    {
+      "id": 273,
+      "slug": "blood_sugar_check",
+      "label": "Blood Sugar Check",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/blood_sugar_check.webp",
+      "aliases": [
+        "blood sugar check",
+        "blood",
+        "sugar",
+        "check"
+      ]
+    },
+    {
+      "id": 274,
+      "slug": "bm_stores",
+      "label": "Bm Stores",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bm_stores.webp",
+      "aliases": [
+        "bm stores",
+        "bm",
+        "stores"
+      ]
+    },
+    {
+      "id": 275,
+      "slug": "bm_stores_labelled",
+      "label": "Bm Stores Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bm_stores_labelled.webp",
+      "aliases": [
+        "bm stores labelled",
+        "bm",
+        "stores",
+        "labelled"
+      ]
+    },
+    {
+      "id": 276,
+      "slug": "board_games",
+      "label": "Board Games",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/board_games.webp",
+      "aliases": [
+        "board games",
+        "board",
+        "games"
+      ]
+    },
+    {
+      "id": 277,
+      "slug": "bowel_health_check",
+      "label": "Bowel Health Check",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bowel_health_check.webp",
+      "aliases": [
+        "bowel health check",
+        "bowel",
+        "health",
+        "check"
+      ]
+    },
+    {
+      "id": 278,
+      "slug": "bowling",
+      "label": "Bowling",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bowling.webp",
+      "aliases": [
+        "bowling"
+      ]
+    },
+    {
+      "id": 279,
+      "slug": "box_breathing_calm",
+      "label": "Box Breathing Calm",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/box_breathing_calm.webp",
+      "aliases": [
+        "box breathing calm",
+        "box",
+        "breathing",
+        "calm"
+      ]
+    },
+    {
+      "id": 280,
+      "slug": "bp_petrol_station",
+      "label": "Bp Petrol Station",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bp_petrol_station.webp",
+      "aliases": [
+        "bp petrol station",
+        "bp",
+        "petrol",
+        "station"
+      ]
+    },
+    {
+      "id": 281,
+      "slug": "bp_petrol_station_labelled",
+      "label": "Bp Petrol Station Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bp_petrol_station_labelled.webp",
+      "aliases": [
+        "bp petrol station labelled",
+        "bp",
+        "petrol",
+        "station",
+        "labelled"
+      ]
+    },
+    {
+      "id": 282,
+      "slug": "bus_pass",
+      "label": "Bus Pass",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bus_pass.webp",
+      "aliases": [
+        "bus pass",
+        "bus",
+        "pass"
+      ]
+    },
+    {
+      "id": 283,
+      "slug": "bus_stop",
+      "label": "Bus Stop",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bus_stop.webp",
+      "aliases": [
+        "bus stop",
+        "bus",
+        "stop"
+      ]
+    },
+    {
+      "id": 284,
+      "slug": "calm_older_woman",
+      "label": "Calm Older Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/calm_older_woman.svg",
+      "aliases": [
+        "calm older woman",
+        "calm",
+        "older",
+        "woman"
+      ]
+    },
+    {
+      "id": 285,
+      "slug": "calm_woman",
+      "label": "Calm Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/calm_woman.svg",
+      "aliases": [
+        "calm woman",
+        "calm",
+        "woman"
+      ]
+    },
+    {
+      "id": 286,
+      "slug": "cant_sit_still_adhd",
+      "label": "Cant Sit Still Adhd",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cant_sit_still_adhd.webp",
+      "aliases": [
+        "cant sit still adhd",
+        "cant",
+        "sit",
+        "still",
+        "adhd"
+      ]
+    },
+    {
+      "id": 287,
+      "slug": "cant_sleep_insomnia",
+      "label": "Cant Sleep Insomnia",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cant_sleep_insomnia.webp",
+      "aliases": [
+        "cant sleep insomnia",
+        "cant",
+        "sleep",
+        "insomnia"
+      ]
+    },
+    {
+      "id": 288,
+      "slug": "care_minibus",
+      "label": "Care Minibus",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/care_minibus.webp",
+      "aliases": [
+        "care minibus",
+        "care",
+        "minibus"
+      ]
+    },
+    {
+      "id": 289,
+      "slug": "charity_shop",
+      "label": "Charity Shop",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/charity_shop.webp",
+      "aliases": [
+        "charity shop",
+        "charity",
+        "shop"
+      ]
+    },
+    {
+      "id": 290,
+      "slug": "charity_shop_labelled",
+      "label": "Charity Shop Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/charity_shop_labelled.webp",
+      "aliases": [
+        "charity shop labelled",
+        "charity",
+        "shop",
+        "labelled"
+      ]
+    },
+    {
+      "id": 291,
+      "slug": "chest_pain",
+      "label": "Chest Pain",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/chest_pain.webp",
+      "aliases": [
+        "chest pain",
+        "chest",
+        "pain"
+      ]
+    },
+    {
+      "id": 292,
+      "slug": "chewelry_sensory_chew",
+      "label": "Chewelry Sensory Chew",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/chewelry_sensory_chew.webp",
+      "aliases": [
+        "chewelry sensory chew",
+        "chewelry",
+        "sensory",
+        "chew"
+      ]
+    },
+    {
+      "id": 293,
+      "slug": "chippy_takeaway",
+      "label": "Chippy Takeaway",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/chippy_takeaway.webp",
+      "aliases": [
+        "chippy takeaway",
+        "chippy",
+        "takeaway"
+      ]
+    },
+    {
+      "id": 294,
+      "slug": "chippy_takeaway_labelled",
+      "label": "Chippy Takeaway Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/chippy_takeaway_labelled.webp",
+      "aliases": [
+        "chippy takeaway labelled",
+        "chippy",
+        "takeaway",
+        "labelled"
+      ]
+    },
+    {
+      "id": 295,
+      "slug": "choking_alert",
+      "label": "Choking Alert",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/choking_alert.webp",
+      "aliases": [
+        "choking alert",
+        "choking",
+        "alert"
+      ]
+    },
+    {
+      "id": 296,
+      "slug": "cinema",
+      "label": "Cinema",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cinema.webp",
+      "aliases": [
+        "cinema"
+      ]
+    },
+    {
+      "id": 297,
+      "slug": "coach_trip",
+      "label": "Coach Trip",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/coach_trip.webp",
+      "aliases": [
+        "coach trip",
+        "coach",
+        "trip"
+      ]
+    },
+    {
+      "id": 298,
+      "slug": "cold_water_splash",
+      "label": "Cold Water Splash",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/cold_water_splash.webp",
+      "aliases": [
+        "cold water splash",
+        "cold",
+        "water",
+        "splash"
+      ]
+    },
+    {
+      "id": 299,
+      "slug": "confused_unsure",
+      "label": "Confused Unsure",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/confused_unsure.webp",
+      "aliases": [
+        "confused unsure",
+        "confused",
+        "unsure"
+      ]
+    },
+    {
+      "id": 300,
+      "slug": "constipated",
+      "label": "Constipated",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/constipated.webp",
+      "aliases": [
+        "constipated"
+      ]
+    },
+    {
+      "id": 301,
+      "slug": "coop",
+      "label": "Coop",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/coop.webp",
+      "aliases": [
+        "coop"
+      ]
+    },
+    {
+      "id": 302,
+      "slug": "coop_labelled",
+      "label": "Coop Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/coop_labelled.webp",
+      "aliases": [
+        "coop labelled",
+        "coop",
+        "labelled"
+      ]
+    },
+    {
+      "id": 303,
+      "slug": "corner_shop",
+      "label": "Corner Shop",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/corner_shop.webp",
+      "aliases": [
+        "corner shop",
+        "corner",
+        "shop"
+      ]
+    },
+    {
+      "id": 304,
+      "slug": "corner_shop_labelled",
+      "label": "Corner Shop Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/corner_shop_labelled.webp",
+      "aliases": [
+        "corner shop labelled",
+        "corner",
+        "shop",
+        "labelled"
+      ]
+    },
+    {
+      "id": 305,
+      "slug": "crazy_golf",
+      "label": "Crazy Golf",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/crazy_golf.webp",
+      "aliases": [
+        "crazy golf",
+        "crazy",
+        "golf"
+      ]
+    },
+    {
+      "id": 306,
+      "slug": "dark_quiet_room",
+      "label": "Dark Quiet Room",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dark_quiet_room.webp",
+      "aliases": [
+        "dark quiet room",
+        "dark",
+        "quiet",
+        "room"
+      ]
+    },
+    {
+      "id": 307,
+      "slug": "deep_pressure_hug",
+      "label": "Deep Pressure Hug",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/deep_pressure_hug.webp",
+      "aliases": [
+        "deep pressure hug",
+        "deep",
+        "pressure",
+        "hug"
+      ]
+    },
+    {
+      "id": 308,
+      "slug": "dentist_visit",
+      "label": "Dentist Visit",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dentist_visit.webp",
+      "aliases": [
+        "dentist visit",
+        "dentist",
+        "visit"
+      ]
+    },
+    {
+      "id": 309,
+      "slug": "diarrhoea_upset_tummy",
+      "label": "Diarrhoea Upset Tummy",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/diarrhoea_upset_tummy.webp",
+      "aliases": [
+        "diarrhoea upset tummy",
+        "diarrhoea",
+        "upset",
+        "tummy"
+      ]
+    },
+    {
+      "id": 310,
+      "slug": "disco_dancing",
+      "label": "Disco Dancing",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/disco_dancing.webp",
+      "aliases": [
+        "disco dancing",
+        "disco",
+        "dancing"
+      ]
+    },
+    {
+      "id": 311,
+      "slug": "distracted_lost_focus",
+      "label": "Distracted Lost Focus",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/distracted_lost_focus.webp",
+      "aliases": [
+        "distracted lost focus",
+        "distracted",
+        "lost",
+        "focus"
+      ]
+    },
+    {
+      "id": 312,
+      "slug": "dizzy_lightheaded",
+      "label": "Dizzy Lightheaded",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dizzy_lightheaded.webp",
+      "aliases": [
+        "dizzy lightheaded",
+        "dizzy",
+        "lightheaded"
+      ]
+    },
+    {
+      "id": 313,
+      "slug": "doctor_woman",
+      "label": "Doctor Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/doctor_woman.svg",
+      "aliases": [
+        "doctor woman",
+        "doctor",
+        "woman"
+      ]
+    },
+    {
+      "id": 314,
+      "slug": "dont_touch_me",
+      "label": "Dont Touch Me",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dont_touch_me.webp",
+      "aliases": [
+        "dont touch me",
+        "dont",
+        "touch",
+        "me"
+      ]
+    },
+    {
+      "id": 315,
+      "slug": "double_decker_bus",
+      "label": "Double Decker Bus",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/double_decker_bus.webp",
+      "aliases": [
+        "double decker bus",
+        "double",
+        "decker",
+        "bus"
+      ]
+    },
+    {
+      "id": 316,
+      "slug": "drink_cold_water_reset",
+      "label": "Drink Cold Water Reset",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/drink_cold_water_reset.webp",
+      "aliases": [
+        "drink cold water reset",
+        "drink",
+        "cold",
+        "water",
+        "reset"
+      ]
+    },
+    {
+      "id": 317,
+      "slug": "drive_thru",
+      "label": "Drive Thru",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/drive_thru.webp",
+      "aliases": [
+        "drive thru",
+        "drive",
+        "thru"
+      ]
+    },
+    {
+      "id": 318,
+      "slug": "dry_mouth_thirsty",
+      "label": "Dry Mouth Thirsty",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dry_mouth_thirsty.webp",
+      "aliases": [
+        "dry mouth thirsty",
+        "dry",
+        "mouth",
+        "thirsty"
+      ]
+    },
+    {
+      "id": 319,
+      "slug": "earache",
+      "label": "Earache",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/earache.webp",
+      "aliases": [
+        "earache"
+      ]
+    },
+    {
+      "id": 320,
+      "slug": "eat_slowly",
+      "label": "Eat Slowly",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/eat_slowly.webp",
+      "aliases": [
+        "eat slowly",
+        "eat",
+        "slowly"
+      ]
+    },
+    {
+      "id": 321,
+      "slug": "electric_wheelchair",
+      "label": "Electric Wheelchair",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/electric_wheelchair.webp",
+      "aliases": [
+        "electric wheelchair",
+        "electric",
+        "wheelchair"
+      ]
+    },
+    {
+      "id": 322,
+      "slug": "epilepsy_aura_warning",
+      "label": "Epilepsy Aura Warning",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/epilepsy_aura_warning.webp",
+      "aliases": [
+        "epilepsy aura warning",
+        "epilepsy",
+        "aura",
+        "warning"
+      ]
+    },
+    {
+      "id": 323,
+      "slug": "epilepsy_rescue_med",
+      "label": "Epilepsy Rescue Med",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/epilepsy_rescue_med.webp",
+      "aliases": [
+        "epilepsy rescue med",
+        "epilepsy",
+        "rescue",
+        "med"
+      ]
+    },
+    {
+      "id": 324,
+      "slug": "exhausted_drained",
+      "label": "Exhausted Drained",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/exhausted_drained.webp",
+      "aliases": [
+        "exhausted drained",
+        "exhausted",
+        "drained"
+      ]
+    },
+    {
+      "id": 325,
+      "slug": "eye_ear_drops",
+      "label": "Eye Ear Drops",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/eye_ear_drops.webp",
+      "aliases": [
+        "eye ear drops",
+        "eye",
+        "ear",
+        "drops"
+      ]
+    },
+    {
+      "id": 326,
+      "slug": "farm_feed_animals",
+      "label": "Farm Feed Animals",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/farm_feed_animals.webp",
+      "aliases": [
+        "farm feed animals",
+        "farm",
+        "feed",
+        "animals"
+      ]
+    },
+    {
+      "id": 327,
+      "slug": "farmfoods",
+      "label": "Farmfoods",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/farmfoods.webp",
+      "aliases": [
+        "farmfoods"
+      ]
+    },
+    {
+      "id": 328,
+      "slug": "farmfoods_labelled",
+      "label": "Farmfoods Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/farmfoods_labelled.webp",
+      "aliases": [
+        "farmfoods labelled",
+        "farmfoods",
+        "labelled"
+      ]
+    },
+    {
+      "id": 329,
+      "slug": "feed_ducks",
+      "label": "Feed Ducks",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/feed_ducks.webp",
+      "aliases": [
+        "feed ducks",
+        "feed",
+        "ducks"
+      ]
+    },
+    {
+      "id": 330,
+      "slug": "feeling_much_better",
+      "label": "Feeling Much Better",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/feeling_much_better.webp",
+      "aliases": [
+        "feeling much better",
+        "feeling",
+        "much",
+        "better"
+      ]
+    },
+    {
+      "id": 331,
+      "slug": "feeling_sick_nausea",
+      "label": "Feeling Sick Nausea",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/feeling_sick_nausea.webp",
+      "aliases": [
+        "feeling sick nausea",
+        "feeling",
+        "sick",
+        "nausea"
+      ]
+    },
+    {
+      "id": 332,
+      "slug": "ferry_boat",
+      "label": "Ferry Boat",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ferry_boat.webp",
+      "aliases": [
+        "ferry boat",
+        "ferry",
+        "boat"
+      ]
+    },
+    {
+      "id": 333,
+      "slug": "fidget_toys",
+      "label": "Fidget Toys",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/fidget_toys.webp",
+      "aliases": [
+        "fidget toys",
+        "fidget",
+        "toys"
+      ]
+    },
+    {
+      "id": 334,
+      "slug": "five_minute_timer",
+      "label": "Five Minute Timer",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/five_minute_timer.webp",
+      "aliases": [
+        "five minute timer",
+        "five",
+        "minute",
+        "timer"
+      ]
+    },
+    {
+      "id": 335,
+      "slug": "five_pound_note",
+      "label": "Five Pound Note",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/five_pound_note.svg",
+      "aliases": [
+        "five pound note",
+        "five",
+        "pound",
+        "note"
+      ]
+    },
+    {
+      "id": 336,
+      "slug": "food_texture_dislike",
+      "label": "Food Texture Dislike",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/food_texture_dislike.webp",
+      "aliases": [
+        "food texture dislike",
+        "food",
+        "texture",
+        "dislike"
+      ]
+    },
+    {
+      "id": 337,
+      "slug": "football_ball_games",
+      "label": "Football Ball Games",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/football_ball_games.webp",
+      "aliases": [
+        "football ball games",
+        "football",
+        "ball",
+        "games"
+      ]
+    },
+    {
+      "id": 338,
+      "slug": "front_seat",
+      "label": "Front Seat",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/front_seat.webp",
+      "aliases": [
+        "front seat",
+        "front",
+        "seat"
+      ]
+    },
+    {
+      "id": 339,
+      "slug": "frustrated_stuck",
+      "label": "Frustrated Stuck",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/frustrated_stuck.webp",
+      "aliases": [
+        "frustrated stuck",
+        "frustrated",
+        "stuck"
+      ]
+    },
+    {
+      "id": 340,
+      "slug": "garage_forecourt",
+      "label": "Garage Forecourt",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/garage_forecourt.webp",
+      "aliases": [
+        "garage forecourt",
+        "garage",
+        "forecourt"
+      ]
+    },
+    {
+      "id": 341,
+      "slug": "garage_forecourt_labelled",
+      "label": "Garage Forecourt Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/garage_forecourt_labelled.webp",
+      "aliases": [
+        "garage forecourt labelled",
+        "garage",
+        "forecourt",
+        "labelled"
+      ]
+    },
+    {
+      "id": 342,
+      "slug": "gardening",
+      "label": "Gardening",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/gardening.webp",
+      "aliases": [
+        "gardening"
+      ]
+    },
+    {
+      "id": 343,
+      "slug": "go_home_now",
+      "label": "Go Home Now",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/go_home_now.webp",
+      "aliases": [
+        "go home now",
+        "go",
+        "home",
+        "now"
+      ]
+    },
+    {
+      "id": 344,
+      "slug": "gp_doctor_visit",
+      "label": "Gp Doctor Visit",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/gp_doctor_visit.webp",
+      "aliases": [
+        "gp doctor visit",
+        "gp",
+        "doctor",
+        "visit"
+      ]
+    },
+    {
+      "id": 345,
+      "slug": "headache",
+      "label": "Headache",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/headache.webp",
+      "aliases": [
+        "headache"
+      ]
+    },
+    {
+      "id": 346,
+      "slug": "heavy_work_push_carry",
+      "label": "Heavy Work Push Carry",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/heavy_work_push_carry.webp",
+      "aliases": [
+        "heavy work push carry",
+        "heavy",
+        "work",
+        "push",
+        "carry"
+      ]
+    },
+    {
+      "id": 347,
+      "slug": "home_bargains",
+      "label": "Home Bargains",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/home_bargains.webp",
+      "aliases": [
+        "home bargains",
+        "home",
+        "bargains"
+      ]
+    },
+    {
+      "id": 348,
+      "slug": "home_bargains_labelled",
+      "label": "Home Bargains Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/home_bargains_labelled.webp",
+      "aliases": [
+        "home bargains labelled",
+        "home",
+        "bargains",
+        "labelled"
+      ]
+    },
+    {
+      "id": 349,
+      "slug": "horse_riding",
+      "label": "Horse Riding",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/horse_riding.webp",
+      "aliases": [
+        "horse riding",
+        "horse",
+        "riding"
+      ]
+    },
+    {
+      "id": 350,
+      "slug": "hydrotherapy_swimming",
+      "label": "Hydrotherapy Swimming",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hydrotherapy_swimming.webp",
+      "aliases": [
+        "hydrotherapy swimming",
+        "hydrotherapy",
+        "swimming"
+      ]
+    },
+    {
+      "id": 351,
+      "slug": "hyperfocus_in_zone",
+      "label": "Hyperfocus In Zone",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hyperfocus_in_zone.webp",
+      "aliases": [
+        "hyperfocus in zone",
+        "hyperfocus",
+        "in",
+        "zone"
+      ]
+    },
+    {
+      "id": 352,
+      "slug": "i_me_boy",
+      "label": "I Me Boy",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/i_me_boy.svg",
+      "aliases": [
+        "i me boy",
+        "i",
+        "me",
+        "boy"
+      ]
+    },
+    {
+      "id": 353,
+      "slug": "i_me_girl",
+      "label": "I Me Girl",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/i_me_girl.svg",
+      "aliases": [
+        "i me girl",
+        "i",
+        "me",
+        "girl"
+      ]
+    },
+    {
+      "id": 354,
+      "slug": "i_me_older_man",
+      "label": "I Me Older Man",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/i_me_older_man.svg",
+      "aliases": [
+        "i me older man",
+        "i",
+        "me",
+        "older",
+        "man"
+      ]
+    },
+    {
+      "id": 355,
+      "slug": "i_me_older_woman",
+      "label": "I Me Older Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/i_me_older_woman.svg",
+      "aliases": [
+        "i me older woman",
+        "i",
+        "me",
+        "older",
+        "woman"
+      ]
+    },
+    {
+      "id": 356,
+      "slug": "i_me_woman",
+      "label": "I Me Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/i_me_woman.svg",
+      "aliases": [
+        "i me woman",
+        "i",
+        "me",
+        "woman"
+      ]
+    },
+    {
+      "id": 357,
+      "slug": "iddsi_easy_chew",
+      "label": "Iddsi Easy Chew",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/iddsi_easy_chew.webp",
+      "aliases": [
+        "iddsi easy chew",
+        "iddsi",
+        "easy",
+        "chew"
+      ]
+    },
+    {
+      "id": 358,
+      "slug": "iddsi_minced_moist",
+      "label": "Iddsi Minced Moist",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/iddsi_minced_moist.webp",
+      "aliases": [
+        "iddsi minced moist",
+        "iddsi",
+        "minced",
+        "moist"
+      ]
+    },
+    {
+      "id": 359,
+      "slug": "iddsi_pureed",
+      "label": "Iddsi Pureed",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/iddsi_pureed.webp",
+      "aliases": [
+        "iddsi pureed",
+        "iddsi",
+        "pureed"
+      ]
+    },
+    {
+      "id": 360,
+      "slug": "iddsi_soft_bite_sized",
+      "label": "Iddsi Soft Bite Sized",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/iddsi_soft_bite_sized.webp",
+      "aliases": [
+        "iddsi soft bite sized",
+        "iddsi",
+        "soft",
+        "bite",
+        "sized"
+      ]
+    },
+    {
+      "id": 361,
+      "slug": "inhaler_spacer",
+      "label": "Inhaler Spacer",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/inhaler_spacer.webp",
+      "aliases": [
+        "inhaler spacer",
+        "inhaler",
+        "spacer"
+      ]
+    },
+    {
+      "id": 362,
+      "slug": "intrusive_scary_thoughts",
+      "label": "Intrusive Scary Thoughts",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/intrusive_scary_thoughts.webp",
+      "aliases": [
+        "intrusive scary thoughts",
+        "intrusive",
+        "scary",
+        "thoughts"
+      ]
+    },
+    {
+      "id": 363,
+      "slug": "itchy_clothes_tag",
+      "label": "Itchy Clothes Tag",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/itchy_clothes_tag.webp",
+      "aliases": [
+        "itchy clothes tag",
+        "itchy",
+        "clothes",
+        "tag"
+      ]
+    },
+    {
+      "id": 364,
+      "slug": "itchy_rash",
+      "label": "Itchy Rash",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/itchy_rash.webp",
+      "aliases": [
+        "itchy rash",
+        "itchy",
+        "rash"
+      ]
+    },
+    {
+      "id": 365,
+      "slug": "jigsaw_puzzle",
+      "label": "Jigsaw Puzzle",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/jigsaw_puzzle.webp",
+      "aliases": [
+        "jigsaw puzzle",
+        "jigsaw",
+        "puzzle"
+      ]
+    },
+    {
+      "id": 366,
+      "slug": "joint_leg_pain",
+      "label": "Joint Leg Pain",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/joint_leg_pain.webp",
+      "aliases": [
+        "joint leg pain",
+        "joint",
+        "leg",
+        "pain"
+      ]
+    },
+    {
+      "id": 367,
+      "slug": "karaoke_singing",
+      "label": "Karaoke Singing",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/karaoke_singing.webp",
+      "aliases": [
+        "karaoke singing",
+        "karaoke",
+        "singing"
+      ]
+    },
+    {
+      "id": 368,
+      "slug": "laundrette",
+      "label": "Laundrette",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/laundrette.webp",
+      "aliases": [
+        "laundrette"
+      ]
+    },
+    {
+      "id": 369,
+      "slug": "laundrette_labelled",
+      "label": "Laundrette Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/laundrette_labelled.webp",
+      "aliases": [
+        "laundrette labelled",
+        "laundrette",
+        "labelled"
+      ]
+    },
+    {
+      "id": 370,
+      "slug": "lego_building",
+      "label": "Lego Building",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lego_building.webp",
+      "aliases": [
+        "lego building",
+        "lego",
+        "building"
+      ]
+    },
+    {
+      "id": 371,
+      "slug": "lidl",
+      "label": "Lidl",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lidl.webp",
+      "aliases": [
+        "lidl"
+      ]
+    },
+    {
+      "id": 372,
+      "slug": "lidl_labelled",
+      "label": "Lidl Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lidl_labelled.webp",
+      "aliases": [
+        "lidl labelled",
+        "lidl",
+        "labelled"
+      ]
+    },
+    {
+      "id": 373,
+      "slug": "liquid_medicine",
+      "label": "Liquid Medicine",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/liquid_medicine.webp",
+      "aliases": [
+        "liquid medicine",
+        "liquid",
+        "medicine"
+      ]
+    },
+    {
+      "id": 374,
+      "slug": "listen_to_calm_music",
+      "label": "Listen To Calm Music",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/listen_to_calm_music.webp",
+      "aliases": [
+        "listen to calm music",
+        "listen",
+        "to",
+        "calm",
+        "music"
+      ]
+    },
+    {
+      "id": 375,
+      "slug": "listen_woman",
+      "label": "Listen Woman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/listen_woman.svg",
+      "aliases": [
+        "listen woman",
+        "listen",
+        "woman"
+      ]
+    },
+    {
+      "id": 376,
+      "slug": "local_minicab",
+      "label": "Local Minicab",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/local_minicab.webp",
+      "aliases": [
+        "local minicab",
+        "local",
+        "minicab"
+      ]
+    },
+    {
+      "id": 377,
+      "slug": "londis_labelled",
+      "label": "Londis Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/londis_labelled.webp",
+      "aliases": [
+        "londis labelled",
+        "londis",
+        "labelled"
+      ]
+    },
+    {
+      "id": 378,
+      "slug": "lonely_isolated",
+      "label": "Lonely Isolated",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lonely_isolated.webp",
+      "aliases": [
+        "lonely isolated",
+        "lonely",
+        "isolated"
+      ]
+    },
+    {
+      "id": 379,
+      "slug": "mindful_meditation",
+      "label": "Mindful Meditation",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/mindful_meditation.webp",
+      "aliases": [
+        "mindful meditation",
+        "mindful",
+        "meditation"
+      ]
+    },
+    {
+      "id": 380,
+      "slug": "miniature_railway",
+      "label": "Miniature Railway",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/miniature_railway.webp",
+      "aliases": [
+        "miniature railway",
+        "miniature",
+        "railway"
+      ]
+    },
+    {
+      "id": 381,
+      "slug": "mobility_scooter",
+      "label": "Mobility Scooter",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/mobility_scooter.webp",
+      "aliases": [
+        "mobility scooter",
+        "mobility",
+        "scooter"
+      ]
+    },
+    {
+      "id": 382,
+      "slug": "morrisons",
+      "label": "Morrisons",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/morrisons.webp",
+      "aliases": [
+        "morrisons"
+      ]
+    },
+    {
+      "id": 383,
+      "slug": "morrisons_labelled",
+      "label": "Morrisons Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/morrisons_labelled.webp",
+      "aliases": [
+        "morrisons labelled",
+        "morrisons",
+        "labelled"
+      ]
+    },
+    {
+      "id": 384,
+      "slug": "music_instruments",
+      "label": "Music Instruments",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/music_instruments.webp",
+      "aliases": [
+        "music instruments",
+        "music",
+        "instruments"
+      ]
+    },
+    {
+      "id": 385,
+      "slug": "nebuliser",
+      "label": "Nebuliser",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/nebuliser.webp",
+      "aliases": [
+        "nebuliser"
+      ]
+    },
+    {
+      "id": 386,
+      "slug": "need_help_now",
+      "label": "Need Help Now",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/need_help_now.webp",
+      "aliases": [
+        "need help now",
+        "need",
+        "help",
+        "now"
+      ]
+    },
+    {
+      "id": 387,
+      "slug": "need_personal_space",
+      "label": "Need Personal Space",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/need_personal_space.webp",
+      "aliases": [
+        "need personal space",
+        "need",
+        "personal",
+        "space"
+      ]
+    },
+    {
+      "id": 388,
+      "slug": "optician_eye_test",
+      "label": "Optician Eye Test",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/optician_eye_test.webp",
+      "aliases": [
+        "optician eye test",
+        "optician",
+        "eye",
+        "test"
+      ]
+    },
+    {
+      "id": 389,
+      "slug": "oxygen_mask",
+      "label": "Oxygen Mask",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/oxygen_mask.webp",
+      "aliases": [
+        "oxygen mask",
+        "oxygen",
+        "mask"
+      ]
+    },
+    {
+      "id": 390,
+      "slug": "pace_walk_outside",
+      "label": "Pace Walk Outside",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pace_walk_outside.webp",
+      "aliases": [
+        "pace walk outside",
+        "pace",
+        "walk",
+        "outside"
+      ]
+    },
+    {
+      "id": 391,
+      "slug": "pamper_spa",
+      "label": "Pamper Spa",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pamper_spa.webp",
+      "aliases": [
+        "pamper spa",
+        "pamper",
+        "spa"
+      ]
+    },
+    {
+      "id": 392,
+      "slug": "panic_fast_heart",
+      "label": "Panic Fast Heart",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/panic_fast_heart.webp",
+      "aliases": [
+        "panic fast heart",
+        "panic",
+        "fast",
+        "heart"
+      ]
+    },
+    {
+      "id": 393,
+      "slug": "peg_feeding",
+      "label": "Peg Feeding",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/peg_feeding.webp",
+      "aliases": [
+        "peg feeding",
+        "peg",
+        "feeding"
+      ]
+    },
+    {
+      "id": 394,
+      "slug": "period_pain",
+      "label": "Period Pain",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/period_pain.webp",
+      "aliases": [
+        "period pain",
+        "period",
+        "pain"
+      ]
+    },
+    {
+      "id": 395,
+      "slug": "pharmacy_chemist",
+      "label": "Pharmacy Chemist",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pharmacy_chemist.webp",
+      "aliases": [
+        "pharmacy chemist",
+        "pharmacy",
+        "chemist"
+      ]
+    },
+    {
+      "id": 396,
+      "slug": "pharmacy_chemist_labelled",
+      "label": "Pharmacy Chemist Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pharmacy_chemist_labelled.webp",
+      "aliases": [
+        "pharmacy chemist labelled",
+        "pharmacy",
+        "chemist",
+        "labelled"
+      ]
+    },
+    {
+      "id": 397,
+      "slug": "pica_not_food",
+      "label": "Pica Not Food",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pica_not_food.webp",
+      "aliases": [
+        "pica not food",
+        "pica",
+        "not",
+        "food"
+      ]
+    },
+    {
+      "id": 398,
+      "slug": "podiatrist_foot_care",
+      "label": "Podiatrist Foot Care",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/podiatrist_foot_care.webp",
+      "aliases": [
+        "podiatrist foot care",
+        "podiatrist",
+        "foot",
+        "care"
+      ]
+    },
+    {
+      "id": 399,
+      "slug": "pool_snooker",
+      "label": "Pool Snooker",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pool_snooker.webp",
+      "aliases": [
+        "pool snooker",
+        "pool",
+        "snooker"
+      ]
+    },
+    {
+      "id": 400,
+      "slug": "post_office",
+      "label": "Post Office",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/post_office.webp",
+      "aliases": [
+        "post office",
+        "post",
+        "office"
+      ]
+    },
+    {
+      "id": 401,
+      "slug": "post_office_labelled",
+      "label": "Post Office Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/post_office_labelled.webp",
+      "aliases": [
+        "post office labelled",
+        "post",
+        "office",
+        "labelled"
+      ]
+    },
+    {
+      "id": 402,
+      "slug": "powder_medicine",
+      "label": "Powder Medicine",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/powder_medicine.webp",
+      "aliases": [
+        "powder medicine",
+        "powder",
+        "medicine"
+      ]
+    },
+    {
+      "id": 403,
+      "slug": "prn_medicine",
+      "label": "Prn Medicine",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/prn_medicine.webp",
+      "aliases": [
+        "prn medicine",
+        "prn",
+        "medicine"
+      ]
+    },
+    {
+      "id": 404,
+      "slug": "pub_lunch",
+      "label": "Pub Lunch",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pub_lunch.webp",
+      "aliases": [
+        "pub lunch",
+        "pub",
+        "lunch"
+      ]
+    },
+    {
+      "id": 405,
+      "slug": "racing_thoughts_adhd",
+      "label": "Racing Thoughts Adhd",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/racing_thoughts_adhd.webp",
+      "aliases": [
+        "racing thoughts adhd",
+        "racing",
+        "thoughts",
+        "adhd"
+      ]
+    },
+    {
+      "id": 406,
+      "slug": "rock_gently_soothe",
+      "label": "Rock Gently Soothe",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/rock_gently_soothe.webp",
+      "aliases": [
+        "rock gently soothe",
+        "rock",
+        "gently",
+        "soothe"
+      ]
+    },
+    {
+      "id": 407,
+      "slug": "routine_changed_upset",
+      "label": "Routine Changed Upset",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/routine_changed_upset.webp",
+      "aliases": [
+        "routine changed upset",
+        "routine",
+        "changed",
+        "upset"
+      ]
+    },
+    {
+      "id": 408,
+      "slug": "sad_tearful",
+      "label": "Sad Tearful",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sad_tearful.webp",
+      "aliases": [
+        "sad tearful",
+        "sad",
+        "tearful"
+      ]
+    },
+    {
+      "id": 409,
+      "slug": "safari_zoo",
+      "label": "Safari Zoo",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/safari_zoo.webp",
+      "aliases": [
+        "safari zoo",
+        "safari",
+        "zoo"
+      ]
+    },
+    {
+      "id": 410,
+      "slug": "sainsburys",
+      "label": "Sainsburys",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sainsburys.webp",
+      "aliases": [
+        "sainsburys"
+      ]
+    },
+    {
+      "id": 411,
+      "slug": "sainsburys_labelled",
+      "label": "Sainsburys Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sainsburys_labelled.webp",
+      "aliases": [
+        "sainsburys labelled",
+        "sainsburys",
+        "labelled"
+      ]
+    },
+    {
+      "id": 412,
+      "slug": "seaside_rides",
+      "label": "Seaside Rides",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/seaside_rides.webp",
+      "aliases": [
+        "seaside rides",
+        "seaside",
+        "rides"
+      ]
+    },
+    {
+      "id": 413,
+      "slug": "seatbelt_on",
+      "label": "Seatbelt On",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/seatbelt_on.webp",
+      "aliases": [
+        "seatbelt on",
+        "seatbelt",
+        "on"
+      ]
+    },
+    {
+      "id": 414,
+      "slug": "seizure_monitor",
+      "label": "Seizure Monitor",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/seizure_monitor.webp",
+      "aliases": [
+        "seizure monitor",
+        "seizure",
+        "monitor"
+      ]
+    },
+    {
+      "id": 415,
+      "slug": "sensory_meltdown",
+      "label": "Sensory Meltdown",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sensory_meltdown.webp",
+      "aliases": [
+        "sensory meltdown",
+        "sensory",
+        "meltdown"
+      ]
+    },
+    {
+      "id": 416,
+      "slug": "sensory_room",
+      "label": "Sensory Room",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sensory_room.webp",
+      "aliases": [
+        "sensory room",
+        "sensory",
+        "room"
+      ]
+    },
+    {
+      "id": 417,
+      "slug": "service_station",
+      "label": "Service Station",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/service_station.webp",
+      "aliases": [
+        "service station",
+        "service",
+        "station"
+      ]
+    },
+    {
+      "id": 418,
+      "slug": "service_station_labelled",
+      "label": "Service Station Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/service_station_labelled.webp",
+      "aliases": [
+        "service station labelled",
+        "service",
+        "station",
+        "labelled"
+      ]
+    },
+    {
+      "id": 419,
+      "slug": "shutdown_non_verbal",
+      "label": "Shutdown Non Verbal",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shutdown_non_verbal.webp",
+      "aliases": [
+        "shutdown non verbal",
+        "shutdown",
+        "non",
+        "verbal"
+      ]
+    },
+    {
+      "id": 420,
+      "slug": "single_decker_bus",
+      "label": "Single Decker Bus",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/single_decker_bus.webp",
+      "aliases": [
+        "single decker bus",
+        "single",
+        "decker",
+        "bus"
+      ]
+    },
+    {
+      "id": 421,
+      "slug": "skin_cream_ointment",
+      "label": "Skin Cream Ointment",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/skin_cream_ointment.webp",
+      "aliases": [
+        "skin cream ointment",
+        "skin",
+        "cream",
+        "ointment"
+      ]
+    },
+    {
+      "id": 422,
+      "slug": "small_sips",
+      "label": "Small Sips",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/small_sips.webp",
+      "aliases": [
+        "small sips",
+        "small",
+        "sips"
+      ]
+    },
+    {
+      "id": 423,
+      "slug": "sore_throat",
+      "label": "Sore Throat",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sore_throat.webp",
+      "aliases": [
+        "sore throat",
+        "sore",
+        "throat"
+      ]
+    },
+    {
+      "id": 424,
+      "slug": "spar",
+      "label": "Spar",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/spar.webp",
+      "aliases": [
+        "spar"
+      ]
+    },
+    {
+      "id": 425,
+      "slug": "spar_labelled",
+      "label": "Spar Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/spar_labelled.webp",
+      "aliases": [
+        "spar labelled",
+        "spar",
+        "labelled"
+      ]
+    },
+    {
+      "id": 426,
+      "slug": "staff_car",
+      "label": "Staff Car",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/staff_car.webp",
+      "aliases": [
+        "staff car",
+        "staff",
+        "car"
+      ]
+    },
+    {
+      "id": 427,
+      "slug": "tablet_blister_pack",
+      "label": "Tablet Blister Pack",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tablet_blister_pack.webp",
+      "aliases": [
+        "tablet blister pack",
+        "tablet",
+        "blister",
+        "pack"
+      ]
+    },
+    {
+      "id": 428,
+      "slug": "talk_to_keyworker",
+      "label": "Talk To Keyworker",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/talk_to_keyworker.webp",
+      "aliases": [
+        "talk to keyworker",
+        "talk",
+        "to",
+        "keyworker"
+      ]
+    },
+    {
+      "id": 429,
+      "slug": "teenage_boy",
+      "label": "Teenage Boy",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/teenage_boy.svg",
+      "aliases": [
+        "teenage boy",
+        "teenage",
+        "boy"
+      ]
+    },
+    {
+      "id": 430,
+      "slug": "teenage_girl",
+      "label": "Teenage Girl",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/teenage_girl.svg",
+      "aliases": [
+        "teenage girl",
+        "teenage",
+        "girl"
+      ]
+    },
+    {
+      "id": 431,
+      "slug": "temperature_check",
+      "label": "Temperature Check",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/temperature_check.webp",
+      "aliases": [
+        "temperature check",
+        "temperature",
+        "check"
+      ]
+    },
+    {
+      "id": 432,
+      "slug": "ten_pound_note",
+      "label": "Ten Pound Note",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ten_pound_note.svg",
+      "aliases": [
+        "ten pound note",
+        "ten",
+        "pound",
+        "note"
+      ]
+    },
+    {
+      "id": 433,
+      "slug": "tesco",
+      "label": "Tesco",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tesco.webp",
+      "aliases": [
+        "tesco"
+      ]
+    },
+    {
+      "id": 434,
+      "slug": "tesco_labelled",
+      "label": "Tesco Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tesco_labelled.webp",
+      "aliases": [
+        "tesco labelled",
+        "tesco",
+        "labelled"
+      ]
+    },
+    {
+      "id": 435,
+      "slug": "thickened_drink",
+      "label": "Thickened Drink",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/thickened_drink.webp",
+      "aliases": [
+        "thickened drink",
+        "thickened",
+        "drink"
+      ]
+    },
+    {
+      "id": 436,
+      "slug": "too_bright_lights",
+      "label": "Too Bright Lights",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/too_bright_lights.webp",
+      "aliases": [
+        "too bright lights",
+        "too",
+        "bright",
+        "lights"
+      ]
+    },
+    {
+      "id": 437,
+      "slug": "too_cold_shivering",
+      "label": "Too Cold Shivering",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/too_cold_shivering.webp",
+      "aliases": [
+        "too cold shivering",
+        "too",
+        "cold",
+        "shivering"
+      ]
+    },
+    {
+      "id": 438,
+      "slug": "too_crowded",
+      "label": "Too Crowded",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/too_crowded.webp",
+      "aliases": [
+        "too crowded",
+        "too",
+        "crowded"
+      ]
+    },
+    {
+      "id": 439,
+      "slug": "too_hot_fever",
+      "label": "Too Hot Fever",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/too_hot_fever.webp",
+      "aliases": [
+        "too hot fever",
+        "too",
+        "hot",
+        "fever"
+      ]
+    },
+    {
+      "id": 440,
+      "slug": "too_loud_noise",
+      "label": "Too Loud Noise",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/too_loud_noise.webp",
+      "aliases": [
+        "too loud noise",
+        "too",
+        "loud",
+        "noise"
+      ]
+    },
+    {
+      "id": 441,
+      "slug": "toothache",
+      "label": "Toothache",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/toothache.webp",
+      "aliases": [
+        "toothache"
+      ]
+    },
+    {
+      "id": 442,
+      "slug": "train_platform",
+      "label": "Train Platform",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/train_platform.webp",
+      "aliases": [
+        "train platform",
+        "train",
+        "platform"
+      ]
+    },
+    {
+      "id": 443,
+      "slug": "trampoline",
+      "label": "Trampoline",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/trampoline.webp",
+      "aliases": [
+        "trampoline"
+      ]
+    },
+    {
+      "id": 444,
+      "slug": "tummy_ache",
+      "label": "Tummy Ache",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/tummy_ache.webp",
+      "aliases": [
+        "tummy ache",
+        "tummy",
+        "ache"
+      ]
+    },
+    {
+      "id": 445,
+      "slug": "twenty_pound_note",
+      "label": "Twenty Pound Note",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/twenty_pound_note.svg",
+      "aliases": [
+        "twenty pound note",
+        "twenty",
+        "pound",
+        "note"
+      ]
+    },
+    {
+      "id": 446,
+      "slug": "uk_coins",
+      "label": "Uk Coins",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/uk_coins.svg",
+      "aliases": [
+        "uk coins",
+        "uk",
+        "coins"
+      ]
+    },
+    {
+      "id": 447,
+      "slug": "uk_train",
+      "label": "Uk Train",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/uk_train.webp",
+      "aliases": [
+        "uk train",
+        "uk",
+        "train"
+      ]
+    },
+    {
+      "id": 448,
+      "slug": "uk_tram",
+      "label": "Uk Tram",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/uk_tram.webp",
+      "aliases": [
+        "uk tram",
+        "uk",
+        "tram"
+      ]
+    },
+    {
+      "id": 449,
+      "slug": "video_games",
+      "label": "Video Games",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/video_games.webp",
+      "aliases": [
+        "video games",
+        "video",
+        "games"
+      ]
+    },
+    {
+      "id": 450,
+      "slug": "waiting_too_long",
+      "label": "Waiting Too Long",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/waiting_too_long.webp",
+      "aliases": [
+        "waiting too long",
+        "waiting",
+        "too",
+        "long"
+      ]
+    },
+    {
+      "id": 451,
+      "slug": "waitrose",
+      "label": "Waitrose",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/waitrose.webp",
+      "aliases": [
+        "waitrose"
+      ]
+    },
+    {
+      "id": 452,
+      "slug": "waitrose_labelled",
+      "label": "Waitrose Labelled",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/waitrose_labelled.webp",
+      "aliases": [
+        "waitrose labelled",
+        "waitrose",
+        "labelled"
+      ]
+    },
+    {
+      "id": 453,
+      "slug": "walking_outing",
+      "label": "Walking Outing",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/walking_outing.webp",
+      "aliases": [
+        "walking outing",
+        "walking",
+        "outing"
+      ]
+    },
+    {
+      "id": 454,
+      "slug": "wav_ramp_van",
+      "label": "Wav Ramp Van",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/wav_ramp_van.webp",
+      "aliases": [
+        "wav ramp van",
+        "wav",
+        "ramp",
+        "van"
+      ]
+    },
+    {
+      "id": 455,
+      "slug": "wheelchair_outing",
+      "label": "Wheelchair Outing",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/wheelchair_outing.webp",
+      "aliases": [
+        "wheelchair outing",
+        "wheelchair",
+        "outing"
+      ]
+    },
+    {
+      "id": 456,
+      "slug": "woodland_walk",
+      "label": "Woodland Walk",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/woodland_walk.webp",
+      "aliases": [
+        "woodland walk",
+        "woodland",
+        "walk"
+      ]
     }
   ]
 }

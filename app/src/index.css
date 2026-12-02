@@ -22,129 +22,6 @@ svg.lucide {
   display: none;
 }
 
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 15mm;
-  }
-
-  html,
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .no-print,
-  .print\:hidden {
-    display: none !important;
-  }
-
-  .print-container {
-    display: block !important;
-    width: 100%;
-    padding: 16mm;
-    box-sizing: border-box;
-    background: #ffffff !important;
-  }
-
-  [data-active-tab="studio"] .print-container,
-  [data-active-tab="easyread"] .print-container {
-    display: none !important;
-  }
-
-  [data-active-tab="studio"] main,
-  [data-active-tab="easyread"] main {
-    max-width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  [data-active-tab="studio"] main > div:first-child,
-  [data-active-tab="easyread"] main > div:first-child {
-    display: none !important;
-  }
-
-  .print-header {
-    border-bottom: 3px solid #000000;
-    padding-bottom: 4mm;
-    margin-bottom: 8mm;
-  }
-
-  .print-header h1 {
-    font-size: 22pt;
-    font-weight: 800;
-    margin: 0;
-    color: #000000;
-  }
-
-  .print-header p {
-    font-size: 11pt;
-    margin: 2mm 0 0 0;
-    color: #334155;
-  }
-
-  .print-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .print-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8mm;
-    width: 100%;
-  }
-
-  .print-grid.pocket {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6mm;
-  }
-
-  .print-card {
-    border: 4px solid #000000;
-    border-radius: 8px;
-    padding: 8mm;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 62mm;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    background: #ffffff;
-  }
-
-  .print-grid.pocket .print-card {
-    min-height: 54mm;
-    padding: 5mm;
-  }
-
-  .print-card img {
-    max-width: 36mm;
-    max-height: 36mm;
-    margin-bottom: 4mm;
-    object-fit: contain;
-  }
-
-  .print-card h3 {
-    font-size: 20pt;
-    font-weight: 800;
-    margin: 0 0 3mm 0;
-    color: #000000;
-    text-align: center;
-  }
-
-  .print-card p {
-    font-size: 12pt;
-    margin: 0;
-    color: #1e293b;
-    text-align: center;
-  }
-}
-
 body {
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -177,16 +54,6 @@ body.font-dyslexic * {
 }
 
 /* Spark Layout Print Rules */
-@media print {
-  .print-container .print-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  .print-container {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-}
 
 /* Spark Step 5 Kiosk & Low-Arousal Polish */
 [data-low-arousal="true"] button,
@@ -279,24 +146,143 @@ body.low-arousal .bg-\[\#D45A1A\] {
   background-color: #475569 !important;
 }
 
+/* =========================================================
+   SPARK MASTER PRINT ENGINE (A4 Sheets & Pocket Lanyards)
+   ========================================================= */
 @media print {
-  /* Force pure white paper even when body.low-arousal is active on screen */
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   html,
   body,
-  body.low-arousal,
-  body.low-arousal .bg-white,
-  body.low-arousal .bg-slate-50,
-  main,
-  .print-container,
-  .print-card {
-    background-color: #ffffff !important;
+  #root,
+  body.low-arousal {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .no-print,
+  .print\:hidden,
+  header,
+  aside,
+  nav,
+  footer,
   .sanctuary-drawer,
   .floating-calm-btn {
     display: none !important;
+  }
+
+  .print-container {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  [data-active-tab="studio"] .print-container,
+  [data-active-tab="easyread"] .print-container {
+    display: none !important;
+  }
+
+  [data-active-tab="studio"] main,
+  [data-active-tab="easyread"] main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-header {
+    border-bottom: 2.5pt solid #0f172a;
+    padding-bottom: 3.5mm;
+    margin-bottom: 7mm;
+  }
+
+  .print-header h1 {
+    font-size: 20pt;
+    font-weight: 800;
+    margin: 0;
+    color: #0f172a;
+  }
+
+  .print-header p {
+    font-size: 10pt;
+    margin: 1.5mm 0 0 0;
+    color: #475569;
+  }
+
+  .print-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7mm;
+    width: 100%;
+  }
+
+  .print-grid.pocket {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5mm;
+  }
+
+  .print-card {
+    border: 2.5pt solid #0f172a;
+    border-radius: 8px;
+    padding: 6mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 60mm;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  /* Dashed guillotine & lamination cut-guides for pocket lanyard cards */
+  .print-grid.pocket .print-card {
+    border: 1.5pt dashed #475569;
+    border-radius: 6px;
+    min-height: 54mm;
+    padding: 4.5mm;
+  }
+
+  .print-card img,
+  .print-card svg {
+    max-width: 34mm;
+    max-height: 34mm;
+    margin-bottom: 3.5mm;
+    object-fit: contain;
+  }
+
+  .print-card h3 {
+    font-size: 17pt;
+    font-weight: 800;
+    margin: 0 0 2mm 0;
+    color: #0f172a;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .print-card p {
+    font-size: 11pt;
+    margin: 0;
+    color: #334155;
+    text-align: center;
   }
 }

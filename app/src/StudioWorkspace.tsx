@@ -147,7 +147,6 @@ const ANCHOR_CARD_IDS: CoreCardId[] = [
   'hot_drink',
 ];
 import { getCachedSymbolBlobUrlBySrc } from './utils/symbolCacheDb';
-import OfflineStatusPanel from './components/studio/OfflineStatusPanel';
 import { persistRemoteSymbolOffline } from './utils/remoteSymbolSearch';
 
 function SymbolTileVisual({
@@ -299,7 +298,8 @@ function StudioWorkspace() {
   const [liveSearchResults, setLiveSearchResults] = useState<SymbolAsset[]>([]);
   const [isSearchingSymbols, setIsSearchingSymbols] = useState<boolean>(false);
   const [showLaunchpad, setShowLaunchpad] = useState<boolean>(false);
-  const [showEngineSidebar, setShowEngineSidebar] = useState<boolean>(true);
+  const [showEngineSidebar, setShowEngineSidebar] = useState<boolean>(false);
+  const [showPersonaBar, setShowPersonaBar] = useState<boolean>(false);
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
   const [showMoreToolsMenu, setShowMoreToolsMenu] = useState<boolean>(false);
   const [sequenceMode, setSequenceMode] = useState<'full' | 'now_next' | 'now_next_then'>('full');
@@ -1329,7 +1329,7 @@ function StudioWorkspace() {
       )}
 
       {/* Main Resource Studio */}
-      <div className="no-print flex flex-1 min-h-0 overflow-hidden">
+      <div className={`${activeTab === 'studio' || activeTab === 'easyread' ? 'print:block print:h-auto print:overflow-visible' : 'no-print'} flex flex-1 min-h-0 overflow-hidden`}>
         {activeTab !== 'focus' && (
           <aside
             aria-label="Studio navigation"
@@ -1339,36 +1339,41 @@ function StudioWorkspace() {
                 : 'border-slate-200 bg-white text-slate-800'
             }`}
           >
-            <div className="p-3 space-y-5">
+            <div className="p-3 space-y-4">
               {[
                 {
-                  group: 'Design Studio',
+                  group: '1. Boards & Packs',
                   items: [
                     { id: 'studio' as AppTab, label: 'Studio Canvas', icon: Sparkles },
                     { id: 'templates' as AppTab, label: 'Board Builder', icon: LayoutTemplate },
                     { id: 'packs' as AppTab, label: 'Support Packs', icon: FolderOpen },
                     { id: 'wants' as AppTab, label: 'Choice & Request', icon: HeartHandshake },
                     { id: 'community' as AppTab, label: 'Visual Schedules', icon: Compass },
-                    { id: 'media' as AppTab, label: 'Resident Photos', icon: Camera },
                   ],
                 },
                 {
-                  group: 'Documents & Easy Read',
+                  group: '2. Write & Stories',
                   items: [
                     { id: 'easyread' as AppTab, label: 'Symbol Writer (A4)', icon: BookOpen },
                     { id: 'stories' as AppTab, label: 'Social Stories', icon: BookOpen },
                   ],
                 },
                 {
-                  group: 'Live Talker & Focus',
+                  group: '3. Focus & Calm',
                   items: [
                     { id: 'focus' as AppTab, label: '1-Step Focus Mode', icon: Layers },
                     { id: 'anchors' as AppTab, label: 'Core Anchor Cards', icon: Zap },
                   ],
                 },
+                {
+                  group: '4. Media & Photos',
+                  items: [
+                    { id: 'media' as AppTab, label: 'Resident Photos', icon: Camera },
+                  ],
+                },
               ].map((section) => (
                 <div key={section.group}>
-                  <p className="px-2.5 mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <p className="px-2.5 mb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                     {section.group}
                   </p>
                   <div className="space-y-0.5">
@@ -1380,7 +1385,7 @@ function StudioWorkspace() {
                           key={item.id}
                           type="button"
                           onClick={() => setActiveTab(item.id)}
-                          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                             isActive
                               ? lowArousalMode
                                 ? 'bg-emerald-800 text-white shadow-2xs'
@@ -1398,7 +1403,7 @@ function StudioWorkspace() {
               ))}
             </div>
 
-            <div className="border-t border-slate-200 p-3 pb-16 space-y-1.5 text-xs font-bold">
+            <div className="border-t border-slate-200 p-3 space-y-1.5 text-xs font-bold">
               <Link
                 to="/kiosk"
                 className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-700 hover:bg-slate-100 transition"
@@ -1416,10 +1421,10 @@ function StudioWorkspace() {
           </aside>
         )}
 
-        <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+        <div className="flex flex-1 flex-col min-w-0 overflow-hidden print:block print:h-auto print:overflow-visible">
           {/* Compact Mobile Tab Strip */}
           {activeTab !== 'focus' && (
-            <div className="md:hidden relative shrink-0 border-b border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-2">
+            <div className="no-print md:hidden relative shrink-0 border-b border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 {[
                   { id: 'easyread' as AppTab, label: 'Easy Read' },
@@ -1487,7 +1492,7 @@ function StudioWorkspace() {
 
           {/* Expandable Quick Launch Overlay */}
           {showLaunchpad && activeTab !== 'focus' && (
-            <div className="shrink-0 border-b border-slate-200 bg-white px-4 sm:px-6 py-3 shadow-xs">
+            <div className="no-print shrink-0 border-b border-slate-200 bg-white px-4 sm:px-6 py-3 shadow-xs">
               <div className="mx-auto max-w-6xl grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   {
@@ -1539,16 +1544,27 @@ function StudioWorkspace() {
             </div>
           )}
 
-          <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 pb-32">
+          <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 pb-12">
             <div className="mx-auto max-w-6xl">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
-                <span className="text-[11px] font-extrabold tracking-wide text-slate-600 uppercase">
-                  Active Persona
-                </span>
-                <div className="overflow-x-auto max-w-full">
-                  <PersonaSwitcher />
-                </div>
+              <div className="no-print mb-3 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPersonaBar((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+                >
+                  <span>{showPersonaBar ? 'Hide Persona' : 'Persona'}</span>
+                </button>
               </div>
+              {showPersonaBar && (
+                <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
+                  <span className="text-[11px] font-extrabold tracking-wide text-slate-600 uppercase">
+                    Active Persona
+                  </span>
+                  <div className="overflow-x-auto max-w-full">
+                    <PersonaSwitcher />
+                  </div>
+                </div>
+              )}
         {searchQuery.trim() && (
           <section className="mx-auto my-4 max-w-6xl rounded-xl border-2 border-[#E36C2B] bg-white p-4 px-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1812,39 +1828,40 @@ function StudioWorkspace() {
                   : 'border-slate-200 bg-white text-slate-700'
               }`}
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 font-bold text-slate-800">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-800 truncate">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
                   {[...DEFAULT_SUPPORT_PROFILES, ...customProfiles].find((p) => p.id === selectedProfileId)?.label || 'General Shift Board'}
                 </span>
                 {activePassport && (
                   <button
                     type="button"
                     onClick={() => setShowGovernanceDrawer(true)}
-                    className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900 hover:bg-emerald-100 transition"
+                    className="hidden sm:inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100 transition"
                   >
-                    AIS Step 6: Up to Date
+                    Care Plan: Up to Date
                   </button>
                 )}
-                <span className="hidden md:inline text-[11px] font-medium text-slate-500">
-                  Zero-PII local session • CQC Reg. 9
+                <span className="hidden lg:inline text-[11px] font-medium text-slate-400">
+                  Saved on this device · Works offline
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
+                <ParkItPocket variant="docked" />
                 <button
                   type="button"
                   onClick={() => setShowLaunchpad((v) => !v)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+                  className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
                 >
-                  {showLaunchpad ? 'Hide Quick Launch' : 'Quick Launch'}
+                  {showLaunchpad ? 'Hide Templates' : 'Quick Templates'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowGovernanceDrawer(true)}
-                  className="rounded-md bg-slate-900 px-3 py-1 text-xs font-bold text-white hover:bg-slate-800 transition"
+                  className="rounded-lg border border-slate-200 bg-slate-900 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800 transition"
                 >
-                  Clinical Settings
+                  Care Plan &amp; Audit
                 </button>
               </div>
             </footer>
@@ -1938,8 +1955,6 @@ function StudioWorkspace() {
           })}
         </div>
       </section>
-      <ParkItPocket />
-      <OfflineStatusPanel />
       <SanctuaryDrawer
         isOpen={isSanctuaryOpen}
         onClose={() => setIsSanctuaryOpen(false)}
