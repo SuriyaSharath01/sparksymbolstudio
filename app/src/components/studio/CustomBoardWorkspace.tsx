@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { WidgitSentenceStrip, type StripSymbolItem } from '../WidgitSentenceStrip';
 import { TemplateGrid, type TemplatePillAction } from '../TemplateGrid';
-import { NonVerbalNowNext } from './NonVerbalNowNext';
 import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from '../../utils/remoteSymbolSearch';
 import type { SymbolAsset } from '../../types/symbols';
 
@@ -81,6 +80,8 @@ export interface CustomBoardWorkspaceProps<
   setViewMode: React.Dispatch<React.SetStateAction<'two_card' | 'grid'>>;
 }
 
+type GridPreset = '2x1' | '2x2' | '3x2' | '3x3';
+
 export function CustomBoardWorkspace<
   TCoreId extends string = string,
   TTemplateId extends string = string,
@@ -100,42 +101,26 @@ export function CustomBoardWorkspace<
     symbols,
     filteredSymbols,
     setTopSearch,
-    renderSearchIcon,
     categories = [],
-    selectedTemplateId,
-    activeTemplate,
-    getSlotBadgeLabel,
     renderTileVisual,
-    renderCloseIcon,
     renderHeaderIcon,
     handleTemplatePillAction,
     setActiveTab,
     setCustomBoard,
     sentenceStripItems,
     setSentenceStripItems,
-    viewMode,
+    sequenceMode,
+    setSequenceMode,
     setViewMode,
   } = props;
 
-  const [isSymbolDrawerOpen, setIsSymbolDrawerOpen] = useState(false);
+  const [gridPreset, setGridPreset] = useState<GridPreset>('3x2');
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
-  const { sequenceMode } = props;
-
-  useEffect(() => {
-    if (!isSymbolDrawerOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsSymbolDrawerOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSymbolDrawerOpen]);
 
   useEffect(() => {
     const q = symbolSearch.trim();
-    if (!isSymbolDrawerOpen || selectedCategory !== 'All' || q.length < 2) {
+    if (selectedCategory !== 'All' || q.length < 2) {
       setExtendedSymbols([]);
       setSearchingExtended(false);
       return;
@@ -158,55 +143,54 @@ export function CustomBoardWorkspace<
             category: hit.source === 'openmoji' ? 'OpenMoji' : 'OpenSymbols',
             asset: hit,
           });
-          if (mapped.length >= 60) break;
+          if (mapped.length >= 48) break;
         }
         setExtendedSymbols(mapped);
       } finally {
         if (!cancelled) setSearchingExtended(false);
       }
-    }, 300);
+    }, 280);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isSymbolDrawerOpen, selectedCategory, symbolSearch, filteredSymbols]);
+  }, [selectedCategory, symbolSearch, filteredSymbols]);
 
-  const combinedDrawerSymbols: (SymbolCatalogItem & { asset?: SymbolAsset })[] = [
-    ...filteredSymbols,
-    ...extendedSymbols,
-  ];
+  const dockSymbols = useMemo(() => {
+    const combined: (SymbolCatalogItem & { asset?: SymbolAsset })[] = [
+      ...filteredSymbols,
+      ...extendedSymbols,
+    ];
+    return [
+      ...combined.filter((s) => s.svgPath.includes('/symbols/spark-core/')),
+      ...combined.filter((s) => !s.svgPath.includes('/symbols/spark-core/')),
+    ];
+  }, [filteredSymbols, extendedSymbols]);
 
-  const handleAdvanceNow = () => {
-    if (customBoard.length === 0) return;
-    const remaining = customBoard.slice(1) as never[];
-    setCustomBoard(remaining);
-    setSentenceStripItems((prev) => prev.slice(1));
+  const handleSelectGridPreset = (preset: GridPreset) => {
+    setGridPreset(preset);
+    setViewMode('grid');
+    if (preset === '2x1') {
+      setSequenceMode('now_next');
+    } else {
+      setSequenceMode('full');
+    }
   };
 
-  const handleSetSlotTile = (slotIndex: 0 | 1, sym: SymbolCatalogItem) => {
-    const newItem = {
-      id: `${sym.id}_slot_${slotIndex}_${Date.now()}`,
-      title: sym.label,
-      actionText: sym.label,
-      keywords: [sym.label],
-      imageSrc: sym.svgPath,
-    };
-    const existing = [...customBoard];
-    existing[slotIndex] = newItem as any;
-    setCustomBoard(existing.filter(Boolean) as never[]);
-    appendOrSyncSlotToStrip(slotIndex, sym);
+  const handleRenameTile = (id: string, nextTitle: string) => {
+    const updated = customBoard.map((tile) =>
+      tile.id === id ? { ...tile, title: nextTitle, actionText: nextTitle } : tile
+    );
+    setCustomBoard(updated as never[]);
   };
 
-  const appendOrSyncSlotToStrip = (slotIndex: 0 | 1, sym: SymbolCatalogItem) => {
-    setSentenceStripItems((prev) => {
-      const next = [...prev];
-      next[slotIndex] = {
-        id: `${sym.id}_strip_${slotIndex}_${Date.now()}`,
-        label: sym.label,
-        imageSrc: sym.svgPath,
-      };
-      return next;
-    });
+  const handleMoveTile = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= customBoard.length) return;
+    const updated = [...customBoard];
+    const [moved] = updated.splice(index, 1);
+    updated.splice(target, 0, moved);
+    setCustomBoard(updated as never[]);
   };
 
   const handleSearchChange = (value: string) => {
@@ -216,338 +200,315 @@ export function CustomBoardWorkspace<
     }
   };
 
-  return (
-    <section className="space-y-6">
-      <div className="w-full">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
-            {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
-            <input
-              type="text"
-              value={boardTitle}
-              onChange={(e) => setBoardTitle(e.target.value)}
-              aria-label="A4 board title"
-              placeholder="Untitled Communication Board"
-              className="w-full min-w-0 bg-transparent text-lg font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
-            />
-          </div>
+  const activePreset: GridPreset = sequenceMode === 'now_next' ? '2x1' : gridPreset;
+  const visibleTiles = activePreset === '2x1' ? customBoard.slice(0, 2) : customBoard;
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setViewMode('two_card')}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  viewMode === 'two_card'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                2-Card Now / Next
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`rounded-md px-2.5 py-1 transition ${
-                  viewMode === 'grid'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Full Grid
-              </button>
+  const gridClass =
+    activePreset === '2x1'
+      ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
+      : activePreset === '2x2'
+        ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
+        : activePreset === '3x3'
+          ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-3'
+          : 'grid grid-cols-2 gap-4 sm:grid-cols-3';
+
+  const visualSizeClass =
+    activePreset === '2x1' || activePreset === '2x2'
+      ? 'h-24 w-24'
+      : activePreset === '3x3'
+        ? 'h-16 w-16'
+        : 'h-20 w-20';
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* LEFT: Crisp White A4 Sheet + Sentence Strip Below */}
+      <div className="min-w-0 space-y-5">
+        <section aria-label="A4 Communication Board Sheet" className="spark-canvas-paper">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
+              <input
+                type="text"
+                value={boardTitle}
+                onChange={(e) => setBoardTitle(e.target.value)}
+                aria-label="A4 board title"
+                placeholder="Untitled Communication Board"
+                className="w-full min-w-0 bg-transparent text-lg font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
+              />
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsSymbolDrawerOpen(true)}
-              className="rounded-lg bg-[#E36C2B] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#cf5e20]"
-            >
-              + Add Symbol ({symbols.length})
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="A4 grid density"
+                className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 text-xs font-bold"
+              >
+                {(
+                  [
+                    { id: '2x1', label: '2×1' },
+                    { id: '2x2', label: '2×2' },
+                    { id: '3x2', label: '3×2' },
+                    { id: '3x3', label: '3×3' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleSelectGridPreset(opt.id)}
+                    className={`rounded-md px-2.5 py-1 transition ${
+                      activePreset === opt.id
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
 
-            {customBoard.length > 0 && (
-              <>
+              {customBoard.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('focus')}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700"
                 >
-                  Run Focus Mode
+                  Focus View
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomBoard([])}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-                >
-                  Clear Grid
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {viewMode === 'two_card' ? (
-          <NonVerbalNowNext
-            tiles={customBoard}
-            onAdvanceNow={handleAdvanceNow}
-            onResetBoard={() => setCustomBoard([])}
-            onOpenSymbolPicker={() => setIsSymbolDrawerOpen(true)}
-            symbols={symbols}
-            onSetSlotTile={handleSetSlotTile}
-            renderTileVisual={renderTileVisual}
-          />
-        ) : customBoard.length === 0 ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {['NOW', 'NEXT', 'THEN'].map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => setIsSymbolDrawerOpen(true)}
-                className="flex min-h-[124px] flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-3 text-center transition hover:border-[#E36C2B] hover:bg-orange-50/30"
-              >
-                <span className="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-black tracking-wider text-slate-700">
-                  {slot}
-                </span>
-                <p className="mt-1.5 text-xs font-medium text-slate-600">
-                  Pick a template above or click to open Symbol Library
-                </p>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div>
-            
-
-          <div
-            className={
-              sequenceMode === 'now_next'
-                ? 'grid grid-cols-1 gap-4 sm:grid-cols-2'
-                : sequenceMode === 'now_next_then'
-                  ? 'grid grid-cols-1 gap-4 sm:grid-cols-3'
-                  : 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6'
-            }
-          >
-            {(sequenceMode === 'now_next'
-              ? customBoard.slice(0, 2)
-              : sequenceMode === 'now_next_then'
-                ? customBoard.slice(0, 3)
-                : customBoard
-            ).map((tile, idx) => {
-              const seqBadge =
-                sequenceMode === 'now_next'
-                  ? idx === 0
-                    ? 'NOW'
-                    : 'NEXT'
-                  : sequenceMode === 'now_next_then'
-                    ? idx === 0
-                      ? 'NOW'
-                      : idx === 1
-                        ? 'NEXT'
-                        : 'THEN'
-                    : getSlotBadgeLabel(
-                        idx,
-                        customBoard.length,
-                        selectedTemplateId,
-                        activeTemplate.slots[idx]?.slotLabel
-                      );
-              const slotTag = seqBadge;
-              return (
-                <div
-                  key={tile.id}
-                  className="relative flex flex-col items-center justify-between rounded-lg border-2 border-slate-900 bg-white p-3 text-center"
-                >
-                  <button
-                    type="button"
-                    onClick={() => removeBoardTile(tile.id)}
-                    aria-label={`Remove ${tile.title}`}
-                    className="absolute top-1.5 right-1.5 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                  >
-                    {renderCloseIcon ? renderCloseIcon() : <span>×</span>}
-                  </button>
-                  <span className="mb-1.5 rounded bg-orange-100 px-2 py-0.5 text-[10px] font-black tracking-wider text-orange-900">
-                    {slotTag}
-                  </span>
-                  {renderTileVisual({
-                    src: tile.imageSrc,
-                    alt: tile.title,
-                    label: tile.title,
-                    coreCardId: tile.coreCardId as TCoreId,
-                    sizeClass: 'h-16 w-16',
-                  })}
-                  <span className="mt-2 line-clamp-2 text-sm font-extrabold text-slate-950">
-                    {tile.title}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          </div>
-        )}
-      </div>
-
-      <div className="border-t border-slate-200 pt-5">
-        <WidgitSentenceStrip
-        items={sentenceStripItems}
-        onRemoveLast={() => setSentenceStripItems((prev) => prev.slice(0, -1))}
-        onRemoveAt={(idx) =>
-          setSentenceStripItems((prev) => prev.filter((_, i) => i !== idx))
-        }
-        onClearAll={() => setSentenceStripItems([])}
-        onAddSymbol={(sym) =>
-          setSentenceStripItems((prev) => [
-            ...prev,
-            { id: sym.id, label: sym.label, imageSrc: sym.svgPath, imageAlt: sym.label },
-          ])
-        }
-        symbols={symbols}
-        onSwapSymbol={(idx, sym) =>
-          setSentenceStripItems((prev) =>
-            prev.map((tile, i) =>
-              i === idx ? { ...tile, imageSrc: sym.svgPath, imageAlt: sym.label } : tile
-            )
-          )
-        }
-      />
-      </div>
-
-      <details className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5">
-        <summary className="cursor-pointer select-none text-xs font-bold text-slate-600 hover:text-slate-900">
-          Browse Resource Templates by Area of Support
-        </summary>
-        <div className="mt-3">
-          <TemplateGrid onSelectAction={handleTemplatePillAction} />
-        </div>
-      </details>
-
-      {isSymbolDrawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[1px]"
-          onClick={() => setIsSymbolDrawerOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Symbol Library Drawer"
-        >
-          <div
-            className="flex h-full w-full max-w-3xl flex-col overflow-hidden bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900">
-                  Symbol Library ({symbols.length} Local + 60,000+ Open-Licensed)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Click any symbol tile to add it to your active resource grid.
-                </p>
-                {symbolError && (
-                  <p className="mt-1.5 inline-block rounded bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
-                    {symbolError}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsSymbolDrawerOpen(false)}
-                aria-label="Close Symbol Library"
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
-              >
-                {renderCloseIcon ? renderCloseIcon() : <span>× Done</span>}
-              </button>
-            </div>
-
-            <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="relative sm:col-span-2">
-                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400">
-                    {renderSearchIcon ? renderSearchIcon() : <span aria-hidden="true">🔍</span>}
-                  </span>
-                  <input
-                    type="text"
-                    autoFocus
-                    value={symbolSearch}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    placeholder="Search symbols (tea, walk, shop, quiet, bus, music, toilet)..."
-                    className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-16 pl-10 text-sm focus:border-[#E36C2B] focus:outline-none"
-                  />
-                  {symbolSearch && (
-                    <button
-                      type="button"
-                      onClick={() => handleSearchChange('')}
-                      className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  aria-label="Filter symbols by category"
-                  className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800"
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat === 'All' ? 'All Categories' : cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              {loadingSymbols ? (
-                <p className="py-12 text-center text-sm font-semibold text-slate-500">
-                  Loading symbol library...
-                </p>
-              ) : combinedDrawerSymbols.length === 0 && !searchingExtended ? (
-                <p className="py-12 text-center text-sm font-semibold text-slate-500">
-                  No matching symbols found. Try another keyword or category.
-                </p>
-              ) : (
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
-                  {combinedDrawerSymbols.map((sym) => (
-                    <button
-                      key={sym.id}
-                      type="button"
-                      onClick={() => {
-                        if (sym.asset) {
-                          void persistRemoteSymbolOffline(sym.asset);
-                        }
-                        addTileToBoard({
-                          id: sym.id,
-                          title: sym.label,
-                          actionText: sym.label,
-                          keywords: [sym.label],
-                          imageSrc: sym.svgPath,
-                        });
-                      }}
-                      className="flex flex-col items-center justify-between rounded-lg border border-slate-300 bg-white p-2.5 text-center transition hover:border-[#E36C2B] hover:bg-orange-50/30"
-                    >
-                      {renderTileVisual({
-                        src: sym.svgPath,
-                        alt: sym.label,
-                        label: sym.label,
-                        sizeClass: 'h-14 w-14',
-                      })}
-                      <span className="mt-2 line-clamp-2 text-xs font-extrabold text-slate-900">
-                        {sym.label}
-                      </span>
-                      {sym.asset && (
-                        <span className="mt-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
-                          {sym.asset.source === 'openmoji' ? 'OpenMoji' : 'OpenSymbols'}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
               )}
             </div>
           </div>
+
+          {visibleTiles.length === 0 ? (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {Array.from({ length: activePreset === '2x1' ? 2 : activePreset === '2x2' ? 4 : 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex min-h-[168px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 text-center"
+                >
+                  <span className="text-xs font-bold text-slate-400">Cell {idx + 1}</span>
+                  <span className="mt-1 text-[11px] text-slate-400">
+                    Click any symbol on the right
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={gridClass}>
+              {visibleTiles.map((tile, idx) => (
+                <div
+                  key={tile.id}
+                  className="group relative flex min-h-[168px] flex-col items-center justify-between rounded-xl border-2 border-slate-900 bg-white p-3.5 text-center transition hover:border-[#E36C2B]"
+                >
+                  {/* Subtle hover controls — hidden during print */}
+                  <div className="no-print absolute top-1.5 right-1.5 left-1.5 flex items-center justify-between opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
+                    <div className="flex items-center gap-0.5 rounded-md border border-slate-200 bg-white/95 p-0.5 shadow-2xs">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveTile(idx, -1)}
+                        disabled={idx === 0}
+                        aria-label={`Move ${tile.title} left`}
+                        className="rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveTile(idx, 1)}
+                        disabled={idx === visibleTiles.length - 1}
+                        aria-label={`Move ${tile.title} right`}
+                        className="rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeBoardTile(tile.id)}
+                      aria-label={`Remove ${tile.title}`}
+                      className="rounded-md border border-slate-200 bg-white/95 px-1.5 py-0.5 text-xs font-bold text-slate-500 shadow-2xs hover:bg-red-50 hover:text-red-600"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {activePreset === '2x1' ? (
+                    <span className="rounded bg-slate-900 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-white uppercase">
+                      {idx === 0 ? 'NOW' : 'NEXT'}
+                    </span>
+                  ) : (
+                    <span className="h-2" aria-hidden="true" />
+                  )}
+
+                  <div className="my-1 flex items-center justify-center">
+                    {renderTileVisual({
+                      src: tile.imageSrc,
+                      alt: tile.title,
+                      label: tile.title,
+                      coreCardId: tile.coreCardId as TCoreId,
+                      sizeClass: visualSizeClass,
+                    })}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={tile.title}
+                    onChange={(e) => handleRenameTile(tile.id, e.target.value)}
+                    aria-label={`Caption for ${tile.title}`}
+                    className="mt-1 w-full rounded bg-transparent px-1 py-0.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-slate-100 focus:bg-orange-50 focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Sentence Strip & Resource Templates neatly below the paper */}
+        <WidgitSentenceStrip
+          items={sentenceStripItems}
+          onRemoveLast={() => setSentenceStripItems((prev) => prev.slice(0, -1))}
+          onRemoveAt={(idx) =>
+            setSentenceStripItems((prev) => prev.filter((_, i) => i !== idx))
+          }
+          onClearAll={() => setSentenceStripItems([])}
+          onAddSymbol={(sym) =>
+            setSentenceStripItems((prev) => [
+              ...prev,
+              { id: sym.id, label: sym.label, imageSrc: sym.svgPath, imageAlt: sym.label },
+            ])
+          }
+          symbols={symbols}
+          onSwapSymbol={(idx, sym) =>
+            setSentenceStripItems((prev) =>
+              prev.map((tile, i) =>
+                i === idx ? { ...tile, imageSrc: sym.svgPath, imageAlt: sym.label } : tile
+              )
+            )
+          }
+        />
+
+        <details className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">
+          <summary className="cursor-pointer select-none text-xs font-bold text-slate-600 hover:text-slate-900">
+            Browse Resource Templates by Area of Support
+          </summary>
+          <div className="mt-3">
+            <TemplateGrid onSelectAction={handleTemplatePillAction} />
+          </div>
+        </details>
+      </div>
+
+      {/* RIGHT: Widgit-Style Docked Symbol Library */}
+      <aside
+        aria-label="Symbol Library"
+        className="no-print rounded-xl border border-slate-300 bg-white p-3.5 shadow-sm lg:sticky lg:top-4"
+      >
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+            Symbol Library
+          </h2>
+          <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-[#B84710]">
+            {symbols.length} Verified
+          </span>
         </div>
-      )}
-    </section>
+
+        <div className="relative mb-2.5">
+          <input
+            type="text"
+            value={symbolSearch}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search tea, wash, quiet, bus..."
+            aria-label="Search symbol library"
+            className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 pr-12 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#E36C2B] focus:bg-white focus:outline-none"
+          />
+          {symbolSearch && (
+            <button
+              type="button"
+              onClick={() => handleSearchChange('')}
+              className="absolute top-1/2 right-2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[11px] font-bold text-slate-500 hover:bg-slate-200"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        {categories.length > 0 && (
+          <div className="mb-2.5 flex gap-1 overflow-x-auto pb-1">
+            {categories.slice(0, 6).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-bold transition ${
+                  selectedCategory === cat
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {symbolError && (
+          <p className="mb-2 rounded bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700">
+            {symbolError}
+          </p>
+        )}
+
+        {loadingSymbols ? (
+          <p className="py-8 text-center text-xs text-slate-500">Loading symbols...</p>
+        ) : dockSymbols.length === 0 ? (
+          <p className="py-8 text-center text-xs text-slate-500">
+            No symbols matched “{symbolSearch}”.
+          </p>
+        ) : (
+          <div className="grid max-h-[600px] grid-cols-3 gap-2 overflow-y-auto pr-0.5">
+            {dockSymbols.slice(0, 90).map((sym) => {
+              const isSpark = sym.svgPath.includes('/symbols/spark-core/');
+              return (
+                <button
+                  key={`${sym.id}-${sym.svgPath}`}
+                  type="button"
+                  onClick={() => {
+                    addTileToBoard({
+                      id: sym.id,
+                      title: sym.label,
+                      actionText: sym.label,
+                      keywords: [sym.label.toLowerCase()],
+                      imageSrc: sym.svgPath,
+                    });
+                    if (sym.asset && !isSpark) {
+                      void persistRemoteSymbolOffline(sym.asset);
+                    }
+                  }}
+                  title={`Add ${sym.label} to board`}
+                  className={`flex flex-col items-center justify-between rounded-lg border p-2 text-center transition ${
+                    isSpark
+                      ? 'border-orange-200/80 bg-orange-50/20 hover:border-[#E36C2B] hover:bg-orange-50/60'
+                      : 'border-slate-200 bg-white hover:border-[#E36C2B] hover:bg-slate-50'
+                  }`}
+                >
+                  {renderTileVisual({
+                    src: sym.svgPath,
+                    alt: sym.label,
+                    label: sym.label,
+                    sizeClass: 'h-11 w-11',
+                  })}
+                  <span className="mt-1.5 line-clamp-2 text-[11px] font-bold leading-tight text-slate-800">
+                    {sym.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {searchingExtended && (
+          <p className="mt-2 text-center text-[11px] font-medium text-slate-400">
+            Searching 60,000+ open symbols...
+          </p>
+        )}
+      </aside>
+    </div>
   );
 }

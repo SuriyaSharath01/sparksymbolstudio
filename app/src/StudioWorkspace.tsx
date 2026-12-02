@@ -2492,7 +2492,7 @@ function StudioWorkspace() {
           );
         })()}
         {activeTab === 'templates' && (
-          <div className="mx-auto max-w-[820px]">
+          <div className="mx-auto max-w-[1160px]">
             <div
               aria-label="One-tap starter boards"
               className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs"
@@ -2535,7 +2535,7 @@ function StudioWorkspace() {
                 <span>Clear</span>
               </button>
             </div>
-            <div className="spark-canvas-paper">
+            <div>
               <CustomBoardWorkspace
                 customBoard={customBoard}
                 setCustomBoard={setCustomBoard}
