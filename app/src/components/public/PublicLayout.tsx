@@ -23,7 +23,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import SparkLogo from '../SparkLogo';
+import { SparkShowcaseReel } from './SparkShowcaseReel';
 
 interface PublicLayoutProps {
   children: React.ReactNode;
@@ -218,6 +218,7 @@ const MEGA_MENUS: Record<Exclude<MegaMenuKey, null>, { heading: string; summary:
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
   const [openMenu, setOpenMenu] = useState<MegaMenuKey>(null);
+  const [reelOpen, setReelOpen] = useState(false);
   const [staffModalOpen, setStaffModalOpen] = useState(false);
   const [staffSession, setStaffSession] = useState<StaffSession | null>(() => readStaffSession());
   const [staffName, setStaffName] = useState('');
@@ -235,10 +236,16 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
       if (e.key === 'Escape') {
         setStaffModalOpen(false);
         setOpenMenu(null);
+        setReelOpen(false);
       }
     };
+    const onOpenReel = () => setReelOpen(true);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('spark:open-reel', onOpenReel);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('spark:open-reel', onOpenReel);
+    };
   }, []);
 
   const clearCloseTimer = () => {
@@ -304,17 +311,17 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0D11]/90 text-white backdrop-blur-md"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <SparkLogo />
-            <div className="leading-tight">
-              <span className="block text-sm font-black tracking-tight text-white group-hover:text-amber-300 transition">
-                Spark
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                Symbol Studio
-              </span>
-            </div>
-          </Link>
+          <button
+            type="button"
+            onClick={() => setReelOpen(true)}
+            title="Watch 60-second interactive Spark showcase reel"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-white/10 group"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#E36C2B] shadow-[0_0_10px_#E36C2B] group-hover:scale-125 transition" />
+            <span className="text-base font-black tracking-[0.16em] text-white group-hover:text-amber-300 transition">
+              SPARK
+            </span>
+          </button>
 
           {/* Primary Icon Hover Navigation */}
           <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1">
@@ -511,7 +518,9 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         <div className="mx-auto max-w-7xl px-6 py-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <SparkLogo />
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#E36C2B] text-white font-black text-sm">
+                S
+              </span>
               <div>
                 <div className="text-base font-black tracking-tight text-white">
                   Spark Symbol Studio
@@ -572,6 +581,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
           Spark Symbol Studio · Built in the UK for dignity, clarity, and inclusive communication.
         </div>
       </footer>
+
+      <SparkShowcaseReel isOpen={reelOpen} onClose={() => setReelOpen(false)} />
 
       {/* Local Staff Session Sign-In Modal */}
       {staffModalOpen && (

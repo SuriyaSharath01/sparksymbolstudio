@@ -589,6 +589,64 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* WATCH FIRST. BUILD IN 60 SECONDS. (39s Video-Editor Style Viewfinder Showcase) */}
+      <section className="border-b border-white/10 bg-[#0E1117] px-6 py-14 text-white">
+        <div className="mx-auto max-w-6xl grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5 space-y-3">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-400">
+              60-Second Interactive Walkthrough
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-[1.02]">
+              Watch First.{' '}
+              <span className="text-amber-300">Build Second.</span>
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-300">
+              See how care staff and Speech &amp; Language teams go from plain English to laminated
+              A4 boards, pocket lanyards, NHS Hospital Passports, and QR talkers in one minute.
+            </p>
+          </div>
+
+          <div className="lg:col-span-7">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('spark:open-reel'))}
+              className="group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#181D29] via-[#121620] to-[#0B0D11] p-6 sm:p-8 text-left shadow-2xl transition hover:border-amber-400/60"
+            >
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-5 w-5 border-t-2 border-l-2 border-amber-400/80" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-5 w-5 border-t-2 border-r-2 border-amber-400/80" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-5 w-5 border-b-2 border-l-2 border-amber-400/80" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-5 w-5 border-b-2 border-r-2 border-amber-400/80" />
+
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold text-amber-300">
+                <span>REEL · 04 CHAPTERS</span>
+                <span>00:00:20:00</span>
+              </div>
+
+              <div className="my-6 flex items-center gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E36C2B] text-white shadow-[0_0_30px_rgba(227,108,43,0.55)] transition group-hover:scale-110">
+                  <Sparkles className="h-6 w-6" />
+                </span>
+                <div>
+                  <div className="text-lg sm:text-xl font-black tracking-tight text-white group-hover:text-amber-300 transition">
+                    Play Interactive Spark Showcase Reel
+                  </div>
+                  <div className="mt-1 text-xs text-slate-400">
+                    A4 Board Builder · Symbol Writer A4 · Pocket Lanyards · QR Live Talker
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
+                <span className="rounded bg-white/10 px-2.5 py-1">01 A4 Boards</span>
+                <span className="rounded bg-white/10 px-2.5 py-1">02 Symbol Writer</span>
+                <span className="rounded bg-white/10 px-2.5 py-1">03 NHS Passport</span>
+                <span className="rounded bg-white/10 px-2.5 py-1">04 QR Talker</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* WIDGIT-STYLE SYMBOLISED INTRO STATEMENT (Walking the Talk on Page 1) */}
       <section
         aria-label="Symbolised introduction to Spark"
