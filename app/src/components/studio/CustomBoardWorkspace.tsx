@@ -87,6 +87,8 @@ export function CustomBoardWorkspace<
 >(props: CustomBoardWorkspaceProps<TCoreId, TTemplateId>) {
   const {
     customBoard,
+    boardTitle,
+    setBoardTitle,
     removeBoardTile,
     addTileToBoard,
     symbolSearch,
@@ -215,42 +217,19 @@ export function CustomBoardWorkspace<
   };
 
   return (
-    <section className="space-y-5">
-      <WidgitSentenceStrip
-        items={sentenceStripItems}
-        onRemoveLast={() => setSentenceStripItems((prev) => prev.slice(0, -1))}
-        onRemoveAt={(idx) =>
-          setSentenceStripItems((prev) => prev.filter((_, i) => i !== idx))
-        }
-        onClearAll={() => setSentenceStripItems([])}
-        onAddSymbol={(sym) =>
-          setSentenceStripItems((prev) => [
-            ...prev,
-            { id: sym.id, label: sym.label, imageSrc: sym.svgPath, imageAlt: sym.label },
-          ])
-        }
-        symbols={symbols}
-        onSwapSymbol={(idx, sym) =>
-          setSentenceStripItems((prev) =>
-            prev.map((tile, i) =>
-              i === idx ? { ...tile, imageSrc: sym.svgPath, imageAlt: sym.label } : tile
-            )
-          )
-        }
-      />
-
-      <TemplateGrid onSelectAction={handleTemplatePillAction} />
-
-      <div className="mx-auto min-h-[65vh] w-full max-w-[920px] rounded-xl border-2 border-slate-900 bg-white p-6 shadow-md sm:p-8">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-          <div className="flex flex-1 items-center gap-2.5">
+    <section className="space-y-6">
+      <div className="w-full">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">Board canvas</h2>
-              <p className="text-[11px] font-medium text-slate-500">
-                Arrange symbols for your A4 communication board
-              </p>
-            </div>
+            <input
+              type="text"
+              value={boardTitle}
+              onChange={(e) => setBoardTitle(e.target.value)}
+              aria-label="A4 board title"
+              placeholder="Untitled Communication Board"
+              className="w-full min-w-0 bg-transparent text-lg font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -406,6 +385,40 @@ export function CustomBoardWorkspace<
           </div>
         )}
       </div>
+
+      <div className="border-t border-slate-200 pt-5">
+        <WidgitSentenceStrip
+        items={sentenceStripItems}
+        onRemoveLast={() => setSentenceStripItems((prev) => prev.slice(0, -1))}
+        onRemoveAt={(idx) =>
+          setSentenceStripItems((prev) => prev.filter((_, i) => i !== idx))
+        }
+        onClearAll={() => setSentenceStripItems([])}
+        onAddSymbol={(sym) =>
+          setSentenceStripItems((prev) => [
+            ...prev,
+            { id: sym.id, label: sym.label, imageSrc: sym.svgPath, imageAlt: sym.label },
+          ])
+        }
+        symbols={symbols}
+        onSwapSymbol={(idx, sym) =>
+          setSentenceStripItems((prev) =>
+            prev.map((tile, i) =>
+              i === idx ? { ...tile, imageSrc: sym.svgPath, imageAlt: sym.label } : tile
+            )
+          )
+        }
+      />
+      </div>
+
+      <details className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5">
+        <summary className="cursor-pointer select-none text-xs font-bold text-slate-600 hover:text-slate-900">
+          Browse Resource Templates by Area of Support
+        </summary>
+        <div className="mt-3">
+          <TemplateGrid onSelectAction={handleTemplatePillAction} />
+        </div>
+      </details>
 
       {isSymbolDrawerOpen && (
         <div
