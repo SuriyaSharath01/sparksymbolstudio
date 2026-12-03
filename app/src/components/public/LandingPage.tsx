@@ -219,6 +219,22 @@ export const LandingPage: React.FC = () => {
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
   const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
   const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
+  const [breezeChunk, setBreezeChunk] = useState<number>(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setKineticIdx((i) => (i + 1) % KINETIC_PHRASES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (activeIntroLine !== null) return;
+    const timer = window.setInterval(() => {
+      setBreezeChunk((c) => (c + 1) % 30);
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [activeIntroLine]);
   // Rotate Mist-to-Crystal phrases smoothly
   useEffect(() => {
     const prefersReduced =
@@ -804,10 +820,14 @@ export const LandingPage: React.FC = () => {
               >
                 {line.map((chunk, cIdx) => {
                   const iconSrc = chunk.lookup ? resolveIntroIcon(chunk.lookup) : undefined;
+                  const flatIdx = lineIdx * 8 + cIdx;
+                  const isBreezing = activeIntroLine === null && breezeChunk === flatIdx;
                   return (
                     <div
                       key={`${lineIdx}-${cIdx}`}
-                      className="inline-flex flex-col items-center text-center"
+                      className={`inline-flex flex-col items-center text-center rounded-xl border border-transparent px-2.5 py-1.5 transition-transform duration-700 ease-out ${
+                        isBreezing ? 'spark-breeze-active' : ''
+                      }`}
                     >
                       {showIntroSymbols && (
                         <div className="mb-1.5 flex h-11 min-w-[44px] items-center justify-center">
