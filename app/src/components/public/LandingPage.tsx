@@ -20,6 +20,8 @@ import {
   Stethoscope,
   Users,
   Volume2,
+  Play,
+  RotateCcw,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { usePersona } from '../../context/PersonaContext';
@@ -219,6 +221,53 @@ export const LandingPage: React.FC = () => {
   const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
   const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
 
+  const KINETIC_PHRASES = [
+    { label: 'Manifesto', text: 'Watch first. Build second.' },
+    { label: 'Shift Routine', text: 'Wash hands and drink tea.' },
+    { label: 'Calm Support', text: 'I need a quiet break.' },
+    { label: 'NHS Handover', text: 'Hospital communication passport.' },
+  ];
+  const [kineticIdx, setKineticIdx] = useState<number>(0);
+  const [typedChars, setTypedChars] = useState<number>(0);
+  const [isPrinting, setIsPrinting] = useState<boolean>(true);
+  const [printRunId, setPrintRunId] = useState<number>(0);
+
+  const activeKineticPhrase = KINETIC_PHRASES[kineticIdx].text;
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced && printRunId === 0) {
+      setTypedChars(activeKineticPhrase.length);
+      setIsPrinting(false);
+      return;
+    }
+
+    setTypedChars(0);
+    setIsPrinting(true);
+    let current = 0;
+    const timer = window.setInterval(() => {
+      current += 1;
+      setTypedChars(current);
+      if (current >= activeKineticPhrase.length) {
+        window.clearInterval(timer);
+        setIsPrinting(false);
+      }
+    }, 68);
+
+    return () => window.clearInterval(timer);
+  }, [activeKineticPhrase, printRunId]);
+
+  const replayKineticPrint = (nextIndex?: number) => {
+    if (typeof nextIndex === 'number') {
+      setKineticIdx(nextIndex);
+    }
+    setPrintRunId((n) => n + 1);
+  };
+
   const resolveIntroIcon = (lookup: string): string | undefined => {
     const key = lookup.toLowerCase();
     if (HERO_VERIFIED_FALLBACKS[key]) return HERO_VERIFIED_FALLBACKS[key];
@@ -363,6 +412,17 @@ export const LandingPage: React.FC = () => {
                   <LayoutGrid className="h-4 w-4 text-amber-400" />
                   <span>Explore Templates &amp; Packs</span>
                 </Link>
+              </div>
+
+              <div className="mb-6">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('spark:open-reel'))}
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-500/20"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>Watch 60-Second Studio Walkthrough Reel</span>
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-400">
@@ -589,34 +649,172 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* WATCH FIRST. BUILD IN 60 SECONDS. (39s Video-Editor Style Viewfinder Showcase) */}
+      {/* WATCH FIRST. BUILD SECOND. (Kinetic Letter-by-Letter Symbol Print Stage + Reel) */}
       <section className="border-b border-white/10 bg-[#0E1117] px-6 py-14 text-white">
-        <div className="mx-auto max-w-6xl grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 space-y-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-400">
-              60-Second Interactive Walkthrough
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight leading-[1.02]">
-              Watch First.{' '}
-              <span className="text-amber-300">Build Second.</span>
-            </h2>
-            <p className="text-xs sm:text-sm leading-relaxed text-slate-300">
-              See how care staff and Speech &amp; Language teams go from plain English to laminated
-              A4 boards, pocket lanyards, NHS Hospital Passports, and QR talkers in one minute.
-            </p>
+        <div className="mx-auto max-w-6xl space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-mono font-extrabold uppercase tracking-[0.2em] text-amber-400">
+                Live Kinetic Symbol Typesetter · Letter-by-Letter Print Preview
+              </p>
+              <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                Watch every letter print onto the rail and snap into accessible visual symbols in real time.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {KINETIC_PHRASES.map((item, idx) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => replayKineticPrint(idx)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
+                    kineticIdx === idx
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+            {/* Left 7 Cols: Letter-by-Letter Print Player Stage */}
+            <div className="lg:col-span-7 relative flex flex-col justify-between rounded-2xl border border-white/15 bg-[#131823] p-6 sm:p-7 shadow-2xl">
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 border-t-2 border-l-2 border-amber-400/70" />
+              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-4 w-4 border-t-2 border-r-2 border-amber-400/70" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-4 w-4 border-b-2 border-l-2 border-amber-400/70" />
+              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-4 w-4 border-b-2 border-r-2 border-amber-400/70" />
+
+              {/* Top Transport Controls */}
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => replayKineticPrint()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#E36C2B] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-white shadow hover:brightness-110 transition"
+                  >
+                    {isPrinting ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5 animate-spin" />
+                        <span>Printing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3.5 w-3.5 fill-current" />
+                        <span>Play Print</span>
+                      </>
+                    )}
+                  </button>
+                  <span className="font-mono text-[11px] font-bold text-slate-400">
+                    {String(typedChars).padStart(2, '0')}/{String(activeKineticPhrase.length).padStart(2, '0')} CHARS
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                      window.speechSynthesis.cancel();
+                      const u = new SpeechSynthesisUtterance(activeKineticPhrase);
+                      u.lang = 'en-GB';
+                      u.rate = 0.92;
+                      window.speechSynthesis.speak(u);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-white/10 transition"
+                >
+                  <Volume2 className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Speak</span>
+                </button>
+              </div>
+
+              {/* Letter-by-Letter Kinetic Print Rail + Live Symbol Pop-In */}
+              <div
+                aria-label={activeKineticPhrase}
+                className="my-5 rounded-xl border border-white/10 bg-white p-5 text-slate-950 shadow-inner"
+              >
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-4 min-h-[128px]">
+                  {(() => {
+                    const visibleSlice = activeKineticPhrase.slice(0, typedChars);
+                    const fullWords = activeKineticPhrase.split(' ');
+                    let charOffset = 0;
+                    return fullWords.map((fullWord, wIdx) => {
+                      const wordStart = charOffset;
+                      const wordEnd = wordStart + fullWord.length;
+                      charOffset = wordEnd + 1;
+                      const printedLetters = visibleSlice.slice(wordStart, Math.min(typedChars, wordEnd));
+                      const wordComplete = typedChars >= wordEnd;
+                      const cleanWord = fullWord.replace(/^[^\w]+|[^\w]+$/g, '').toLowerCase();
+                      const symSrc =
+                        wordComplete && !ABSTRACT_WORDS.has(cleanWord)
+                          ? resolveIntroIcon(cleanWord)
+                          : undefined;
+
+                      if (!printedLetters && typedChars < wordStart) return null;
+
+                      return (
+                        <div
+                          key={`${wIdx}-${fullWord}`}
+                          className="inline-flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2.5 transition-all"
+                        >
+                          <div className="h-10 w-10 flex items-center justify-center mb-1.5">
+                            {symSrc ? (
+                              <img
+                                src={symSrc}
+                                alt=""
+                                aria-hidden="true"
+                                className="h-10 w-10 object-contain transition-transform duration-200 scale-100"
+                              />
+                            ) : (
+                              <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse" />
+                            )}
+                          </div>
+                          <div className="flex items-center font-mono text-base sm:text-lg font-black tracking-wider text-slate-950">
+                            {printedLetters.split('').map((ch, lIdx) => (
+                              <span
+                                key={lIdx}
+                                className="inline-block border-b-2 border-slate-300 mx-[1px] px-[1px]"
+                              >
+                                {ch}
+                              </span>
+                            ))}
+                            {typedChars >= wordStart && typedChars <= wordEnd && isPrinting && (
+                              <span className="ml-0.5 inline-block h-5 w-1 bg-[#E36C2B] animate-pulse" />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+
+              {/* Timeline Scrubber Bar */}
+              <div className="space-y-1.5">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#E36C2B] to-amber-300 transition-all duration-75"
+                    style={{
+                      width: `${Math.round((typedChars / Math.max(1, activeKineticPhrase.length)) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <div className="flex justify-between font-mono text-[10px] font-bold text-slate-400">
+                  <span>LETTER-BY-LETTER PRINT HEAD</span>
+                  <span>AUTO-SYMBOL RESOLUTION</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right 5 Cols: 4-Chapter Interactive Video-Editor Reel Launcher */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('spark:open-reel'))}
-              className="group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#181D29] via-[#121620] to-[#0B0D11] p-6 sm:p-8 text-left shadow-2xl transition hover:border-amber-400/60"
+              className="lg:col-span-5 group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#181D29] via-[#121620] to-[#0B0D11] p-6 sm:p-7 text-left shadow-2xl transition hover:border-amber-400/60"
             >
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-5 w-5 border-t-2 border-l-2 border-amber-400/80" />
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-5 w-5 border-t-2 border-r-2 border-amber-400/80" />
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-5 w-5 border-b-2 border-l-2 border-amber-400/80" />
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-5 w-5 border-b-2 border-r-2 border-amber-400/80" />
-
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold text-amber-300">
                 <span>REEL · 04 CHAPTERS</span>
                 <span>00:00:20:00</span>
@@ -624,14 +822,14 @@ export const LandingPage: React.FC = () => {
 
               <div className="my-6 flex items-center gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#E36C2B] text-white shadow-[0_0_30px_rgba(227,108,43,0.55)] transition group-hover:scale-110">
-                  <Sparkles className="h-6 w-6" />
+                  <Play className="h-6 w-6 fill-current ml-0.5" />
                 </span>
                 <div>
                   <div className="text-lg sm:text-xl font-black tracking-tight text-white group-hover:text-amber-300 transition">
-                    Play Interactive Spark Showcase Reel
+                    Play Full 4-Scene Studio Reel
                   </div>
                   <div className="mt-1 text-xs text-slate-400">
-                    A4 Board Builder · Symbol Writer A4 · Pocket Lanyards · QR Live Talker
+                    A4 Boards · Symbol Writer · NHS Passport · QR Talker
                   </div>
                 </div>
               </div>

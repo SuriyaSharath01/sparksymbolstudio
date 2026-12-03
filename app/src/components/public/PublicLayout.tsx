@@ -311,17 +311,16 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0D11]/90 text-white backdrop-blur-md"
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setReelOpen(true)}
-            title="Watch 60-second interactive Spark showcase reel"
+          <Link
+            to="/"
+            title="Return to Spark Home"
             className="inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-white/10 group"
           >
             <span className="h-2 w-2 rounded-full bg-[#E36C2B] shadow-[0_0_10px_#E36C2B] group-hover:scale-125 transition" />
             <span className="text-base font-black tracking-[0.16em] text-white group-hover:text-amber-300 transition">
               SPARK
             </span>
-          </button>
+          </Link>
 
           {/* Primary Icon Hover Navigation */}
           <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1">
