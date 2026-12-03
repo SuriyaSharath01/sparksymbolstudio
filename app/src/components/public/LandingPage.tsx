@@ -21,7 +21,6 @@ import {
   Users,
   Volume2,
   Play,
-  RotateCcw,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { usePersona } from '../../context/PersonaContext';
@@ -220,6 +219,18 @@ export const LandingPage: React.FC = () => {
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
   const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
   const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
+  // Rotate Mist-to-Crystal phrases smoothly
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    const timer = window.setInterval(() => {
+      setKineticIdx((i) => (i + 1) % KINETIC_PHRASES.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const KINETIC_PHRASES = [
     { label: 'Manifesto', text: 'Watch first. Build second.' },
@@ -228,45 +239,6 @@ export const LandingPage: React.FC = () => {
     { label: 'NHS Handover', text: 'Hospital communication passport.' },
   ];
   const [kineticIdx, setKineticIdx] = useState<number>(0);
-  const [typedChars, setTypedChars] = useState<number>(0);
-  const [isPrinting, setIsPrinting] = useState<boolean>(true);
-  const [printRunId, setPrintRunId] = useState<number>(0);
-
-  const activeKineticPhrase = KINETIC_PHRASES[kineticIdx].text;
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced && printRunId === 0) {
-      setTypedChars(activeKineticPhrase.length);
-      setIsPrinting(false);
-      return;
-    }
-
-    setTypedChars(0);
-    setIsPrinting(true);
-    let current = 0;
-    const timer = window.setInterval(() => {
-      current += 1;
-      setTypedChars(current);
-      if (current >= activeKineticPhrase.length) {
-        window.clearInterval(timer);
-        setIsPrinting(false);
-      }
-    }, 68);
-
-    return () => window.clearInterval(timer);
-  }, [activeKineticPhrase, printRunId]);
-
-  const replayKineticPrint = (nextIndex?: number) => {
-    if (typeof nextIndex === 'number') {
-      setKineticIdx(nextIndex);
-    }
-    setPrintRunId((n) => n + 1);
-  };
 
   const resolveIntroIcon = (lookup: string): string | undefined => {
     const key = lookup.toLowerCase();
@@ -384,10 +356,10 @@ export const LandingPage: React.FC = () => {
                 <span>NHS AIS Step 6 · CQC Reg 9 · Zero-PII Offline</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[0.98] text-white mb-6">
-                Symbols That Speak.{' '}
-                <span className="bg-gradient-to-r from-amber-300 via-[#F28C4B] to-[#E36C2B] bg-clip-text text-transparent">
-                  Care That Connects.
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.04] text-white mb-6">
+                <span className="block text-white">SYMBOLS THAT SPEAK.</span>
+                <span className="spark-liquid-text block">
+                  CARE THAT CONNECTS.
                 </span>
               </h1>
 
@@ -667,7 +639,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   key={item.label}
                   type="button"
-                  onClick={() => replayKineticPrint(idx)}
+                  onClick={() => setKineticIdx(idx)}
                   className={`rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
                     kineticIdx === idx
                       ? 'bg-amber-400 text-slate-950'
@@ -681,135 +653,34 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-            {/* Left 7 Cols: Letter-by-Letter Print Player Stage */}
-            <div className="lg:col-span-7 relative flex flex-col justify-between rounded-2xl border border-white/15 bg-[#131823] p-6 sm:p-7 shadow-2xl">
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 border-t-2 border-l-2 border-amber-400/70" />
-              <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-4 w-4 border-t-2 border-r-2 border-amber-400/70" />
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-4 w-4 border-b-2 border-l-2 border-amber-400/70" />
-              <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-4 w-4 border-b-2 border-r-2 border-amber-400/70" />
+            {/* Left 7 Cols: Mist-to-Crystal Symbol Stream */}
+            <div className="lg:col-span-7 relative flex flex-col justify-center rounded-2xl border border-white/12 bg-gradient-to-br from-[#141925] to-[#0E121B] p-8 shadow-2xl overflow-hidden min-h-[340px]">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-8">
+                {KINETIC_PHRASES[kineticIdx].text.split(' ').map((word, wIdx) => {
+                  const cleanWord = word.replace(/^[^\w]+|[^\w]+$/g, '').toLowerCase();
+                  const symSrc = resolveIntroIcon(cleanWord);
 
-              {/* Top Transport Controls */}
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => replayKineticPrint()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#E36C2B] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-white shadow hover:brightness-110 transition"
-                  >
-                    {isPrinting ? (
-                      <>
-                        <RotateCcw className="h-3.5 w-3.5 animate-spin" />
-                        <span>Printing...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5 fill-current" />
-                        <span>Play Print</span>
-                      </>
-                    )}
-                  </button>
-                  <span className="font-mono text-[11px] font-bold text-slate-400">
-                    {String(typedChars).padStart(2, '0')}/{String(activeKineticPhrase.length).padStart(2, '0')} CHARS
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                      window.speechSynthesis.cancel();
-                      const u = new SpeechSynthesisUtterance(activeKineticPhrase);
-                      u.lang = 'en-GB';
-                      u.rate = 0.92;
-                      window.speechSynthesis.speak(u);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-white/10 transition"
-                >
-                  <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-                  <span>Speak</span>
-                </button>
-              </div>
-
-              {/* Letter-by-Letter Kinetic Print Rail + Live Symbol Pop-In */}
-              <div
-                aria-label={activeKineticPhrase}
-                className="my-5 rounded-xl border border-white/10 bg-white p-5 text-slate-950 shadow-inner"
-              >
-                <div className="flex flex-wrap items-end gap-x-4 gap-y-4 min-h-[128px]">
-                  {(() => {
-                    const visibleSlice = activeKineticPhrase.slice(0, typedChars);
-                    const fullWords = activeKineticPhrase.split(' ');
-                    let charOffset = 0;
-                    return fullWords.map((fullWord, wIdx) => {
-                      const wordStart = charOffset;
-                      const wordEnd = wordStart + fullWord.length;
-                      charOffset = wordEnd + 1;
-                      const printedLetters = visibleSlice.slice(wordStart, Math.min(typedChars, wordEnd));
-                      const wordComplete = typedChars >= wordEnd;
-                      const cleanWord = fullWord.replace(/^[^\w]+|[^\w]+$/g, '').toLowerCase();
-                      const symSrc =
-                        wordComplete && !ABSTRACT_WORDS.has(cleanWord)
-                          ? resolveIntroIcon(cleanWord)
-                          : undefined;
-
-                      if (!printedLetters && typedChars < wordStart) return null;
-
-                      return (
-                        <div
-                          key={`${wIdx}-${fullWord}`}
-                          className="inline-flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50/90 px-3 py-2.5 transition-all"
-                        >
-                          <div className="h-10 w-10 flex items-center justify-center mb-1.5">
-                            {symSrc ? (
-                              <img
-                                src={symSrc}
-                                alt=""
-                                aria-hidden="true"
-                                className="h-10 w-10 object-contain transition-transform duration-200 scale-100"
-                              />
-                            ) : (
-                              <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse" />
-                            )}
-                          </div>
-                          <div className="flex items-center font-mono text-base sm:text-lg font-black tracking-wider text-slate-950">
-                            {printedLetters.split('').map((ch, lIdx) => (
-                              <span
-                                key={lIdx}
-                                className="inline-block border-b-2 border-slate-300 mx-[1px] px-[1px]"
-                              >
-                                {ch}
-                              </span>
-                            ))}
-                            {typedChars >= wordStart && typedChars <= wordEnd && isPrinting && (
-                              <span className="ml-0.5 inline-block h-5 w-1 bg-[#E36C2B] animate-pulse" />
-                            )}
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              </div>
-
-              {/* Timeline Scrubber Bar */}
-              <div className="space-y-1.5">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#E36C2B] to-amber-300 transition-all duration-75"
-                    style={{
-                      width: `${Math.round((typedChars / Math.max(1, activeKineticPhrase.length)) * 100)}%`,
-                    }}
-                  />
-                </div>
-                <div className="flex justify-between font-mono text-[10px] font-bold text-slate-400">
-                  <span>LETTER-BY-LETTER PRINT HEAD</span>
-                  <span>AUTO-SYMBOL RESOLUTION</span>
-                </div>
+                  return (
+                    <div
+                      key={`${kineticIdx}-${wIdx}`}
+                      className="spark-mist-word flex flex-col items-center rounded-xl bg-white px-4 py-3 shadow-md border border-slate-100"
+                      style={{ animationDelay: `${wIdx * 550}ms` }}
+                    >
+                      <div className="h-12 w-12 mb-2 flex items-center justify-center">
+                        {symSrc ? (
+                          <img src={symSrc} alt="" className="h-full w-full object-contain" />
+                        ) : (
+                          <span className="h-2 w-2 rounded-full bg-slate-300 block" />
+                        )}
+                      </div>
+                      <span className="text-lg font-black text-slate-900">{word}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Right 5 Cols: 4-Chapter Interactive Video-Editor Reel Launcher */}
+            {/* Right 5 Cols: 4-Chapter Interactive Video-Editor Reel */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('spark:open-reel'))}
@@ -826,7 +697,7 @@ export const LandingPage: React.FC = () => {
                 </span>
                 <div>
                   <div className="text-lg sm:text-xl font-black tracking-tight text-white group-hover:text-amber-300 transition">
-                    Play Full 4-Scene Studio Reel
+                    Full 4-Scene Studio Walkthrough
                   </div>
                   <div className="mt-1 text-xs text-slate-400">
                     A4 Boards · Symbol Writer · NHS Passport · QR Talker
@@ -842,8 +713,8 @@ export const LandingPage: React.FC = () => {
               </div>
             </button>
           </div>
-        </div>
-      </section>
+          </div>
+        </section>
 
       {/* WIDGIT-STYLE SYMBOLISED INTRO STATEMENT (Walking the Talk on Page 1) */}
       <section

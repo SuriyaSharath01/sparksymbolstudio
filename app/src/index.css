@@ -472,3 +472,45 @@ body.low-arousal .bg-\[\#D45A1A\] {
     display: block !important;
   }
 }
+
+
+@keyframes liquidLight {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.spark-liquid-text {
+  background: linear-gradient(90deg, #FCD34D, #F28C4B, #E36C2B, #FCD34D);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: liquidLight 6s ease-in-out infinite;
+}
+
+@keyframes mistIn {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(12px); }
+  100% { opacity: 1; filter: blur(0px); transform: translateY(0); }
+}
+
+.spark-mist-word {
+  animation: mistIn 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.spark-breeze-active {
+  transform: translateY(-4px) scale(1.02);
+  border-color: #FCD34D !important;
+  background-color: #FFFBEB !important;
+  transition: transform 850ms ease-out, background-color 850ms ease-out, border-color 850ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark-liquid-text,
+  .spark-mist-word {
+    animation: none !important;
+  }
+  .spark-breeze-active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
