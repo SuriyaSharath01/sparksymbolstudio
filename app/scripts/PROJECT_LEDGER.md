@@ -13,3 +13,4 @@
 - *(Update this bullet whenever you finish a milestone before rotating chats)*
 - Next target: Polish & expand core AAC Studio tools / Print Engine / Landing Page conversion flow.
 - **Edge Pilot Lock (`1d5d3ce`):** Added toggleable Vercel Routing Middleware (`middleware.ts`, `SPARK_LOCK_MODE=stealth|showcase|off`, Web Crypto HMAC-SHA256 `HttpOnly` cookie) and bumped Service Worker (`public/sw.js`) to `spark-offline-v5` with `X-Spark-Gate: locked` cache bypass.
+- **3-Zone Paper Stage (`Sprint 2`):** Unified Visual Board, Symbol Writer, Hospital Passport, and Studio Canvas shells with 48px clinical targets and surfaced Calm Mode, Sanctuary, and CQC & DNA controls in the active top bar.
