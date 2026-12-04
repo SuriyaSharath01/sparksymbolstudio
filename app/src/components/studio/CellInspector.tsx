@@ -1,6 +1,18 @@
 import React from 'react';
-import { Trash2, Copy, X } from 'lucide-react';
-import type { CellBorderStyle, CellDisplayMode, StudioCell } from '../../types/studio';
+import { Trash2, Copy, X, Layers, RotateCcw } from 'lucide-react';
+import type {
+  CellBorderStyle,
+  CellCompositeConfig,
+  CellDisplayMode,
+  StudioCell,
+} from '../../types/studio';
+import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
+import {
+  COMPOSITE_LAYOUT_OPTIONS,
+  COMPOSITE_OVERLAY_OPTIONS,
+  COMPOSITE_QUALIFIER_PRESETS,
+  type SymbolOverlay,
+} from '../../utils/symbolComposite';
 
 interface Props {
   cell: StudioCell | null;
@@ -138,11 +150,213 @@ export const CellInspector: React.FC<Props> = ({
       <div>
         <button
           type="button"
-          onClick={() => onUpdate({ negated: !cell.negated })}
-          className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-extrabold transition ${cell.negated ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
+          onClick={() => {
+            const nextNegated = !cell.negated;
+            const currentOverlay = cell.composite?.overlay ?? 'none';
+            onUpdate({
+              negated: nextNegated,
+              composite: {
+                layout: cell.composite?.layout ?? 'single',
+                secondarySrc: cell.composite?.secondarySrc,
+                secondaryLabel: cell.composite?.secondaryLabel,
+                overlay: nextNegated
+                  ? 'negation'
+                  : currentOverlay === 'negation'
+                    ? 'none'
+                    : currentOverlay,
+              },
+            });
+          }}
+          className={`min-h-[48px] w-full rounded-xl border px-3 py-2 text-xs font-extrabold transition ${cell.negated ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
         >
-          {cell.negated ? 'Negation Badge Active (No / Not)' : 'Mark as Negative (No / Not)'}
+          {cell.negated ? 'Negation Overlay Active (No / Not)' : 'Mark as Negative (No / Not)'}
         </button>
+      </div>
+
+      {/* Parametric SVG Compositor */}
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-[#D45A1A]" />
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+              SVG Compositor
+            </span>
+          </div>
+          {(cell.composite?.secondarySrc ||
+            (cell.composite?.overlay && cell.composite.overlay !== 'none')) && (
+            <button
+              type="button"
+              onClick={() =>
+                onUpdate({
+                  negated: false,
+                  composite: { layout: 'single', overlay: 'none' },
+                })
+              }
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        {cell.symbolSrc && (
+          <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-2">
+            <div className="h-14 w-14 shrink-0">
+              <SparkCompositeSymbol
+                primarySrc={cell.symbolSrc}
+                alt={cell.caption}
+                secondarySrc={cell.composite?.secondarySrc}
+                secondaryAlt={cell.composite?.secondaryLabel}
+                layout={cell.composite?.layout ?? 'single'}
+                overlay={
+                  cell.composite?.overlay && cell.composite.overlay !== 'none'
+                    ? cell.composite.overlay
+                    : cell.negated
+                      ? 'negation'
+                      : 'none'
+                }
+                tintColor={cell.symbolTintColor}
+                className="h-full w-full"
+              />
+            </div>
+            <div className="min-w-0 text-[11px]">
+              <p className="truncate font-extrabold text-slate-900">{cell.caption || 'Cell Symbol'}</p>
+              <p className="mt-0.5 text-[10px] font-medium text-slate-500">
+                {cell.composite?.secondaryLabel
+                  ? `Compound: + ${cell.composite.secondaryLabel}`
+                  : 'Single base symbol'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            Composition Layout
+          </span>
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            {COMPOSITE_LAYOUT_OPTIONS.map((opt) => {
+              const activeLayout = cell.composite?.layout ?? 'single';
+              const isSelected = activeLayout === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    const nextComposite: CellCompositeConfig = {
+                      layout: opt.id,
+                      secondarySrc:
+                        opt.id !== 'single' && !cell.composite?.secondarySrc
+                          ? COMPOSITE_QUALIFIER_PRESETS[1].src
+                          : cell.composite?.secondarySrc,
+                      secondaryLabel:
+                        opt.id !== 'single' && !cell.composite?.secondarySrc
+                          ? COMPOSITE_QUALIFIER_PRESETS[1].label
+                          : cell.composite?.secondaryLabel,
+                      overlay: cell.composite?.overlay ?? (cell.negated ? 'negation' : 'none'),
+                    };
+                    onUpdate({ composite: nextComposite });
+                  }}
+                  className={`min-h-[48px] rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            Qualifier / Second Symbol
+          </span>
+          <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+            {COMPOSITE_QUALIFIER_PRESETS.map((preset) => {
+              const isSelected = (cell.composite?.secondarySrc || '') === preset.src;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    const nextLayout =
+                      preset.src === ''
+                        ? 'single'
+                        : (cell.composite?.layout ?? 'single') === 'single'
+                          ? 'badge-br'
+                          : cell.composite!.layout;
+                    onUpdate({
+                      composite: {
+                        layout: nextLayout,
+                        secondarySrc: preset.src || undefined,
+                        secondaryLabel: preset.src ? preset.label : undefined,
+                        overlay: cell.composite?.overlay ?? (cell.negated ? 'negation' : 'none'),
+                      },
+                    });
+                  }}
+                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border p-1.5 text-[10px] font-bold transition ${
+                    isSelected
+                      ? 'border-[#E36C2B] bg-orange-50 text-slate-900'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.src ? (
+                    <img src={preset.src} alt="" className="h-5 w-5 object-contain" />
+                  ) : (
+                    <span className="text-xs text-slate-400">—</span>
+                  )}
+                  <span className="mt-0.5 truncate">{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            Grammar &amp; Clinical Overlays
+          </span>
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            {COMPOSITE_OVERLAY_OPTIONS.map((opt) => {
+              const currentOverlay: SymbolOverlay =
+                cell.composite?.overlay && cell.composite.overlay !== 'none'
+                  ? cell.composite.overlay
+                  : cell.negated
+                    ? 'negation'
+                    : 'none';
+              const isSelected = currentOverlay === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() =>
+                    onUpdate({
+                      negated: opt.id === 'negation',
+                      composite: {
+                        layout: cell.composite?.layout ?? 'single',
+                        secondarySrc: cell.composite?.secondarySrc,
+                        secondaryLabel: cell.composite?.secondaryLabel,
+                        overlay: opt.id,
+                      },
+                    })
+                  }
+                  className={`flex min-h-[48px] items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-bold transition ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span>{opt.badge}</span>
+                  <span className="truncate">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       <div>

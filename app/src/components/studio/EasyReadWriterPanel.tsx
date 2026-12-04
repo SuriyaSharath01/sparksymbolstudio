@@ -23,6 +23,7 @@ import type { MulberrySymbol } from '../../data/symbols';
 import { scrubClinicalText } from '../../utils/piiScrubber';
 import { AUDIENCE_LENSES, useAudienceLens, type AudienceLens } from '../../context/AudienceLensContext';
 import { usePersona } from '../../context/PersonaContext';
+import { useCalmState } from '../../context/CalmStateContext';
 import {
   buildSymbolLookupIndex,
   classifySemanticTone,
@@ -39,7 +40,15 @@ import {
   getConceptGraphStats,
   subscribeConceptGraph,
 } from '../../utils/conceptGraph';
-import { getCachedSparkSvg, SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
+import { type SymbolTheme } from '../common/SparkSymbol';
+import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
+import {
+  COMPOSITE_OVERLAY_OPTIONS,
+  COMPOSITE_QUALIFIER_PRESETS,
+  renderCompositeSymbolPrintHtml,
+  type CompositeLayout,
+  type SymbolOverlay,
+} from '../../utils/symbolComposite';
 import { buildKioskQrUrl, generateQrDataUrl } from '../../utils/qrBridge';
 
 interface Props {
@@ -50,10 +59,13 @@ interface Props {
 
 interface WordOverride {
   svgPath?: string;
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  compositeLayout?: CompositeLayout;
   label?: string;
   caption?: string;
   hideSymbol?: boolean;
-  overlay?: GrammarOverlay;
+  overlay?: SymbolOverlay;
 }
 
 type PaperTintId = 'white' | 'cream' | 'mint' | 'yellow';
@@ -143,60 +155,7 @@ You can help me feel calm and safe.`,
   },
 ];
 
-const GRAMMAR_OVERLAY_OPTIONS: { id: GrammarOverlay; label: string; badge: string }[] = [
-  { id: 'none', label: 'None', badge: '—' },
-  { id: 'negation', label: 'Not / No', badge: '⊘' },
-  { id: 'question', label: 'Question', badge: '?' },
-  { id: 'past', label: 'Past', badge: '←' },
-  { id: 'future', label: 'Future', badge: '→' },
-  { id: 'plural', label: 'Plural', badge: '++' },
-];
-
-function renderOverlayVisual(overlay: GrammarOverlay) {
-  if (overlay === 'none') return null;
-  if (overlay === 'negation') {
-    return (
-      <svg
-        viewBox="0 0 100 100"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        aria-hidden="true"
-      >
-        <line x1="14" y1="86" x2="86" y2="14" stroke="#DC2626" strokeWidth="9" strokeLinecap="round" />
-        <circle cx="50" cy="50" r="41" fill="none" stroke="#DC2626" strokeWidth="6" opacity="0.85" />
-      </svg>
-    );
-  }
-  const badgeMap: Record<Exclude<GrammarOverlay, 'none' | 'negation'>, { text: string; cls: string }> = {
-    question: { text: '?', cls: 'bg-sky-600 text-white' },
-    past: { text: '←', cls: 'bg-slate-700 text-white' },
-    future: { text: '→', cls: 'bg-indigo-600 text-white' },
-    plural: { text: '++', cls: 'bg-amber-600 text-white' },
-  };
-  const cfg = badgeMap[overlay];
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 right-0 rounded px-1 text-[10px] font-black leading-tight shadow-xs ${cfg.cls}`}
-    >
-      {cfg.text}
-    </span>
-  );
-}
-
-function overlayPrintHtml(overlay: GrammarOverlay): string {
-  if (overlay === 'none') return '';
-  if (overlay === 'negation') {
-    return '<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"><line x1="14" y1="86" x2="86" y2="14" stroke="#DC2626" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="50" r="41" fill="none" stroke="#DC2626" stroke-width="6" opacity="0.85"/></svg>';
-  }
-  const styles: Record<Exclude<GrammarOverlay, 'none' | 'negation'>, { text: string; bg: string }> = {
-    question: { text: '?', bg: '#0284c7' },
-    past: { text: '←', bg: '#334155' },
-    future: { text: '→', bg: '#4f46e5' },
-    plural: { text: '++', bg: '#d97706' },
-  };
-  const s = styles[overlay];
-  return `<span style="position:absolute;top:0;right:0;background:${s.bg};color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 4px;line-height:1.1;">${s.text}</span>`;
-}
+const GRAMMAR_OVERLAY_OPTIONS = COMPOSITE_OVERLAY_OPTIONS;
 
 function escapeHtml(text: string): string {
   return text
@@ -247,6 +206,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 
   const [erSearchParams] = useSearchParams();
   const { resolvePersonaSymbol } = usePersona();
+  const { lowArousal } = useCalmState();
   useEffect(() => {
     const incoming = erSearchParams.get('sentence')?.trim();
     if (incoming) setRawInput(incoming);
@@ -300,7 +260,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         }
 
         const finalCaption = override?.caption ?? seg.raw;
-        const finalOverlay = override?.overlay ?? autoOverlay;
+        const finalOverlay: SymbolOverlay = override?.overlay ?? autoOverlay;
         const isCustomMerged = seg.isPhrase && mergedPhrases.includes(seg.lower);
 
         return {
@@ -314,6 +274,9 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
           isCustomMerged,
           isRedactedToken: seg.isRedactedToken,
           svgPath: finalSvg,
+          secondarySrc: override?.secondarySrc,
+          secondaryLabel: override?.secondaryLabel,
+          compositeLayout: override?.compositeLayout ?? (override?.secondarySrc ? 'badge-br' : 'single'),
           symbolLabel: override?.label ?? autoDetail?.label ?? seg.clean,
           caption: finalCaption,
           overlay: finalOverlay,
@@ -553,19 +516,21 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
       ? '"OpenDyslexic", "Comic Sans MS", Arial, sans-serif'
       : 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 
-    const renderPrintSymbol = (svgPath: string) => {
-      const cached = getCachedSparkSvg(svgPath);
-      if (cached) {
-        return `<span class="spark-theme-${symbolTheme}" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;">${cached}</span>`;
-      }
-      const legacyFilter =
-        symbolTheme === 'high-contrast'
-          ? 'filter:grayscale(100%) contrast(1.85);'
-          : symbolTheme === 'mono'
-            ? 'filter:grayscale(100%) contrast(1.2);'
-            : '';
-      return `<img src="${absUrl(svgPath)}" alt="" style="width:100%;height:100%;object-fit:contain;${legacyFilter}" />`;
-    };
+    const renderPrintComposite = (params: {
+      svgPath: string;
+      secondarySrc?: string;
+      layout?: CompositeLayout;
+      overlay?: SymbolOverlay;
+    }) =>
+      renderCompositeSymbolPrintHtml({
+        primarySrc: params.svgPath,
+        secondarySrc: params.secondarySrc,
+        layout: params.layout ?? 'single',
+        overlay: params.overlay ?? 'none',
+        theme: symbolTheme,
+        lowArousal,
+        absUrl,
+      });
 
     const toneHex = (tone: string) =>
       tone === 'who'
@@ -587,7 +552,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               (p) => `
             <div style="display:flex;align-items:center;gap:18px;border:${isHighContrast ? '2px solid #000' : '1px solid #e2e8f0'};border-radius:12px;padding:14px 16px;margin-bottom:14px;background:${isHighContrast ? '#FFF04B' : '#ffffff'};break-inside:avoid;">
               <div style="width:84px;height:84px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-                ${p.leadSymbol ? renderPrintSymbol(p.leadSymbol) : '<span style="font-size:11px;color:#94a3b8;font-weight:700;">TEXT</span>'}
+                ${p.leadSymbol ? renderPrintComposite({ svgPath: p.leadSymbol }) : '<span style="font-size:11px;color:#94a3b8;font-weight:700;">TEXT</span>'}
               </div>
               <p style="margin:0;font-size:18px;line-height:1.5;font-weight:700;color:#000000;">${escapeHtml(p.line)}</p>
             </div>`
@@ -615,8 +580,12 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                   return `
                     <div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:${imgPx + 12}px;${wrapperStyle}">
                       <div style="position:relative;width:${imgPx}px;height:${imgPx}px;display:flex;align-items:center;justify-content:center;">
-                        ${renderPrintSymbol(t.svgPath)}
-                        ${overlayPrintHtml(t.overlay)}
+                        ${renderPrintComposite({
+                          svgPath: t.svgPath,
+                          secondarySrc: t.secondarySrc,
+                          layout: t.compositeLayout,
+                          overlay: t.overlay,
+                        })}
                       </div>
                       <span style="margin-top:5px;font-size:${fontPx}px;font-weight:800;color:#000000;text-align:center;line-height:1.2;">${escapeHtml(t.caption)}</span>
                       ${barHtml}
@@ -1192,9 +1161,45 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Visual Grammar Overlay
+                  Compound Qualifier Badge
                 </p>
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {COMPOSITE_QUALIFIER_PRESETS.slice(0, 8).map((preset) => {
+                    const isActive = (selectedToken.secondarySrc || '') === preset.src;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() =>
+                          updateSelectedOverride({
+                            secondarySrc: preset.src || undefined,
+                            secondaryLabel: preset.src ? preset.label : undefined,
+                            compositeLayout: preset.src ? 'badge-br' : 'single',
+                          })
+                        }
+                        className={`flex flex-col items-center justify-center rounded-lg border p-1.5 text-[10px] font-bold transition ${
+                          isActive
+                            ? 'border-[#D45A1A] bg-amber-50 text-slate-900'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        {preset.src ? (
+                          <img src={preset.src} alt="" className="h-4 w-4 object-contain" />
+                        ) : (
+                          <span className="text-[11px] text-slate-400">—</span>
+                        )}
+                        <span className="mt-0.5 truncate">{preset.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Visual Grammar &amp; Clinical Overlay
+                </p>
+                <div className="grid grid-cols-2 gap-1.5">
                   {GRAMMAR_OVERLAY_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
@@ -1319,8 +1324,8 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                       >
                         <div className="flex h-20 w-20 shrink-0 items-center justify-center p-1">
                           {p.leadSymbol ? (
-                            <SparkSymbol
-                              src={p.leadSymbol}
+                            <SparkCompositeSymbol
+                              primarySrc={p.leadSymbol}
                               alt=""
                               theme={symbolTheme}
                               className="h-full w-full"
@@ -1410,13 +1415,16 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                               title={`Click to swap symbol or add grammar overlay for "${tok.caption}"`}
                             >
                               <span className={`relative flex items-center justify-center ${tileImgClass}`}>
-                                <SparkSymbol
-                                  src={tok.svgPath}
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.svgPath}
                                   alt={tok.symbolLabel}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout}
+                                  overlay={tok.overlay}
                                   theme={symbolTheme}
                                   className="h-full w-full"
                                 />
-                                {renderOverlayVisual(tok.overlay)}
                               </span>
                               {hideTextCheck ? (
                                 <span

@@ -89,6 +89,8 @@ import {
   ClinicalPrintModal,
   type ClinicalPrintFormat,
 } from './components/studio/ClinicalPrintModal';
+import { SparkCompositeSymbol } from './components/common/SparkCompositeSymbol';
+import type { CellCompositeConfig } from './types/studio';
 import {
   HospitalGrabSheet,
   DEFAULT_HOSPITAL_PASSPORT,
@@ -293,12 +295,14 @@ function SymbolTileVisual({
   alt,
   label,
   coreCardId,
+  composite,
   sizeClass = 'h-16 w-16',
 }: {
   src?: string;
   alt: string;
   label: string;
   coreCardId?: CoreCardId;
+  composite?: CellCompositeConfig;
   sizeClass?: string;
 }) {
   const [broken, setBroken] = useState(false);
@@ -335,6 +339,23 @@ function SymbolTileVisual({
       >
         {label}
       </div>
+    );
+  }
+  if (
+    resolvedSrc &&
+    composite &&
+    (composite.secondarySrc || (composite.overlay && composite.overlay !== 'none'))
+  ) {
+    return (
+      <SparkCompositeSymbol
+        primarySrc={resolvedSrc}
+        alt={alt}
+        secondarySrc={composite.secondarySrc}
+        secondaryAlt={composite.secondaryLabel}
+        layout={composite.layout}
+        overlay={composite.overlay}
+        className={sizeClass}
+      />
     );
   }
   return (
@@ -1236,6 +1257,7 @@ function StudioWorkspace() {
     subtitle: string;
     imageSrc?: string;
     coreCardId?: CoreCardId;
+    composite?: CellCompositeConfig;
   }[] = useMemo(() => {
     if ((activeTab === 'templates' || activeTab === 'packs') && customBoard.length > 0) {
       return customBoard.map((c, i) => ({
@@ -1249,6 +1271,7 @@ function StudioWorkspace() {
         ),
         imageSrc: c.imageSrc,
         coreCardId: c.coreCardId,
+        composite: (c as QuickCard & { composite?: CellCompositeConfig }).composite,
       }));
     }
     if (activeTab === 'stories') {
@@ -1338,6 +1361,7 @@ function StudioWorkspace() {
               alt={card.title}
               label={card.title}
               coreCardId={card.coreCardId}
+              composite={card.composite}
               sizeClass="h-32 w-32"
             />
           </div>

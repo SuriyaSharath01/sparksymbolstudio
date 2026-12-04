@@ -14,6 +14,27 @@ export interface CellStyle {
   backgroundColor: string;
 }
 
+export type CellCompositeLayout = 'single' | 'badge-br' | 'badge-tr' | 'split-horizontal';
+
+export type CellSymbolOverlay =
+  | 'none'
+  | 'negation'
+  | 'question'
+  | 'past'
+  | 'future'
+  | 'plural'
+  | 'urgent'
+  | 'more'
+  | 'less'
+  | 'pain';
+
+export interface CellCompositeConfig {
+  layout: CellCompositeLayout;
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  overlay?: CellSymbolOverlay;
+}
+
 export interface StudioCell {
   id: string;
   symbolId: string;
@@ -22,6 +43,7 @@ export interface StudioCell {
   displayMode: CellDisplayMode;
   negated?: boolean;
   symbolTintColor?: string;
+  composite?: CellCompositeConfig;
   style: CellStyle;
 }
 
