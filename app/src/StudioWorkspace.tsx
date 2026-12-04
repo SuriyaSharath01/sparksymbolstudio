@@ -1631,11 +1631,11 @@ function StudioWorkspace() {
                       <div className="absolute right-0 mt-1.5 z-50 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
                         <button
                           type="button"
-                          onClick={() => { setShowExportMenu(false); triggerPrint('a4'); }}
+                          onClick={() => { if (activeTab === 'hospital-passport') { handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData); return; }  setShowExportMenu(false); triggerPrint('a4'); }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
                         >
                           <Printer className="h-3.5 w-3.5 text-[#E36C2B]" />
-                          <span>Print A4 Sheet</span>
+                          <span>{activeTab === 'hospital-passport' ? 'Print Passport' : 'Print A4'} Sheet</span>
                         </button>
                         <button
                           type="button"
@@ -1826,11 +1826,11 @@ function StudioWorkspace() {
 
               <button
                 type="button"
-                onClick={() => triggerPrint('a4')}
+                onClick={() => { if (activeTab === 'hospital-passport') { handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData); return; } triggerPrint('a4'); }}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#E36C2B] px-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
               >
                 <Printer className="h-3.5 w-3.5" />
-                <span>Print A4</span>
+                <span>{activeTab === 'hospital-passport' ? 'Print Passport' : 'Print A4'}</span>
               </button>
 
               {showSavedBoards && (
@@ -2663,6 +2663,7 @@ function StudioWorkspace() {
 
         {activeTab === 'hospital-passport' && (
           <HospitalPassportWorkspace
+            showPrintButton={false}
             initialTitle={livePassportTitle}
             initialData={livePassportData}
             onPassportChange={(nextTitle, nextData) => {
