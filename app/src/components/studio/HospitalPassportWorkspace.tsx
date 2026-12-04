@@ -16,6 +16,7 @@ import {
 export interface HospitalPassportWorkspaceProps {
   initialTitle?: string;
   initialData?: HospitalPassportData;
+  showPrintButton?: boolean;
   onPassportChange?: (title: string, data: HospitalPassportData) => void;
   onRequestPrint?: (title: string, data: HospitalPassportData) => void;
   onPrintComplete?: () => void;
@@ -86,6 +87,7 @@ function formatUkDate(date: Date): string {
 export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps> = ({
   initialTitle = 'Hospital Communication Passport',
   initialData,
+  showPrintButton = true,
   onPassportChange,
   onRequestPrint,
   onPrintComplete,
@@ -225,14 +227,16 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
             <span>Clear Memory &amp; Reset</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
-          >
-            <Printer className="h-4 w-4" />
-            <span>Print Passport (A4)</span>
-          </button>
+          {showPrintButton && (
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
+            >
+              <Printer className="h-4 w-4" />
+              <span>Print Passport (A4)</span>
+            </button>
+          )}
         </div>
       </div>
 
