@@ -30,6 +30,8 @@ import {
   Upload,
   Wind,
   FileText,
+  ShieldCheck,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { type FocusStep } from './components/FocusCard';
 import SparkLogo from './components/SparkLogo';
@@ -426,20 +428,6 @@ import { getMulberryCatalog, loadOpenMojiCatalog, searchLocalSymbols } from './u
 
 import { PersonaSwitcher } from './components/PersonaSwitcher';
 import { SymbolSearchSidebar } from './components/SymbolSearchSidebar';
-
-function getStaffSessionBadge(): string {
-  if (typeof window === 'undefined') return 'Staff session unavailable';
-  try {
-    const raw = window.localStorage.getItem('spark_staff_session');
-    if (!raw) return 'No staff session';
-    const session = JSON.parse(raw) as { name?: string; role?: string };
-    return session.name && session.role
-      ? `${session.name} · ${session.role}`
-      : 'No staff session';
-  } catch {
-    return 'No staff session';
-  }
-}
 
 function StudioWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1376,7 +1364,6 @@ function StudioWorkspace() {
         </span>
       </footer>
     ) : null;
-  const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     const requestedTab = searchParams.get("tab") as AppTab | null;
     if (requestedTab && ['studio', 'templates', 'hospital-passport', 'packs', 'wants', 'community', 'media', 'easyread', 'stories', 'focus'].includes(requestedTab)) {
@@ -1472,12 +1459,11 @@ function StudioWorkspace() {
     >
       {/* Slim Single-Row Studio Top Bar */}
       <header className="no-print relative z-30 shrink-0">
-        <div className="hidden">
         {activeTab === 'focus' ? (
-          <div className="border-b border-slate-300 bg-[#eef2ef]/95 px-6 py-2.5 text-slate-900 backdrop-blur-md">
+          <div className="border-b border-slate-300 bg-[#eef2ef]/95 px-4 sm:px-6 py-2 text-slate-900 backdrop-blur-md">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
-                <SparkLogo className="h-7 w-7" lowArousal />
+                <SparkLogo className="h-8 w-8" lowArousal />
                 <span className="text-xs font-extrabold tracking-wide text-slate-800 uppercase">
                   Resident Focus Mode • Calm Single-Step View
                 </span>
@@ -1485,215 +1471,41 @@ function StudioWorkspace() {
               <button
                 type="button"
                 onClick={() => setActiveTab('templates')}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-slate-100"
+                className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-extrabold text-slate-800 shadow-xs transition hover:bg-slate-100"
               >
                 Exit Focus Mode
               </button>
             </div>
           </div>
         ) : (
-          <div
-            className={
-              lowArousalMode
-                ? 'border-b border-emerald-900/50 bg-[#14201c] text-slate-100 transition-colors'
-                : 'border-b border-slate-800 bg-[#0F172A] text-white transition-colors'
-            }
-          >
-            <div className="flex h-14 items-center justify-between gap-3 px-4">
-              <button
-                type="button"
-                onClick={() => setActiveTab('templates')}
-                className="group flex shrink-0 items-center gap-2.5 text-left"
-              >
-                <span className="transition-transform duration-200 group-hover:scale-[1.03]">
-                  <SparkLogo className="h-8 w-8" lowArousal={lowArousalMode} />
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="text-lg font-black tracking-tight text-white">Spark</span>
-                  <span
-                    className={
-                      lowArousalMode
-                        ? 'hidden sm:inline rounded-full border border-emerald-400/30 bg-emerald-950/80 px-2 py-0.5 text-[10px] font-bold tracking-wider text-emerald-200 uppercase'
-                        : 'hidden sm:inline rounded-full border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-amber-300 uppercase'
-                    }
-                  >
-                    {symbols.length > 0 ? `${symbols.length.toLocaleString('en-GB')} Symbols` : 'Symbol Studio'}
-                  </span>
-                </span>
-              </button>
-
-              <nav aria-label="Site pages" className="hidden md:flex items-center gap-1 rounded-lg bg-slate-800/70 p-1 text-xs font-bold">
-                <Link to="/" className="rounded-md px-2.5 py-1 text-slate-300 hover:bg-slate-700 hover:text-white transition">
-                  Home
-                </Link>
-                <Link to="/resources" className="rounded-md px-2.5 py-1 text-slate-300 hover:bg-slate-700 hover:text-white transition">
-                  Resources
-                </Link>
-                <span className="rounded-md bg-slate-950 px-2.5 py-1 text-amber-300">
-                  Studio
-                </span>
-                <Link to="/kiosk" className="rounded-md px-2.5 py-1 text-slate-300 hover:bg-slate-700 hover:text-white transition">
-                  Kiosk
-                </Link>
-              </nav>
-
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <div className="relative hidden sm:block">
-                  <input
-                    ref={quickSearchInputRef}
-                    type="text"
-                    placeholder="Search symbols (⌘K)..."
-                    value={heroSearchQuery}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setHeroSearchQuery(v);
-                      setSearchQuery(v);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const nextQ = heroSearchQuery.trim() || 'drink';
-                        setHeroSearchQuery(nextQ);
-                        setSearchQuery(nextQ);
-                      }
-                    }}
-                    aria-label="Search symbols"
-                    className="h-8 w-44 rounded-lg border border-slate-700 bg-slate-900/90 px-3 pr-8 text-xs font-medium text-white placeholder:text-slate-400 transition focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none lg:w-56"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Run symbol search"
-                    onClick={() => {
-                      const query = (heroSearchQuery || 'drink').trim();
-                      setHeroSearchQuery(query);
-                      setSearchQuery(query);
-                    }}
-                    className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded text-slate-300 transition hover:bg-slate-800 hover:text-amber-300"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowEngineSidebar((v) => !v)}
-                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition ${
-                    showEngineSidebar
-                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30'
-                      : 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-amber-400/50 hover:text-white'
-                  }`}
-                >
-                  <span>23k Search</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setLowArousalMode((m) => !m)}
-                  aria-pressed={lowArousalMode}
-                  title="Switch to calm low-arousal colours when co-creating beside a resident"
-                  className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold transition ${
-                    lowArousalMode
-                      ? 'border-emerald-400/50 bg-emerald-900/70 text-emerald-100 hover:bg-emerald-900'
-                      : 'border-slate-700 bg-slate-800/90 text-slate-200 hover:border-amber-400/50 hover:text-white'
-                  }`}
-                >
-                  <span>{lowArousalMode ? 'Low-Arousal: ON' : 'Low-Arousal'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsSanctuaryOpen(true)}
-                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3 text-xs font-extrabold text-teal-800 hover:bg-teal-100 transition-colors"
-                >
-                  <Wind className="h-3.5 w-3.5" />
-                  <span>Sanctuary</span>
-                </button>
-
-                <div className="relative shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowExportMenu((v) => !v)}
-                    aria-expanded={showExportMenu}
-                    className={`flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-extrabold shadow-sm transition ${
-                      lowArousalMode
-                        ? 'bg-emerald-300 text-slate-950 hover:bg-emerald-200'
-                        : 'bg-gradient-to-r from-amber-500 to-[#E36C2B] text-white hover:from-amber-400 hover:to-[#d45f20]'
-                    }`}
-                  >
-                    <Printer className="h-3.5 w-3.5" />
-                    <span>Print &amp; Export</span>
-                    <span className="text-[10px] opacity-80">▾</span>
-                  </button>
-
-                  {showExportMenu && (
-                    <>
-                      <div className="fixed inset-0 z-40" onClick={() => setShowExportMenu(false)} />
-                      <div className="absolute right-0 mt-1.5 z-50 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
-                        <button
-                          type="button"
-                          onClick={() => { if (activeTab === 'hospital-passport') { handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData); return; }  setShowExportMenu(false); triggerPrint('a4'); }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                        >
-                          <Printer className="h-3.5 w-3.5 text-[#E36C2B]" />
-                          <span>{activeTab === 'hospital-passport' ? 'Print Passport' : 'Print A4'} Sheet</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setShowExportMenu(false); triggerPrint('lanyard'); }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                        >
-                          <Printer className="h-3.5 w-3.5 text-slate-600" />
-                          <span>Print Pocket / Lanyard Cards</span>
-                        </button>
-                        <div className="my-1 border-t border-slate-100" />
-                        <button
-                          type="button"
-                          onClick={() => { setShowExportMenu(false); handleExportObf(); }}
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100"
-                        >
-                          <Download className="h-3.5 w-3.5 text-slate-500" />
-                          <span>Save Board (.obf)</span>
-                        </button>
-                        <label className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100">
-                          <Upload className="h-3.5 w-3.5 text-slate-500" />
-                          <span>Load Saved Board</span>
-                          <input
-                            type="file"
-                            accept=".obf,.json,application/json"
-                            onChange={(e) => { setShowExportMenu(false); handleImportObf(e); }}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        </div>
-        <div className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 shadow-sm">
-          <div className="flex shrink-0 items-center gap-2.5">
+        <div
+          className={`flex min-h-16 items-center gap-2.5 border-b px-3 sm:px-4 shadow-xs transition-colors ${
+            lowArousalMode
+              ? 'border-slate-300 bg-[#e6ece8] text-slate-900'
+              : 'border-slate-200 bg-white text-slate-900'
+          }`}
+        >
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/"
-              className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-extrabold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
             >
-              ← Back
+              <SparkLogo className="h-6 w-6" lowArousal={lowArousalMode} />
+              <span>← Home</span>
             </Link>
             <input
               type="text"
               value={boardTitle}
               onChange={(e) => setBoardTitle(e.target.value)}
               aria-label="Board title"
-              className="hidden lg:block w-48 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-extrabold text-slate-900 hover:border-slate-200 focus:border-slate-300 focus:bg-white focus:outline-none"
+              className="hidden xl:block min-h-12 w-48 rounded-xl border border-transparent bg-transparent px-2.5 text-sm font-extrabold text-slate-900 hover:border-slate-200 focus:border-slate-300 focus:bg-white focus:outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowEngineSidebar(true)}
-            className="flex h-10 min-w-0 flex-1 max-w-xl items-center justify-between gap-3 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
+            className="flex min-h-12 min-w-0 flex-1 max-w-md items-center justify-between gap-2.5 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-xs sm:text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[#E36C2B]" />
@@ -1703,135 +1515,163 @@ function StudioWorkspace() {
               ⌘ K
             </span>
           </button>
-            <div className="flex shrink-0 items-center gap-2">
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setLowArousalMode((m) => !m)}
+              aria-pressed={lowArousalMode}
+              title="Switch to calm low-arousal colours when co-creating beside a resident"
+              className={`hidden md:inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition ${
+                lowArousalMode
+                  ? 'border-emerald-700 bg-emerald-800 text-white'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>{lowArousalMode ? 'Calm: ON' : 'Calm Mode'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsSanctuaryOpen(true)}
+              title="Open Co-Regulation & Sensory Sanctuary"
+              className="hidden lg:inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 text-xs font-extrabold text-teal-900 transition hover:bg-teal-100"
+            >
+              <Wind className="h-4 w-4" />
+              <span>Sanctuary</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowGovernanceDrawer(true)}
+              title="Resident DNA, CQC Reg. 9 Print Stamp & AIS Audit"
+              className="hidden sm:inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-extrabold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-700" />
+              <span>CQC &amp; DNA</span>
+            </button>
+
+            {(savedConfirmationAt !== null || shareLinkCopiedAt !== null || shareLinkError) && (
               <span
-                title={getStaffSessionBadge()}
-                className="hidden md:inline-block max-w-44 truncate rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-900"
+                aria-live="polite"
+                className={`inline-flex min-h-12 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold ${
+                  shareLinkError
+                    ? 'border-red-300 bg-red-50 text-red-800'
+                    : 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                }`}
               >
-                {getStaffSessionBadge()}
-              </span>
-
-              {(savedConfirmationAt !== null || shareLinkCopiedAt !== null || shareLinkError) && (
-                <span
-                  aria-live="polite"
-                  className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2.5 text-xs font-bold ${
-                    shareLinkError
-                      ? 'border-red-300 bg-red-50 text-red-800'
-                      : 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                  }`}
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>
-                    {savedConfirmationAt !== null
-                      ? 'Saved'
-                      : shareLinkCopiedAt !== null
-                        ? 'Link copied!'
-                        : 'Copy failed'}
-                  </span>
+                <Check className="h-3.5 w-3.5" />
+                <span>
+                  {savedConfirmationAt !== null
+                    ? 'Saved'
+                    : shareLinkCopiedAt !== null
+                      ? 'Link copied!'
+                      : 'Copy failed'}
                 </span>
-              )}
+              </span>
+            )}
 
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowExportMenu((v) => !v)}
-                  aria-expanded={showExportMenu}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
-                >
-                  <FolderOpen className="h-3.5 w-3.5 text-slate-600" />
-                  <span>File</span>
-                  <span className="text-[10px] text-slate-500">▾</span>
-                </button>
-                {showExportMenu && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setShowExportMenu(false)}
-                    />
-                    <div className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          handleSaveBoard();
-                        }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                      >
-                        <Save className="h-3.5 w-3.5 text-slate-600" />
-                        Save Board
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          handleToggleSavedBoards();
-                        }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                      >
-                        <FolderOpen className="h-3.5 w-3.5 text-slate-600" />
-                        My Saved Boards ({savedBoards.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          handleShareBoard();
-                        }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                      >
-                        <Share2 className="h-3.5 w-3.5 text-slate-600" />
-                        Copy Share Link
-                      </button>
-                      <div className="my-1 border-t border-slate-100" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          handleExportObf();
-                        }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100"
-                      >
-                        <Download className="h-3.5 w-3.5 text-slate-500" />
-                        Export .obf File
-                      </button>
-                      <label className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100">
-                        <Upload className="h-3.5 w-3.5 text-slate-500" />
-                        Import .obf File
-                        <input
-                          type="file"
-                          accept=".obf,.json,application/json"
-                          onChange={(e) => {
-                            setShowExportMenu(false);
-                            handleImportObf(e);
-                          }}
-                          className="hidden"
-                        />
-                      </label>
-                      <div className="my-1 border-t border-slate-100" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          triggerPrint('lanyard');
-                        }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
-                      >
-                        <Printer className="h-3.5 w-3.5 text-slate-600" />
-                        Print Lanyard / PECS
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => { if (activeTab === 'hospital-passport') { handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData); return; } triggerPrint('a4'); }}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#E36C2B] px-3.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
+                onClick={() => setShowExportMenu((v) => !v)}
+                aria-expanded={showExportMenu}
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-700 transition hover:bg-slate-50"
               >
-                <Printer className="h-3.5 w-3.5" />
-                <span>{activeTab === 'hospital-passport' ? 'Print Passport' : 'Print A4'}</span>
+                <FolderOpen className="h-4 w-4 text-slate-600" />
+                <span>File</span>
+                <span className="text-[10px] text-slate-500">▾</span>
               </button>
+              {showExportMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowExportMenu(false)}
+                  />
+                  <div className="absolute right-0 top-full z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleSaveBoard();
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
+                    >
+                      <Save className="h-3.5 w-3.5 text-slate-600" />
+                      Save Board
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleToggleSavedBoards();
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5 text-slate-600" />
+                      My Saved Boards ({savedBoards.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleShareBoard();
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-slate-600" />
+                      Copy Share Link
+                    </button>
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleExportObf();
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100"
+                    >
+                      <Download className="h-3.5 w-3.5 text-slate-500" />
+                      Export .obf File
+                    </button>
+                    <label className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold hover:bg-slate-100">
+                      <Upload className="h-3.5 w-3.5 text-slate-500" />
+                      Import .obf File
+                      <input
+                        type="file"
+                        accept=".obf,.json,application/json"
+                        onChange={(e) => {
+                          setShowExportMenu(false);
+                          handleImportObf(e);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        triggerPrint('lanyard');
+                      }}
+                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100"
+                    >
+                      <Printer className="h-3.5 w-3.5 text-slate-600" />
+                      Print Lanyard / PECS
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => { if (activeTab === 'hospital-passport') { handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData); return; } triggerPrint('a4'); }}
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl bg-[#E36C2B] px-4 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#c85a1e]"
+            >
+              <Printer className="h-4 w-4" />
+              <span>{activeTab === 'hospital-passport' ? 'Print Passport' : 'Print A4'}</span>
+            </button>
 
               {showSavedBoards && (
                 <div
@@ -1937,6 +1777,7 @@ function StudioWorkspace() {
               )}
             </div>
           </div>
+        )}
         </header>
 
       {showGovernanceDrawer && (
@@ -2130,20 +1971,21 @@ function StudioWorkspace() {
         {activeTab !== 'focus' && (
           <aside
             aria-label="Studio navigation"
-            className={`hidden md:flex ${isRailCollapsed ? 'w-16' : 'w-56'} shrink-0 flex-col justify-between border-r overflow-y-auto transition-[width] ${
+            className={`hidden md:flex ${isRailCollapsed ? 'w-[72px]' : 'w-60'} shrink-0 flex-col justify-between border-r overflow-y-auto transition-[width] ${
               lowArousalMode
                 ? 'border-slate-300 bg-[#e6ece8] text-slate-800'
                 : 'border-slate-200 bg-white text-slate-800'
             }`}
           >
-            <div className={`${isRailCollapsed ? 'p-2' : 'p-3'} space-y-4`}>
+            <div className={`${isRailCollapsed ? 'p-2' : 'p-3'} space-y-5`}>
               {[
                 {
-                  group: 'Studio Modes',
+                  group: 'A4 Paper Modes',
                   items: [
                     { id: 'templates' as AppTab, label: 'Visual Board', icon: LayoutTemplate },
                     { id: 'easyread' as AppTab, label: 'Symbol Writer', icon: BookOpen },
                     { id: 'hospital-passport' as AppTab, label: 'Hospital Passport', icon: FileText },
+                    { id: 'studio' as AppTab, label: 'Studio Canvas', icon: SlidersHorizontal },
                   ],
                 },
                 {
@@ -2159,11 +2001,11 @@ function StudioWorkspace() {
               ].map((section) => (
                 <div key={section.group}>
                   {!isRailCollapsed && (
-                    <p className="mb-1 px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <p className="mb-1.5 px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                       {section.group}
                     </p>
                   )}
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {section.items.map((item) => {
                       const Icon = item.icon;
                       const isActive = activeTab === item.id;
@@ -2174,12 +2016,15 @@ function StudioWorkspace() {
                           onClick={() => setActiveTab(item.id)}
                           title={isRailCollapsed ? item.label : undefined}
                           aria-label={item.label}
-                          className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`flex min-h-12 w-full items-center ${
+                            isRailCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                          } rounded-xl text-xs font-extrabold transition ${
                             isActive
                               ? lowArousalMode
-                                ? 'bg-emerald-800 text-white shadow-2xs'
-                                : 'bg-slate-900 text-white shadow-2xs'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                ? 'bg-emerald-800 text-white shadow-xs'
+                                : 'bg-slate-900 text-white shadow-xs'
+                              : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                           }`}
                         >
                           <Icon className="h-4 w-4 shrink-0" />
@@ -2197,7 +2042,7 @@ function StudioWorkspace() {
                 type="button"
                 onClick={() => setIsRailCollapsed((collapsed) => !collapsed)}
                 aria-label={isRailCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-                className="w-full rounded-lg px-2.5 py-2 text-left text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="flex min-h-12 w-full items-center justify-center rounded-xl px-3 text-xs font-extrabold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
               >
                 {isRailCollapsed ? '›' : 'Collapse navigation'}
               </button>
@@ -2522,14 +2367,14 @@ function StudioWorkspace() {
           );
         })()}
         {activeTab === 'templates' && (
-          <div className="mx-auto max-w-[1160px]">
+          <div className="mx-auto max-w-[1380px]">
             <div
               aria-label="One-tap starter boards"
-              className="mb-4 flex items-center justify-between gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs"
+              className="no-print mb-5 flex items-center justify-between gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-2xs"
             >
-              <div className="flex shrink-0 items-center gap-1.5">
-                <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wide text-slate-400">
-                  Templates
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="mr-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Quick Starters
                 </span>
                 {STARTER_BOARD_PRESETS.map((preset) => (
                   <button
@@ -2537,10 +2382,10 @@ function StudioWorkspace() {
                     type="button"
                     onClick={() => handleLoadStarterPreset(preset)}
                     aria-label={`Load ${preset.title} board with ${preset.cards.length} cards`}
-                    className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-xs font-extrabold text-slate-800 transition hover:border-[#E36C2B] hover:bg-orange-50/40"
                   >
                     <span>{preset.title}</span>
-                    <span className="text-[10px] text-slate-400">{preset.cards.length}</span>
+                    <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">{preset.cards.length}</span>
                   </button>
                 ))}
                 {pinnedBoards.map((board) => (
@@ -2548,9 +2393,9 @@ function StudioWorkspace() {
                     key={board.id}
                     type="button"
                     onClick={() => handleLoadSavedBoard(board.id)}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 text-xs font-bold text-amber-900 transition hover:bg-amber-100"
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 text-xs font-extrabold text-amber-950 transition hover:bg-amber-100"
                   >
-                    <Pin className="h-3 w-3" />
+                    <Pin className="h-3.5 w-3.5" />
                     <span>{board.title}</span>
                   </button>
                 ))}
@@ -2559,9 +2404,9 @@ function StudioWorkspace() {
                 type="button"
                 onClick={handleClearBoard}
                 aria-label="Clear board cards"
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-700"
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-extrabold text-slate-600 transition hover:bg-red-50 hover:text-red-700"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-4 w-4" />
                 <span>Clear</span>
               </button>
             </div>
@@ -2652,7 +2497,7 @@ function StudioWorkspace() {
         )}
 
         {activeTab === 'easyread' && (
-          <div className="mx-auto max-w-[1180px]">
+          <div className="mx-auto max-w-[1380px]">
             <EasyReadWriterPanel
               symbols={symbols}
               careInitials={careInitials}

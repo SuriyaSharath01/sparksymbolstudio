@@ -261,8 +261,8 @@ export function CustomBoardWorkspace<
         : 'h-20 w-20';
 
   return (
-    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_268px] xl:grid-cols-[minmax(0,1fr)_310px]">
-      {/* LEFT: Crisp White A4 Sheet + Sentence Strip Below */}
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
+      {/* CENTRE: Crisp White A4 Paper Stage + Sentence Strip Below */}
       <div className="min-w-0 space-y-5">
         <section aria-label="A4 Communication Board Sheet" className="spark-canvas-paper">
           <div className="mb-5 space-y-3 border-b-2 border-slate-900 pb-3.5">
@@ -298,10 +298,10 @@ export function CustomBoardWorkspace<
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectGridPreset(opt.id)}
-                    className={`rounded-md px-2.5 py-1 transition ${
+                    className={`min-h-11 rounded-lg px-3.5 text-xs font-extrabold transition ${
                       activePreset === opt.id
                         ? 'bg-slate-900 text-white shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
                     {opt.label}
@@ -309,16 +309,16 @@ export function CustomBoardWorkspace<
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setFitzgeraldKey((v) => !v)}
                   aria-pressed={fitzgeraldKey}
                   title="Colour-code card borders by part of speech (Fitzgerald Key)"
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                  className={`min-h-11 rounded-xl border px-3.5 text-xs font-extrabold transition ${
                     fitzgeraldKey
                       ? 'border-amber-400 bg-amber-50 text-amber-950'
-                      : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   Key: {fitzgeraldKey ? 'ON' : 'OFF'}
@@ -329,10 +329,10 @@ export function CustomBoardWorkspace<
                   onClick={() => setUppercaseLabels((v) => !v)}
                   aria-pressed={uppercaseLabels}
                   title="Switch card text between Title Case and UPPERCASE"
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                  className={`min-h-11 rounded-xl border px-3.5 text-xs font-extrabold transition ${
                     uppercaseLabels
                       ? 'border-slate-900 bg-slate-900 text-white'
-                      : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {uppercaseLabels ? 'AA' : 'Aa'}
@@ -342,7 +342,7 @@ export function CustomBoardWorkspace<
                   <button
                     type="button"
                     onClick={() => setActiveTab('focus')}
-                    className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white transition hover:bg-emerald-700"
+                    className="min-h-11 rounded-xl bg-emerald-700 px-4 text-xs font-extrabold text-white transition hover:bg-emerald-800"
                   >
                     Focus View
                   </button>
@@ -579,7 +579,7 @@ export function CustomBoardWorkspace<
                     }
                   }}
                   title={`Add ${sym.label} to board`}
-                  className={`flex flex-col items-center justify-between rounded-lg border p-2 text-center transition ${
+                  className={`flex min-h-[88px] flex-col items-center justify-between rounded-xl border p-2.5 text-center transition ${
                     isSpark
                       ? 'border-orange-200/80 bg-orange-50/20 hover:border-[#E36C2B] hover:bg-orange-50/60'
                       : 'border-slate-200 bg-white hover:border-[#E36C2B] hover:bg-slate-50'
