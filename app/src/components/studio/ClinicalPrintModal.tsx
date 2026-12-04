@@ -71,7 +71,7 @@ export function ClinicalPrintModal({
     setFormat(nextFormat);
     if (
       nextFormat === 'hospital-passport' &&
-      (title === 'Now / Next / Then Strip' || title === 'Untitled Communication Board')
+      !title.toLowerCase().includes('passport')
     ) {
       setTitle('Hospital Communication Passport');
     }

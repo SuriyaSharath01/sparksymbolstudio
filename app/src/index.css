@@ -199,7 +199,8 @@ body.low-arousal .bg-\[\#D45A1A\] {
 
   [data-active-tab="studio"] main,
   [data-active-tab="easyread"] main,
-  [data-active-tab="hospital-passport"] main {
+  [data-active-tab="hospital-passport"] main,
+  [data-active-tab="hospital-passport"] main > div {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
@@ -465,7 +466,7 @@ body.low-arousal .bg-\[\#D45A1A\] {
 
 
 @media print {
-  body:has(.print\:block) main > :not(.print\:block),
+  body:has(.print\:block):not([data-active-tab="hospital-passport"]) main > :not(.print\:block),
   body:has(.print\:block) header,
   body:has(.print\:block) footer {
     display: none !important;

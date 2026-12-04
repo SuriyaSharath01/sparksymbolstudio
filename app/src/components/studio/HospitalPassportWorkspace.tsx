@@ -167,7 +167,7 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 py-6 px-4 sm:px-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-slate-100 py-6 px-4 sm:px-6 print:block print:min-h-0 print:bg-white print:p-0">
       {/* Top Studio Action Bar (Hidden on Print) */}
       <div className="no-print mx-auto mb-5 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-2.5">
