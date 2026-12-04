@@ -77,6 +77,11 @@ export function buildKioskQrUrl(payload: QrBridgePayload, origin?: string): stri
   return `${baseOrigin}/kiosk#v1=${encoded}`;
 }
 
+export function openKioskQrBridge(payload: QrBridgePayload): Window | null {
+  if (typeof window === 'undefined') return null;
+  return window.open(buildKioskQrUrl(payload), '_blank', 'noopener,noreferrer');
+}
+
 export function decodeKioskPayloadFromHash(hash: string): QrBridgePayload | null {
   if (!hash) return null;
   const match = hash.match(/v1=([A-Za-z0-9_-]+)/);

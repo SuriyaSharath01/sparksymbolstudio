@@ -7,6 +7,7 @@ export interface PiiRedactionItem {
 export interface PiiScrubResult {
   scrubbedText: string;
   redactions: PiiRedactionItem[];
+  redactionCount: number;
 }
 
 export function scrubClinicalText(input: string): PiiScrubResult {
@@ -56,5 +57,5 @@ export function scrubClinicalText(input: string): PiiScrubResult {
     });
   }
 
-  return { scrubbedText: text, redactions };
+  return { scrubbedText: text, redactions, redactionCount: redactions.length };
 }

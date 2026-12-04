@@ -52,6 +52,15 @@ function isUsableImageSrc(src?: string): src is string {
   return trimmed.startsWith('/') || trimmed.startsWith('data:');
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function detectImageContentType(src: string): string {
   if (src.startsWith('data:')) {
     const match = src.match(/^data:([a-zA-Z0-9/+.-]+)[;,]/);
@@ -120,7 +129,7 @@ export function buildOpenBoardJson(
     id: `spark_${Date.now()}`,
     locale: 'en-GB',
     name: title || 'Spark Support Board',
-    description_html: `<p>${description}</p>`,
+    description_html: `<p>${escapeHtml(description)}</p>`,
     default_layout: {
       enlarge_to_fit: true,
       columns,

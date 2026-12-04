@@ -49,7 +49,14 @@ import {
   type CompositeLayout,
   type SymbolOverlay,
 } from '../../utils/symbolComposite';
-import { buildKioskQrUrl, generateQrDataUrl, type QrBridgeCard } from '../../utils/qrBridge';
+import {
+  buildKioskQrUrl,
+  generateQrDataUrl,
+  openKioskQrBridge,
+  type QrBridgeCard,
+  type QrBridgePayload,
+} from '../../utils/qrBridge';
+import { downloadOpenBoardFile } from '../../utils/obf-export';
 
 interface Props {
   symbols: MulberrySymbol[];
@@ -71,6 +78,14 @@ interface WordOverride {
 type PaperTintId = 'white' | 'cream' | 'mint' | 'yellow';
 type SymbolSizeId = 'sm' | 'md' | 'lg';
 type DocumentViewMode = 'a4-writer' | 'easy-read-rows';
+type SymbolisationMode = 'key-symbols' | 'symbol-highlight' | 'symbol-summary' | 'full-easy-read';
+
+const SYMBOLISATION_MODES: { id: SymbolisationMode; label: string; description: string }[] = [
+  { id: 'key-symbols', label: 'Key Symbols', description: 'Core nouns and verbs only' },
+  { id: 'symbol-highlight', label: 'Symbol Highlight', description: 'Up to six key concepts per headline' },
+  { id: 'symbol-summary', label: 'Symbol Summary', description: 'A condensed summary of up to four lines' },
+  { id: 'full-easy-read', label: 'Full Easy Read', description: 'One sentence per line' },
+];
 
 const PAPER_TINTS: { id: PaperTintId; name: string; hex: string; swatchClass: string }[] = [
   { id: 'white', name: 'Crisp White', hex: '#FFFFFF', swatchClass: 'bg-white border-slate-300' },
@@ -165,6 +180,20 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function splitIntoSentences(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .flatMap((line) => line.match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [])
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+function limitSentenceWords(sentence: string, wordLimit: number): string {
+  const words = sentence.split(/\s+/);
+  if (words.length <= wordLimit) return sentence;
+  return `${words.slice(0, wordLimit).join(' ').replace(/[.,;:!?]+$/, '')}…`;
+}
+
 export const EasyReadWriterPanel: React.FC<Props> = ({
   symbols,
   careInitials,
@@ -175,8 +204,11 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   const [docTitle, setDocTitle] = useState<string>(STARTER_TEMPLATES[3].title);
   const [docSubtitle, setDocSubtitle] = useState<string>(STARTER_TEMPLATES[3].subtitle);
   const [rawInput, setRawInput] = useState<string>(STARTER_TEMPLATES[3].body);
+  const [redactionCount, setRedactionCount] = useState<number>(0);
 
   const [viewMode, setViewMode] = useState<DocumentViewMode>('a4-writer');
+  const [symbolisationMode, setSymbolisationMode] =
+    useState<SymbolisationMode>('full-easy-read');
   const [paperTint, setPaperTint] = useState<PaperTintId>('white');
   const [symbolTheme, setSymbolTheme] = useState<SymbolTheme>('color');
   const [symbolSize, setSymbolSize] = useState<SymbolSizeId>('md');
@@ -184,7 +216,6 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   const [colourfulSemantics, setColourfulSemantics] = useState<boolean>(true);
   const [boxedCards, setBoxedCards] = useState<boolean>(false);
   const [openDyslexic, setOpenDyslexic] = useState<boolean>(false);
-  const [autoScrubPii, setAutoScrubPii] = useState<boolean>(true);
   const [showQrBridge, setShowQrBridge] = useState<boolean>(true);
   const [hideTextCheck, setHideTextCheck] = useState<boolean>(false);
   const [mergedPhrases, setMergedPhrases] = useState<string[]>([]);
@@ -209,21 +240,68 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   const { lowArousal } = useCalmState();
   useEffect(() => {
     const incoming = erSearchParams.get('sentence')?.trim();
-    if (incoming) setRawInput(incoming);
+    if (incoming) {
+      const scrubbed = scrubClinicalText(incoming);
+      setRawInput(scrubbed.scrubbedText);
+      setRedactionCount(scrubbed.redactionCount);
+    }
   }, [erSearchParams]);
   const lookupIndex = useMemo(() => buildSymbolLookupIndex(symbols), [symbols]);
 
-  const scrubResult = useMemo(() => scrubClinicalText(rawInput), [rawInput]);
-  const redactedMatches = useMemo(() => {
-    const found = scrubResult.scrubbedText.match(/\[[A-Z_]+\]/g);
-    return found ? found.length : 0;
-  }, [scrubResult.scrubbedText]);
+  const handleRawInputChange = (value: string) => {
+    const scrubbed = scrubClinicalText(value);
+    setRawInput(scrubbed.scrubbedText);
+    if (scrubbed.redactionCount > 0) {
+      setRedactionCount((count) => count + scrubbed.redactionCount);
+    }
+    setSelectedTokenKey(null);
+  };
 
-  const effectiveText = autoScrubPii ? scrubResult.scrubbedText : rawInput;
+  const effectiveText = rawInput;
+
+  const symbolisedText = useMemo(() => {
+    if (symbolisationMode === 'full-easy-read') {
+      return splitIntoSentences(effectiveText).join('\n');
+    }
+
+    if (symbolisationMode === 'symbol-summary') {
+      return splitIntoSentences(effectiveText)
+        .slice(0, 4)
+        .map((sentence) => limitSentenceWords(sentence, 12))
+        .join('\n');
+    }
+
+    return effectiveText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const segments = tokeniseLineWithPhrases(line, mergedPhrases);
+        const seen = new Set<string>();
+        const selected = segments.filter((segment) => {
+          if (SMALL_FILLER_WORDS.has(segment.lower) || seen.has(segment.lower)) return false;
+          const detail = resolveTokenSymbolDetailed(segment.clean, lookupIndex, lens);
+          if (!detail?.svgPath) return false;
+          if (symbolisationMode === 'symbol-highlight') {
+            seen.add(segment.lower);
+            return true;
+          }
+          const pos = String(detail.pos ?? '').toUpperCase();
+          const isNounOrVerb = /^(N|NOUN|PROPN|V|VERB|AUX)$/.test(pos);
+          if (isNounOrVerb) seen.add(segment.lower);
+          return isNounOrVerb;
+        });
+        const chosen =
+          symbolisationMode === 'symbol-highlight' ? selected.slice(0, 6) : selected;
+        return chosen.map((segment) => segment.raw).join(' ');
+      })
+      .filter(Boolean)
+      .join('\n');
+  }, [effectiveText, symbolisationMode, mergedPhrases, lookupIndex, lens]);
 
   const paragraphs = useMemo(() => {
     void graphVersion;
-    const lines = effectiveText
+    const lines = symbolisedText
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
@@ -301,7 +379,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
       return { pIdx, line, tokens, leadSymbol, symbolCount };
     });
   }, [
-    effectiveText,
+    symbolisedText,
     hideSmallWords,
     lookupIndex,
     lens,
@@ -317,7 +395,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   );
 
   // Build Zero-PII QR-Bridge payload & offline QR DataURL
-  const qrBridgeUrl = useMemo(() => {
+  const artifactCards = useMemo(() => {
     const seen = new Set<string>();
     const keyCards: QrBridgeCard[] = [];
     for (const p of paragraphs) {
@@ -338,14 +416,31 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
       }
     }
 
-    return buildKioskQrUrl({
-      t: docTitle || 'Spark Communication Sheet',
-      sub: docSubtitle || undefined,
-      th: symbolTheme,
-      l: paragraphs.map((p) => p.line),
-      c: keyCards,
-    });
-  }, [paragraphs, docTitle, docSubtitle, symbolTheme]);
+    return keyCards;
+  }, [paragraphs]);
+
+  const qrBridgePayload = useMemo<QrBridgePayload>(() => ({
+    t: docTitle || 'Spark Communication Sheet',
+    sub: docSubtitle || undefined,
+    th: symbolTheme,
+    l: paragraphs.map((p) => p.line),
+    c: artifactCards,
+  }), [paragraphs, artifactCards, docTitle, docSubtitle, symbolTheme]);
+
+  const qrBridgeUrl = useMemo(() => {
+    return buildKioskQrUrl(qrBridgePayload);
+  }, [qrBridgePayload]);
+
+  const openBoardTiles = useMemo(
+    () =>
+      artifactCards.map((card, index) => ({
+        id: `easy-read-${index + 1}`,
+        label: card.w,
+        vocalization: card.w,
+        imageSrc: card.s,
+      })),
+    [artifactCards]
+  );
 
   useEffect(() => {
     if (!showQrBridge) {
@@ -473,6 +568,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     setDocTitle(tpl.title);
     setDocSubtitle(tpl.subtitle);
     setRawInput(tpl.body);
+    setRedactionCount(0);
     setWordOverrides({});
     setSelectedTokenKey(null);
   };
@@ -677,6 +773,71 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     doc.write(html);
     doc.close();
 
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }, 1500);
+    }, 350);
+  };
+
+  const printLanyardCutSheet = () => {
+    const origin = window.location.origin;
+    const entries = paragraphs.flatMap<{ label: string; image: string | null }>((paragraph) => {
+      const symbolTokens = paragraph.tokens.filter((token) => token.svgPath && !token.isRedactedToken);
+      return symbolTokens.length > 0
+        ? symbolTokens.map((token) => ({ label: token.caption, image: token.svgPath }))
+        : [{ label: paragraph.line, image: null }];
+    });
+    const pages = Array.from({ length: Math.ceil(entries.length / 6) }, (_, pageIndex) =>
+      entries.slice(pageIndex * 6, pageIndex * 6 + 6)
+    );
+    const pageHtml = pages
+      .map(
+        (page) => `<section class="page">
+          ${page
+            .map(
+              (entry) => `<article class="card">
+                ${entry.image
+                  ? `<img src="${escapeHtml(entry.image.startsWith('http') ? entry.image : `${origin}${entry.image}`)}" alt="" />`
+                  : ''}
+                <strong>${escapeHtml(entry.label)}</strong>
+                <small>Lanyard / PECS • 5cm</small>
+              </article>`
+            )
+            .join('')}
+        </section>`
+      )
+      .join('');
+    const html = `<!doctype html>
+      <html lang="en-GB"><head><meta charset="utf-8" />
+      <title>${escapeHtml(docTitle || 'Easy Read Cut Sheet')}</title>
+      <style>
+        @page { size: A4 portrait; margin: 12mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { margin: 0; font-family: Arial, sans-serif; color: #0f172a; }
+        .page { width: 100%; min-height: 270mm; display: grid; grid-template-columns: repeat(2, 50mm); grid-template-rows: repeat(3, 50mm); justify-content: space-around; align-content: start; gap: 8mm 12mm; page-break-after: always; }
+        .page:last-child { page-break-after: auto; }
+        .card { width: 50mm; height: 50mm; border: 1px dashed #64748b; border-radius: 3mm; padding: 3mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2mm; overflow: hidden; background: #fff; }
+        .card img { width: 30mm; height: 30mm; object-fit: contain; }
+        .card strong { font-size: 11pt; line-height: 1.2; overflow-wrap: anywhere; }
+        .card small { font-size: 7pt; color: #475569; }
+      </style></head><body>${pageHtml}</body></html>`;
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+    const printDocument = iframe.contentWindow?.document;
+    if (!printDocument) {
+      document.body.removeChild(iframe);
+      return;
+    }
+    printDocument.open();
+    printDocument.write(html);
+    printDocument.close();
     setTimeout(() => {
       iframe.contentWindow?.focus();
       iframe.contentWindow?.print();
@@ -901,16 +1062,10 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               <span>QR-Bridge</span>
             </label>
 
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
-              <input
-                type="checkbox"
-                checked={autoScrubPii}
-                onChange={(e) => setAutoScrubPii(e.target.checked)}
-                className="accent-emerald-700"
-              />
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Zero-PII</span>
-            </label>
+              <span>Zero-PII · scrubbed locally</span>
+            </span>
 
             <button
               type="button"
@@ -952,10 +1107,10 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               )
             )}
 
-          {redactedMatches > 0 && autoScrubPii && (
+          {redactionCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-extrabold text-emerald-900">
               <ShieldCheck className="h-3.5 w-3.5" />
-              {redactedMatches} personal detail{redactedMatches === 1 ? '' : 's'} redacted
+              {redactionCount} redaction{redactionCount === 1 ? '' : 's'} removed locally
             </span>
           )}
           </div>
@@ -1022,13 +1177,40 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               <textarea
                 rows={7}
                 value={rawInput}
-                onChange={(e) => {
-                  setRawInput(e.target.value);
-                  setSelectedTokenKey(null);
-                }}
+                onChange={(e) => handleRawInputChange(e.target.value)}
                 placeholder="Type sentences here. Put each step or idea on a new line..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-900 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
               />
+              <div className="mt-3 space-y-1.5">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Symbolisation
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {SYMBOLISATION_MODES.map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      aria-pressed={symbolisationMode === mode.id}
+                      title={mode.description}
+                      onClick={() => {
+                        setSymbolisationMode(mode.id);
+                        setWordOverrides({});
+                        setSelectedTokenKey(null);
+                      }}
+                      className={`min-h-12 min-w-12 rounded-xl border px-2 py-2 text-left text-[11px] font-extrabold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 ${
+                        symbolisationMode === mode.id
+                          ? 'border-slate-700 bg-slate-100 text-slate-900'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="block">{mode.label}</span>
+                      <span className="mt-0.5 block text-[9px] font-medium text-slate-500">
+                        {mode.description}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1050,6 +1232,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                       {selectedToken.matchReason}
                     </span>
                   </div>
+
                 </div>
                 <div className="flex items-center gap-1">
                   {selectedToken.hasOverride && (
@@ -1511,6 +1694,50 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
           </div>
         </div>
       </div>
+      <section
+        aria-label="Clinical artifact exports"
+        className={`rounded-2xl border border-slate-200 p-3 shadow-2xs ${
+          lowArousal ? 'bg-[#FAF8F0]' : 'bg-white'
+        }`}
+      >
+        <p className="mb-2 px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+          Export active symbolised lines
+        </p>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <button
+            type="button"
+            onClick={printA4Sheet}
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+          >
+            <Printer className="mr-1.5 inline h-4 w-4" />
+            Print A4 Easy Read Sheet
+          </button>
+          <button
+            type="button"
+            onClick={printLanyardCutSheet}
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+          >
+            <FileText className="mr-1.5 inline h-4 w-4" />
+            6-Up Lanyard &amp; 5cm PECS Cut Sheet
+          </button>
+          <button
+            type="button"
+            onClick={() => openKioskQrBridge(qrBridgePayload)}
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+          >
+            <QrCode className="mr-1.5 inline h-4 w-4" />
+            Open Scan-to-Talk Kiosk / QR Bridge
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadOpenBoardFile(docTitle, docSubtitle, openBoardTiles)}
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700"
+          >
+            <FileText className="mr-1.5 inline h-4 w-4" />
+            Download Open Board (.obf)
+          </button>
+        </div>
+      </section>
     </div>
   );
 };
