@@ -425,6 +425,17 @@ body.low-arousal .bg-\[\#D45A1A\] {
     margin: 0 !important;
   }
 
+  .clinical-print-container .print-card-visual .spark-composite-symbol,
+  .clinical-print-container .print-card-visual .spark-composite-symbol > span,
+  .clinical-print-container .print-card-visual .spark-composite-symbol img,
+  .clinical-print-container .print-card-visual .spark-composite-symbol svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+  }
+
   .clinical-print-container .lanyard-card h3 {
     margin: 0 !important;
     font-size: 12pt !important;

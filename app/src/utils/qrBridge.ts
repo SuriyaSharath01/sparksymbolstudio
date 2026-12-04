@@ -1,9 +1,14 @@
 import QRCode from 'qrcode';
 import type { SymbolTheme } from '../components/common/SparkSymbol';
+import type { CompositeLayout, SymbolOverlay } from './symbolComposite';
 
 export interface QrBridgeCard {
   w: string; // Word / phrase label
   s?: string; // Compact symbol path (e.g. "spark_cup_of_tea" or "healthicons/places/hospital")
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  layout?: CompositeLayout;
+  overlay?: SymbolOverlay;
 }
 
 export interface QrBridgePayload {
@@ -58,6 +63,10 @@ export function buildKioskQrUrl(payload: QrBridgePayload, origin?: string): stri
     c: (payload.c || []).slice(0, 8).map((item) => ({
       w: item.w.slice(0, 22),
       s: compactSymbolPath(item.s),
+      secondarySrc: compactSymbolPath(item.secondarySrc),
+      secondaryLabel: item.secondaryLabel?.slice(0, 22),
+      layout: item.layout,
+      overlay: item.overlay,
     })),
   };
 
@@ -84,7 +93,36 @@ export function decodeKioskPayloadFromHash(hash: string): QrBridgePayload | null
       c: Array.isArray(parsed.c)
         ? parsed.c
             .filter((x) => x && typeof x.w === 'string')
-            .map((x) => ({ w: x.w, s: expandSymbolPath(x.s) }))
+            .map((x) => {
+              const layout =
+                x.layout === 'badge-br' ||
+                x.layout === 'badge-tr' ||
+                x.layout === 'split-horizontal'
+                  ? x.layout
+                  : 'single';
+              const overlay: SymbolOverlay =
+                x.overlay === 'none' ||
+                x.overlay === 'negation' ||
+                x.overlay === 'question' ||
+                x.overlay === 'past' ||
+                x.overlay === 'future' ||
+                x.overlay === 'plural' ||
+                x.overlay === 'urgent' ||
+                x.overlay === 'more' ||
+                x.overlay === 'less' ||
+                x.overlay === 'pain'
+                  ? x.overlay
+                  : 'none';
+              return {
+                w: x.w,
+                s: expandSymbolPath(x.s),
+                secondarySrc: expandSymbolPath(x.secondarySrc),
+                secondaryLabel:
+                  typeof x.secondaryLabel === 'string' ? x.secondaryLabel : undefined,
+                layout,
+                overlay,
+              };
+            })
         : [],
     };
   } catch {

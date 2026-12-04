@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Globe, Play, RotateCcw, ShieldAlert, Sparkles, Volume2, Wind } from 'lucide-react';
 import { SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
+import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
 import { decodeKioskPayloadFromHash, type QrBridgePayload } from '../../utils/qrBridge';
 import { useCalmState } from '../../context/CalmStateContext';
 
@@ -104,9 +105,13 @@ export const KioskTalkerView: React.FC = () => {
   const [hashStr, setHashStr] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.hash : ''
   );
+  const [themeOverride, setThemeOverride] = useState<SymbolTheme | null>(null);
 
   useEffect(() => {
-    const onHashChange = () => setHashStr(window.location.hash);
+    const onHashChange = () => {
+      setHashStr(window.location.hash);
+      setThemeOverride(null);
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -121,20 +126,11 @@ export const KioskTalkerView: React.FC = () => {
     return /paramedic/i.test(hashStr);
   }, [qrSheet, hashStr]);
 
-  const [theme, setTheme] = useState<SymbolTheme>(
-    isParamedicBridge ? 'high-contrast' : qrSheet?.th || 'color'
-  );
+  const theme =
+    themeOverride ?? (isParamedicBridge ? 'high-contrast' : qrSheet?.th || 'color');
   const [paramedicLang, setParamedicLang] = useState<ParamedicLang>('en-GB');
   const [spoken, setSpoken] = useState<string>('Tap any card or sentence to speak aloud');
   const [suggestCalmSpace, setSuggestCalmSpace] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (isParamedicBridge) {
-      setTheme('high-contrast');
-    } else if (qrSheet?.th) {
-      setTheme(qrSheet.th);
-    }
-  }, [isParamedicBridge, qrSheet]);
 
   const speak = (phrase: string, lang: ParamedicLang = 'en-GB', displayLabel?: string) => {
     const clean = phrase.replace(/\[[A-Z_]+\]/g, '').trim();
@@ -153,6 +149,16 @@ export const KioskTalkerView: React.FC = () => {
       const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = lang;
       utter.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice =
+        voices.find(
+          (voice) =>
+            voice.lang.toLowerCase() === lang.toLowerCase() &&
+            voice.name.toLowerCase().includes('natural')
+        ) ||
+        voices.find((voice) => voice.lang.toLowerCase() === lang.toLowerCase()) ||
+        voices.find((voice) => voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+      if (preferredVoice) utter.voice = preferredVoice;
       window.speechSynthesis.speak(utter);
     }
   };
@@ -226,8 +232,8 @@ export const KioskTalkerView: React.FC = () => {
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setTheme(opt.id)}
-                  className={`min-h-11 rounded-lg px-3 py-2 transition touch-manipulation ${
+                  onClick={() => setThemeOverride(opt.id)}
+                  className={`min-h-12 min-w-12 rounded-lg px-3 py-2 transition touch-manipulation ${
                     theme === opt.id
                       ? isHC
                         ? 'bg-[#FFF04B] text-black font-black'
@@ -246,7 +252,7 @@ export const KioskTalkerView: React.FC = () => {
               <button
                 type="button"
                 onClick={speakWholeSheet}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                className={`inline-flex min-h-12 min-w-12 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
                   isHC
                     ? 'bg-[#FFF04B] text-black hover:bg-yellow-300'
                     : 'bg-[#D45A1A] text-white hover:bg-[#B84710]'
@@ -259,7 +265,7 @@ export const KioskTalkerView: React.FC = () => {
 
             <Link
               to="/calm"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-12 min-w-12 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 isHC
                   ? 'border-[#FFF04B] text-[#FFF04B] hover:bg-neutral-900'
                   : 'border-teal-700/60 bg-teal-950/70 text-teal-200 hover:bg-teal-900/70'
@@ -271,7 +277,7 @@ export const KioskTalkerView: React.FC = () => {
 
             <Link
               to="/studio"
-              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              className={`min-h-12 min-w-12 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
                 isHC
                   ? 'border-[#FFF04B] text-[#FFF04B] hover:bg-neutral-900'
                   : 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
@@ -301,7 +307,7 @@ export const KioskTalkerView: React.FC = () => {
                     key={lang.id}
                     type="button"
                     onClick={() => setParamedicLang(lang.id)}
-                    className={`min-h-11 rounded-xl border-2 px-4 py-2 text-xs font-black transition touch-manipulation ${
+                    className={`min-h-12 min-w-12 rounded-xl border-2 px-4 py-2 text-xs font-black transition touch-manipulation ${
                       active
                         ? isHC
                           ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
@@ -351,7 +357,7 @@ export const KioskTalkerView: React.FC = () => {
                   setSuggestCalmSpace(false);
                   resetStopTaps();
                 }}
-                className="min-h-12 rounded-xl px-4 py-3 text-xs font-bold opacity-80 hover:opacity-100 touch-manipulation"
+                className="min-h-12 min-w-12 rounded-xl px-4 py-3 text-xs font-bold opacity-80 hover:opacity-100 touch-manipulation"
               >
                 Stay Here
               </button>
@@ -481,7 +487,21 @@ export const KioskTalkerView: React.FC = () => {
                     >
                       <div className="h-20 w-20 flex items-center justify-center">
                         {card.s ? (
-                          <SparkSymbol src={card.s} alt={card.w} theme={theme} className="h-20 w-20" />
+                          card.secondarySrc ||
+                          (card.overlay && card.overlay !== 'none') ? (
+                            <SparkCompositeSymbol
+                              primarySrc={card.s}
+                              alt={card.w}
+                              secondarySrc={card.secondarySrc}
+                              secondaryAlt={card.secondaryLabel}
+                              layout={card.layout}
+                              overlay={card.overlay}
+                              theme={theme}
+                              className="h-20 w-20"
+                            />
+                          ) : (
+                            <SparkSymbol src={card.s} alt={card.w} theme={theme} className="h-20 w-20" />
+                          )
                         ) : (
                           <Volume2 className="h-10 w-10 opacity-40" />
                         )}

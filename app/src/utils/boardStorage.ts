@@ -1,8 +1,10 @@
 import { CORE_CARDS, type CoreCardId } from '../data/core-cards';
 import type { QuickCard } from '../data/studio-presets';
+import type { CellCompositeConfig, StudioCell, StudioPage } from '../types/studio';
 
 const STORAGE_KEY = 'spark_saved_boards';
 const DRAFT_STORAGE_KEY = 'spark_current_draft';
+const STUDIO_PAGES_STORAGE_KEY = 'spark_studio_canvas_pages';
 
 export interface SavedBoard {
   id: string;
@@ -22,6 +24,7 @@ interface SharedBoardCard {
   symbolId: string;
   label: string;
   imagePath: string;
+  composite?: CellCompositeConfig;
 }
 
 interface SharedBoardPayload {
@@ -35,6 +38,46 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCoreCardId(value: unknown): value is CoreCardId {
   return typeof value === 'string' && Object.hasOwn(CORE_CARDS, value);
+}
+
+function isCellCompositeConfig(value: unknown): value is CellCompositeConfig {
+  if (!isRecord(value)) return false;
+  const layouts = ['single', 'badge-br', 'badge-tr', 'split-horizontal'];
+  const overlays = [
+    'none',
+    'negation',
+    'question',
+    'past',
+    'future',
+    'plural',
+    'urgent',
+    'more',
+    'less',
+    'pain',
+  ];
+  return (
+    typeof value.layout === 'string' &&
+    layouts.includes(value.layout) &&
+    (value.secondarySrc === undefined || typeof value.secondarySrc === 'string') &&
+    (value.secondaryLabel === undefined || typeof value.secondaryLabel === 'string') &&
+    (value.overlay === undefined ||
+      (typeof value.overlay === 'string' && overlays.includes(value.overlay)))
+  );
+}
+
+function areCompositeConfigsEqual(
+  first?: CellCompositeConfig,
+  second?: CellCompositeConfig
+): boolean {
+  return (
+    first === second ||
+    (first !== undefined &&
+      second !== undefined &&
+      first.layout === second.layout &&
+      first.secondarySrc === second.secondarySrc &&
+      first.secondaryLabel === second.secondaryLabel &&
+      first.overlay === second.overlay)
+  );
 }
 
 function isShareableImagePath(value: unknown): value is string {
@@ -52,7 +95,8 @@ function isSharedBoardCard(value: unknown): value is SharedBoardCard {
     typeof value.symbolId === 'string' &&
     value.symbolId.trim() !== '' &&
     typeof value.label === 'string' &&
-    isShareableImagePath(value.imagePath)
+    isShareableImagePath(value.imagePath) &&
+    (value.composite === undefined || isCellCompositeConfig(value.composite))
   );
 }
 
@@ -87,6 +131,7 @@ export function encodeBoardShare(title: string, cards: QuickCard[]): string {
         symbolId: card.coreCardId || card.id,
         label: card.title,
         imagePath: card.imageSrc,
+        ...(card.composite ? { composite: card.composite } : {}),
       };
     }),
   };
@@ -121,6 +166,7 @@ export function decodeBoardShare(encoded: string): { title: string; cards: Quick
         actionText: card.label,
         keywords: [],
         imageSrc: card.imagePath,
+        ...(card.composite ? { composite: { ...card.composite } } : {}),
         ...(coreCardId ? { coreCardId } : {}),
       };
     }),
@@ -137,7 +183,8 @@ function isQuickCard(value: unknown): value is QuickCard {
     Array.isArray(value.keywords) &&
     value.keywords.every((keyword) => typeof keyword === 'string') &&
     (value.coreCardId === undefined || isCoreCardId(value.coreCardId)) &&
-    (value.waitSeconds === undefined || typeof value.waitSeconds === 'number')
+    (value.waitSeconds === undefined || typeof value.waitSeconds === 'number') &&
+    (value.composite === undefined || isCellCompositeConfig(value.composite))
   );
 }
 
@@ -155,7 +202,82 @@ function isSavedBoard(value: unknown): value is SavedBoard {
 }
 
 function copyCards(cards: QuickCard[]): QuickCard[] {
-  return cards.map((card) => ({ ...card, keywords: [...card.keywords] }));
+  return cards.map((card) => ({
+    ...card,
+    keywords: [...card.keywords],
+    ...(card.composite ? { composite: { ...card.composite } } : {}),
+  }));
+}
+
+function isStudioCell(value: unknown): value is StudioCell {
+  if (!isRecord(value) || !isRecord(value.style)) return false;
+  const displayModes = [
+    'symbol-text-below',
+    'symbol-text-above',
+    'symbol-only',
+    'text-only',
+  ];
+  return (
+    typeof value.id === 'string' &&
+    typeof value.symbolId === 'string' &&
+    typeof value.symbolSrc === 'string' &&
+    typeof value.caption === 'string' &&
+    typeof value.displayMode === 'string' &&
+    displayModes.includes(value.displayMode) &&
+    (value.negated === undefined || typeof value.negated === 'boolean') &&
+    (value.symbolTintColor === undefined || typeof value.symbolTintColor === 'string') &&
+    (value.composite === undefined || isCellCompositeConfig(value.composite)) &&
+    typeof value.style.borderColor === 'string' &&
+    typeof value.style.borderWidth === 'number' &&
+    Number.isFinite(value.style.borderWidth) &&
+    ['solid', 'dashed', 'dotted'].includes(String(value.style.borderStyle)) &&
+    typeof value.style.borderRadius === 'number' &&
+    Number.isFinite(value.style.borderRadius) &&
+    typeof value.style.backgroundColor === 'string'
+  );
+}
+
+function isStudioPage(value: unknown): value is StudioPage {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    (value.orientation === 'portrait' || value.orientation === 'landscape') &&
+    typeof value.background === 'string' &&
+    typeof value.columns === 'number' &&
+    [2, 3, 4, 5].includes(value.columns) &&
+    typeof value.gapPx === 'number' &&
+    Number.isFinite(value.gapPx) &&
+    (value.templateBadge === undefined || typeof value.templateBadge === 'string') &&
+    Array.isArray(value.cells) &&
+    value.cells.every(isStudioCell)
+  );
+}
+
+export function loadStudioPages(): StudioPage[] | null {
+  if (typeof window === 'undefined') {
+    throw new Error('Studio canvas pages are only available in a browser.');
+  }
+  const raw = window.localStorage.getItem(STUDIO_PAGES_STORAGE_KEY);
+  if (!raw) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error('Studio canvas data is invalid and could not be read.');
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every(isStudioPage)) {
+    throw new Error('Studio canvas data has an invalid format.');
+  }
+  return parsed;
+}
+
+export function saveStudioPages(pages: StudioPage[]): void {
+  if (typeof window === 'undefined') {
+    throw new Error('Studio canvas pages are only available in a browser.');
+  }
+  window.localStorage.setItem(STUDIO_PAGES_STORAGE_KEY, JSON.stringify(pages));
 }
 
 function readBoards(): SavedBoard[] {
@@ -306,6 +428,7 @@ export function draftMatchesSavedBoard(
         card.imageSrc === saved.imageSrc &&
         card.coreCardId === saved.coreCardId &&
         card.waitSeconds === saved.waitSeconds &&
+        areCompositeConfigsEqual(card.composite, saved.composite) &&
         card.keywords.length === saved.keywords.length &&
         card.keywords.every((keyword, keywordIndex) => keyword === saved.keywords[keywordIndex])
       );

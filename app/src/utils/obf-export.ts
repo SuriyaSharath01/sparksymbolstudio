@@ -1,4 +1,5 @@
 import type { CoreCardId } from '../data/core-cards';
+import type { CellCompositeConfig } from '../types/studio';
 
 export interface ObfExportTileInput {
   id: string;
@@ -6,6 +7,7 @@ export interface ObfExportTileInput {
   vocalization?: string;
   imageSrc?: string;
   coreCardId?: CoreCardId;
+  composite?: CellCompositeConfig;
 }
 
 export interface OpenBoardDocument {
@@ -27,6 +29,7 @@ export interface OpenBoardDocument {
     vocalization?: string;
     image_id?: string;
     action?: string;
+    spark_composite?: CellCompositeConfig;
   }[];
   images: {
     id: string;
@@ -106,6 +109,7 @@ export function buildOpenBoardJson(
         label: tile.label,
         vocalization: tile.vocalization || tile.label,
         ...(imageId ? { image_id: imageId } : {}),
+        ...(tile.composite ? { spark_composite: { ...tile.composite } } : {}),
       });
     }
     order.push(rowIds);
@@ -160,6 +164,24 @@ export interface ParsedOpenBoardResult {
   tiles: ObfExportTileInput[];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isCellCompositeConfig(value: unknown): value is CellCompositeConfig {
+  if (!isRecord(value)) return false;
+  const config = value;
+  return (
+    typeof config.layout === 'string' &&
+    ['single', 'badge-br', 'badge-tr', 'split-horizontal'].includes(config.layout) &&
+    (config.secondarySrc === undefined || typeof config.secondarySrc === 'string') &&
+    (config.secondaryLabel === undefined || typeof config.secondaryLabel === 'string') &&
+    (config.overlay === undefined ||
+      (typeof config.overlay === 'string' &&
+        ['none', 'negation', 'question', 'past', 'future', 'plural', 'urgent', 'more', 'less', 'pain'].includes(config.overlay)))
+  );
+}
+
 export async function parseOpenBoardFile(file: File): Promise<ParsedOpenBoardResult> {
   const text = await file.text();
   const data = JSON.parse(text) as {
@@ -172,6 +194,7 @@ export async function parseOpenBoardFile(file: File): Promise<ParsedOpenBoardRes
       label?: string;
       vocalization?: string;
       image_id?: string;
+      spark_composite?: unknown;
     }[];
     images?: {
       id: string;
@@ -218,6 +241,9 @@ export async function parseOpenBoardFile(file: File): Promise<ParsedOpenBoardRes
       label,
       vocalization: (btn.vocalization || label).trim(),
       imageSrc: resolvedSrc,
+      ...(isCellCompositeConfig(btn.spark_composite)
+        ? { composite: { ...btn.spark_composite } }
+        : {}),
     };
   });
 

@@ -2,12 +2,16 @@ import { SymbolPointPopover, findSymbolMatches, type PointPopoverSymbol } from "
 import React, { useEffect, useRef, useState } from "react";
 import { usePersona } from "../context/PersonaContext";
 import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus, Mic } from "lucide-react";
+import type { CellCompositeConfig } from "../types/studio";
+import { SparkCompositeSymbol } from "./common/SparkCompositeSymbol";
+import type { SymbolTheme } from "./common/SparkSymbol";
 
 export interface StripSymbolItem {
   id: string;
   label: string;
   imageSrc: string;
   imageAlt?: string;
+  composite?: CellCompositeConfig;
 }
 
 interface WidgitSentenceStripProps {
@@ -19,6 +23,7 @@ interface WidgitSentenceStripProps {
   title?: string;
   symbols?: PointPopoverSymbol[];
   onSwapSymbol?: (index: number, symbol: PointPopoverSymbol) => void;
+  symbolTheme?: SymbolTheme;
 }
 
 interface SpeechRecognitionResultLike {
@@ -62,7 +67,7 @@ const DESCRIPTORS = new Set(["happy", "sad", "tired", "hungry", "thirsty", "hot"
 const ABSTRACT_STRIP_WORDS = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "for", "with", "is", "are", "was", "were", "by", "from"]);
 const SOCIAL_WORDS = new Set(["please", "thank", "thanks", "hello", "hi", "bye", "goodbye", "yes", "no", "what", "where", "when", "who", "why", "how"]);
 
-export function formatCleanSymbolLabel(rawLabel: string): string {
+function formatCleanSymbolLabel(rawLabel: string): string {
   const cleanedRaw = rawLabel.replace(/_/g, " ").replace(/\s+/g, " ").trim();
   const commaParts = cleanedRaw.split(",").map((p) => p.trim()).filter(Boolean);
   if (commaParts.length >= 2) {
@@ -107,6 +112,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   onAddSymbol,
   symbols = [],
   onSwapSymbol,
+  symbolTheme = "color",
   onClearAll,
   title = "Communication Sentence Strip",
 }) => {
@@ -283,7 +289,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             type="button"
             onClick={() => setFitzgeraldEnabled((prev) => !prev)}
             title="Toggle Fitzgerald Key word-type colour coding"
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
               fitzgeraldEnabled
                 ? "border-amber-400 bg-amber-50 text-amber-950"
                 : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
@@ -296,7 +302,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             type="button"
             onClick={() => setIsUppercase((prev) => !prev)}
             title="Toggle uppercase or standard labels"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
           >
             <CaseSensitive className="h-4 w-4 text-slate-600" />
             <span>{isUppercase ? "ABC" : "Abc"}</span>
@@ -306,7 +312,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             onClick={onRemoveLast}
             disabled={items.length === 0}
             title="Remove last symbol"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Delete className="h-4 w-4 text-amber-600" />
             <span>Backspace</span>
@@ -316,7 +322,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             onClick={onClearAll}
             disabled={items.length === 0}
             title="Clear sentence strip"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-rose-400 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:border-rose-400 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RotateCcw className="h-4 w-4 text-rose-600" />
             <span>Clear</span>
@@ -325,7 +331,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             type="button"
             onClick={handleReadAloud}
             disabled={items.length === 0}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`inline-flex min-h-12 min-w-12 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
               isSpeaking ? "bg-emerald-600 ring-2 ring-emerald-300" : "bg-[#D45A1A] hover:bg-[#b84a12]"
             }`}
           >
@@ -369,11 +375,11 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
               onChange={(e) => setPhraseInput(e.target.value)}
               placeholder="Type words to auto-build symbols (e.g. want tea)..."
               aria-label="Type words to build symbols"
-              className="h-8 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
+              className="min-h-12 min-w-12 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
-              className="inline-flex h-8 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800"
+              className="inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white transition hover:bg-slate-800"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Phrase</span>
@@ -388,7 +394,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                   : "Voice capture is not supported in this browser"
               }
               aria-label="Voice capture"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-12 min-w-12 items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Mic className="h-3.5 w-3.5" />
               <span>Voice</span>
@@ -480,16 +486,31 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                   title={onRemoveAt ? `Tap symbol to remove "${cleanLabel}"` : cleanLabel}
                   className="flex h-16 w-full cursor-pointer items-center justify-center overflow-hidden focus:outline-none sm:h-20"
                 >
-                  <img
-                    src={resolveStripSrc(item.imageSrc)}
-                    alt={item.imageAlt || cleanLabel}
-                    className="max-h-full max-w-full object-contain"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = "/symbols/spark-core/help.svg";
-                      e.currentTarget.style.opacity = "0.55";
-                    }}
-                  />
+                  {item.composite &&
+                  (item.composite.secondarySrc ||
+                    (item.composite.overlay && item.composite.overlay !== "none")) ? (
+                    <SparkCompositeSymbol
+                      primarySrc={resolveStripSrc(item.imageSrc)}
+                      alt={item.imageAlt || cleanLabel}
+                      secondarySrc={item.composite.secondarySrc}
+                      secondaryAlt={item.composite.secondaryLabel}
+                      layout={item.composite.layout}
+                      overlay={item.composite.overlay}
+                      theme={symbolTheme}
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <img
+                      src={resolveStripSrc(item.imageSrc)}
+                      alt={item.imageAlt || cleanLabel}
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "/symbols/spark-core/help.svg";
+                        e.currentTarget.style.opacity = "0.55";
+                      }}
+                    />
+                  )}
                 </button>
                 {onSwapSymbol && altCount > 0 ? (
                   <div className="mt-1.5 flex w-full items-center justify-center border-t border-slate-200 pt-1">

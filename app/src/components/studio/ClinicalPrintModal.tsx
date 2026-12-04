@@ -104,7 +104,7 @@ export function ClinicalPrintModal({
             type="button"
             onClick={onClose}
             aria-label="Close print options"
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="min-h-12 min-w-12 rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-4 w-4" />
           </button>
@@ -117,7 +117,7 @@ export function ClinicalPrintModal({
           id="clinical-print-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className="mt-1.5 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
+          className="mt-1.5 h-12 w-full rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
         />
 
         <fieldset className="mt-4 space-y-2">
@@ -127,7 +127,7 @@ export function ClinicalPrintModal({
           {PRINT_FORMATS.map((option) => (
             <label
               key={option.id}
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
+              className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
                 format === option.id
                   ? 'border-orange-400 bg-orange-50/70'
                   : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
@@ -139,7 +139,7 @@ export function ClinicalPrintModal({
                 value={option.id}
                 checked={format === option.id}
                 onChange={() => handleSelectFormat(option.id)}
-                className="mt-0.5 accent-orange-600"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-orange-600"
               />
               <span>
                 <span className="block text-sm font-bold text-slate-900">{option.title}</span>
@@ -243,7 +243,7 @@ export function ClinicalPrintModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+            className="min-h-12 min-w-12 rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
           >
             Cancel
           </button>
@@ -257,7 +257,7 @@ export function ClinicalPrintModal({
                 format === 'hospital-passport' ? passportData : undefined
               )
             }
-            className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#c85a1e] transition"
+            className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl bg-[#E36C2B] px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-[#c85a1e] transition"
           >
             <Printer className="h-4 w-4" />
             <span>Print Sheet Now</span>

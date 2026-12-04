@@ -1,5 +1,15 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda",
-    "chat.sessionSync.enabled": true
+  "python-envs.defaultEnvManager": "ms-python.python:conda",
+  "python-envs.defaultPackageManager": "ms-python.python:conda",
+  "chat.sessionSync.enabled": true,
+  "search.exclude": {
+    "**/public/symbols/**": true,
+    "**/public/concept-graph.json": true,
+    "**/public/openmoji-index.json": true,
+    "**/src/data/spark-core-250.json": true,
+    "**/src/data/healthicons-manifest.json": true,
+    "**/src/data/openmoji-manifest.json": true
+  },
+  "chat.tools.compressOutput.enabled": true,
+  "github.copilot.chat.agent.autoFix": false
 }

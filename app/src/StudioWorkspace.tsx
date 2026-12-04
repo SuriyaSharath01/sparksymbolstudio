@@ -325,22 +325,6 @@ function SymbolTileVisual({
       }
     };
   }, [src]);
-  if (coreCardId && CORE_CARDS[coreCardId]) {
-    return (
-      <div className={`flex items-center justify-center ${sizeClass}`}>
-        <CardVisual card={CORE_CARDS[coreCardId]} />
-      </div>
-    );
-  }
-  if (!src || broken) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-1.5 text-center text-[11px] font-extrabold uppercase text-slate-700 ${sizeClass}`}
-      >
-        {label}
-      </div>
-    );
-  }
   if (
     resolvedSrc &&
     composite &&
@@ -356,6 +340,22 @@ function SymbolTileVisual({
         overlay={composite.overlay}
         className={sizeClass}
       />
+    );
+  }
+  if (coreCardId && CORE_CARDS[coreCardId]) {
+    return (
+      <div className={`flex items-center justify-center ${sizeClass}`}>
+        <CardVisual card={CORE_CARDS[coreCardId]} />
+      </div>
+    );
+  }
+  if (!src || broken) {
+    return (
+      <div
+        className={`flex items-center justify-center rounded-lg border border-slate-200 bg-slate-100 px-1.5 text-center text-[11px] font-extrabold uppercase text-slate-700 ${sizeClass}`}
+      >
+        {label}
+      </div>
     );
   }
   return (
@@ -668,10 +668,14 @@ function StudioWorkspace() {
   };
   const [selectedPresetKey, setSelectedPresetKey] = useState<string>('shops');
   const [sentenceStripItems, setSentenceStripItems] = useState<StripSymbolItem[]>([]);
-  const appendSymbolToStrip = (label: string, imageSrc: string) => {
+  const appendSymbolToStrip = (
+    label: string,
+    imageSrc: string,
+    composite?: CellCompositeConfig
+  ) => {
     setSentenceStripItems((prev) => [
       ...prev,
-      { id: `${label}-${Date.now()}-${prev.length}`, label, imageSrc },
+      { id: `${label}-${Date.now()}-${prev.length}`, label, imageSrc, composite },
     ]);
   };
   const [boardTitle, setBoardTitle] = useState<string>(() => {
@@ -1092,6 +1096,7 @@ function StudioWorkspace() {
           actionText: t.vocalization || t.label,
           keywords: [t.label.toLowerCase()],
           imageSrc: t.imageSrc || '',
+          composite: t.composite,
         }))
       );
       setActiveTab('templates');
@@ -1236,6 +1241,7 @@ function StudioWorkspace() {
             vocalization: c.actionText,
             imageSrc: c.imageSrc,
             coreCardId: c.coreCardId,
+            composite: c.composite,
           }))
         : activePreset.steps.map((s) => ({
             id: s.id,
@@ -1289,6 +1295,7 @@ function StudioWorkspace() {
         title: item.label,
         subtitle: `Symbol ${i + 1}`,
         imageSrc: item.imageSrc,
+        composite: item.composite,
       }));
     }
     return activePreset.steps.map((s, idx) => ({

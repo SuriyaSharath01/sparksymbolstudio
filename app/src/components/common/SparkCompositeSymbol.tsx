@@ -57,7 +57,7 @@ export const SparkCompositeSymbol: React.FC<SparkCompositeSymbolProps> = ({
     <span
       role="img"
       aria-label={ariaLabel}
-      className={`relative inline-flex items-center justify-center select-none ${className}`}
+      className={`spark-composite-symbol relative inline-flex items-center justify-center select-none ${className}`}
     >
       {!hasSecondary ? (
         <SparkSymbol

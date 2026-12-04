@@ -1,4 +1,5 @@
 import { CORE_CARDS, type CoreCardId } from './core-cards';
+import type { CellCompositeConfig } from '../types/studio';
 
 export type ResourceTemplateId = 'now_next_then' | 'choice_grid' | 'routine_strip' | 'flashcards';
 
@@ -10,6 +11,7 @@ export interface QuickCard {
   imageSrc: string;
   coreCardId?: CoreCardId;
   waitSeconds?: number;
+  composite?: CellCompositeConfig;
 }
 
 export interface SupportPackItem {

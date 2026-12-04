@@ -3,6 +3,7 @@ import { WidgitSentenceStrip, type StripSymbolItem } from '../WidgitSentenceStri
 import { TemplateGrid, type TemplatePillAction } from '../TemplateGrid';
 import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from '../../utils/remoteSymbolSearch';
 import type { SymbolAsset } from '../../types/symbols';
+import type { CellCompositeConfig } from '../../types/studio';
 
 export interface BoardTileItem<TCoreId extends string = string> {
   id: string;
@@ -11,6 +12,7 @@ export interface BoardTileItem<TCoreId extends string = string> {
   keywords?: string[];
   imageSrc?: string;
   coreCardId?: TCoreId;
+  composite?: CellCompositeConfig;
 }
 
 export interface SymbolCatalogItem {
@@ -65,6 +67,7 @@ export interface CustomBoardWorkspaceProps<
     alt: string;
     label: string;
     coreCardId?: TCoreId;
+    composite?: CellCompositeConfig;
     sizeClass?: string;
   }) => React.ReactNode;
   renderCloseIcon?: () => React.ReactNode;
@@ -439,6 +442,7 @@ export function CustomBoardWorkspace<
                       alt: tile.title,
                       label: tile.title,
                       coreCardId: tile.coreCardId as TCoreId,
+                      composite: tile.composite,
                       sizeClass: visualSizeClass,
                     })}
                   </div>

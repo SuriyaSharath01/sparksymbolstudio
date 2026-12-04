@@ -49,7 +49,7 @@ import {
   type CompositeLayout,
   type SymbolOverlay,
 } from '../../utils/symbolComposite';
-import { buildKioskQrUrl, generateQrDataUrl } from '../../utils/qrBridge';
+import { buildKioskQrUrl, generateQrDataUrl, type QrBridgeCard } from '../../utils/qrBridge';
 
 interface Props {
   symbols: MulberrySymbol[];
@@ -319,7 +319,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   // Build Zero-PII QR-Bridge payload & offline QR DataURL
   const qrBridgeUrl = useMemo(() => {
     const seen = new Set<string>();
-    const keyCards: { w: string; s?: string }[] = [];
+    const keyCards: QrBridgeCard[] = [];
     for (const p of paragraphs) {
       for (const tok of p.tokens) {
         if (!tok.svgPath || tok.isRedactedToken) continue;
@@ -327,7 +327,14 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         const dedupeKey = label.toLowerCase();
         if (!label || seen.has(dedupeKey)) continue;
         seen.add(dedupeKey);
-        keyCards.push({ w: label, s: tok.svgPath });
+        keyCards.push({
+          w: label,
+          s: tok.svgPath,
+          secondarySrc: tok.secondarySrc,
+          secondaryLabel: tok.secondaryLabel,
+          layout: tok.compositeLayout,
+          overlay: tok.overlay,
+        });
       }
     }
 

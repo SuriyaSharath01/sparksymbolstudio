@@ -8,6 +8,7 @@ import {
 } from '../../data/studioTemplates';
 import type { CommunicationPassport } from '../../types/passport';
 import type { StudioCell, StudioPage } from '../../types/studio';
+import { loadStudioPages, saveStudioPages } from '../../utils/boardStorage';
 import { StudioCellCard } from './StudioCellCard';
 import { CellInspector } from './CellInspector';
 import { LiveTalkerOverlay } from './LiveTalkerOverlay';
@@ -57,26 +58,52 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
         },
       };
     });
-  }, [symbols]);
+  }, []);
 
-  const [pages, setPages] = useState<StudioPage[]>(() => [
-    {
-      id: 'studio-page-1',
-      title: 'Personalised Visual Communication Grid',
-      orientation: 'landscape',
-      background: activePassport?.profile.requiresLowArousal ? '#FAFAF5' : '#FFFFFF',
-      columns: 3,
-      gapPx: 16,
-      cells: initialCells,
-    },
-  ]);
+  const [initialPageState] = useState(() => {
+    const defaultPages: StudioPage[] = [
+      {
+        id: 'studio-page-1',
+        title: 'Personalised Visual Communication Grid',
+        orientation: 'landscape',
+        background: activePassport?.profile.requiresLowArousal ? '#FAFAF5' : '#FFFFFF',
+        columns: 3,
+        gapPx: 16,
+        cells: initialCells,
+      },
+    ];
+    try {
+      return { pages: loadStudioPages() ?? defaultPages, error: '' };
+    } catch (error) {
+      return {
+        pages: defaultPages,
+        error: error instanceof Error ? error.message : 'Could not restore the studio canvas.',
+      };
+    }
+  });
+  const [pages, setPages] = useState<StudioPage[]>(initialPageState.pages);
+  const [storageError, setStorageError] = useState(initialPageState.error);
   const [activePageIndex, setActivePageIndex] = useState<number>(0);
 
-  const page = pages[activePageIndex] || pages[0];
+  const storedPage = pages[activePageIndex] || pages[0];
+  const page =
+    activePassport?.profile.requiresLowArousal && storedPage.background !== '#FAFAF5'
+      ? { ...storedPage, background: '#FAFAF5' }
+      : storedPage;
+
+  const commitPages = (nextPages: StudioPage[]) => {
+    setPages(nextPages);
+    try {
+      saveStudioPages(nextPages);
+      setStorageError('');
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Could not save the studio canvas.');
+    }
+  };
 
   const updateActivePage = (updater: (prev: StudioPage) => StudioPage) => {
-    setPages((prevPages) =>
-      prevPages.map((p, idx) => (idx === activePageIndex ? updater(p) : p))
+    commitPages(
+      pages.map((p, idx) => (idx === activePageIndex ? updater(p) : p))
     );
   };
 
@@ -108,14 +135,6 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
       document.body.classList.remove('font-dyslexic');
     };
   }, [dyslexicFont]);
-
-  useEffect(() => {
-    if (!activePassport) return;
-    updateActivePage((prev) => ({
-      ...prev,
-      background: activePassport.profile.requiresLowArousal ? '#FAFAF5' : prev.background,
-    }));
-  }, [activePassport]);
 
   const selectedCell = useMemo(
     () => page.cells.find((c) => c.id === selectedCellId) || null,
@@ -243,7 +262,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
       gapPx: 16,
       cells: [],
     };
-    setPages((prev) => [...prev, newPage]);
+    commitPages([...pages, newPage]);
     setActivePageIndex(pages.length);
     setSelectedCellId(null);
   };
@@ -259,13 +278,13 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
         style: { ...c.style },
       })),
     };
-    setPages((prev) => [...prev, cloned]);
+    commitPages([...pages, cloned]);
     setActivePageIndex(pages.length);
   };
 
   const handleDeletePage = (idx: number) => {
     if (pages.length <= 1) return;
-    setPages((prev) => prev.filter((_, i) => i !== idx));
+    commitPages(pages.filter((_, i) => i !== idx));
     setActivePageIndex((prevIdx) => Math.max(0, prevIdx >= idx ? prevIdx - 1 : prevIdx));
   };
 
@@ -282,6 +301,11 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
 
   return (
     <section className="space-y-4">
+      {storageError && (
+        <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">
+          {storageError}
+        </p>
+      )}
       {/* Multi-Page Document Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs print:hidden">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -377,8 +401,9 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
             onChange={(e) =>
               updateActivePage((p) => ({ ...p, background: e.target.value }))
             }
+            disabled={activePassport?.profile.requiresLowArousal}
             aria-label="Page background tint"
-            className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-800"
+            className="min-h-12 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {PAGE_TINTS.map((t) => (
               <option key={t.value} value={t.value}>
@@ -617,6 +642,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
           <div className="sticky top-4 h-fit w-80 max-w-full print:hidden">
             <CellInspector
               cell={selectedCell}
+              symbols={symbols}
               onUpdate={(patch) => {
                 if (selectedCell) updateCell(selectedCell.id, patch);
               }}

@@ -56,16 +56,16 @@ export const COMPOSITE_QUALIFIER_PRESETS: {
   src: string;
 }[] = [
   { id: 'none', label: 'None', src: '' },
-  { id: 'help', label: 'Help', src: '/symbols/spark_help.svg' },
-  { id: 'calm', label: 'Calm', src: '/symbols/spark_calm.svg' },
-  { id: 'loud', label: 'Loud', src: '/symbols/spark_ear_defenders.svg' },
-  { id: 'meds', label: 'Meds', src: '/symbols/spark_medication_round.svg' },
-  { id: 'stop', label: 'Stop', src: '/symbols/stop_sign.svg' },
-  { id: 'time', label: 'Time', src: '/symbols/clock.svg' },
-  { id: 'water', label: 'Water', src: '/symbols/water.svg' },
-  { id: 'home', label: 'Home', src: '/symbols/house.svg' },
-  { id: 'hospital', label: 'Hospital', src: '/symbols/healthicons/places/hospital.svg' },
-  { id: 'choice', label: 'Choice', src: '/symbols/spark_consent_choice.svg' },
+  { id: 'help', label: 'Help', src: '/symbols/spark-core/help.svg' },
+  { id: 'calm', label: 'Calm', src: '/symbols/spark-core/calm.svg' },
+  { id: 'loud', label: 'Loud', src: '/symbols/spark-core/ear_defenders.webp' },
+  { id: 'meds', label: 'Meds', src: '/symbols/spark-core/medicine.webp' },
+  { id: 'stop', label: 'Stop', src: '/symbols/spark-core/stop.webp' },
+  { id: 'time', label: 'Time', src: '/symbols/spark-core/time.svg' },
+  { id: 'water', label: 'Water', src: '/symbols/spark-core/water.webp' },
+  { id: 'home', label: 'Home', src: '/symbols/spark-core/home.svg' },
+  { id: 'hospital', label: 'Hospital', src: '/symbols/spark-core/hospital.webp' },
+  { id: 'choice', label: 'Choice', src: '/symbols/spark-core/choice.webp' },
 ];
 
 export function resolvePersonaAssetSrc(
