@@ -2,23 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpen,
-  Building2,
   CheckCircle2,
-  Clock,
-  Compass,
   Eye,
   FileText,
-  GraduationCap,
-  Heart,
-  Layers,
   LayoutGrid,
+  Lock,
   Printer,
   Scissors,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
-  Users,
   Volume2,
   Play,
 } from 'lucide-react';
@@ -112,89 +104,55 @@ const IMPACT_STATS = [
   { value: '60s', label: 'From Idea to Laminated A4', sub: 'Wall sheets, lanyards & 5cm PECS' },
 ];
 
-const SECTOR_CARDS = [
+const ROLE_PROFILES = [
   {
-    icon: Building2,
-    badge: 'Care & Support',
-    title: 'Adult Social Care & CQC',
-    desc: 'Person-centred Now/Next boards, mealtime choices, and built-in CQC Reg 9 / 3-month review footers.',
-    subLinks: [
-      { label: 'Launch Morning Routine', to: '/studio?sentence=Wash%20hands%20drink%20tea' },
-      { label: 'Calm Space Check-In', to: '/calm' },
-      { label: 'Adult Social Care Guide', to: '/sectors/adult-social-care' },
-    ],
+    id: 'manager',
+    role: 'Care Manager',
+    badge: 'Adult Social Care & CQC',
+    headline: 'Generate CQC Regulation 9 evidence and Hospital Passports in 60 seconds.',
+    detail: 'Every A4 board prints with a 3-month review footer, zero resident PII stored in the cloud, and instant CSV audit exports.',
+    artifacts: ['Morning & Mealtime A4 Boards', '1-Page Hospital Grab Sheet + QR'],
+    launchLabel: 'Launch Shift Board',
+    launchTo: '/studio?sentence=Wash%20hands%20drink%20tea',
+    guideLabel: 'Adult Social Care Guide',
+    guideTo: '/sectors/adult-social-care',
   },
   {
-    icon: Stethoscope,
-    badge: 'Healthcare',
-    title: 'NHS & Acute Hospitals',
-    desc: 'Accessible Information Standard (AIS) triage cards, A&E communication passports, and keyring lanyards.',
-    subLinks: [
-      { label: 'Launch Hospital Pack', to: '/studio?sentence=Go%20hospital%20nurse%20safe' },
-      { label: 'Touch-to-Speak Kiosk', to: '/kiosk' },
-      { label: 'NHS & Health Guide', to: '/sectors/nhs-health' },
-    ],
+    id: 'salt',
+    role: 'Speech & Language (SALT)',
+    badge: 'NHS & Acute Clinics',
+    headline: 'Build Fitzgerald Key sentence strips, Hospital Passports, and multilingual A&E talkers.',
+    detail: 'Deploy high-contrast 6-tile Kiosk boards (EN, PL, RO, PA) and pocket lanyard keyrings without waiting on IT software installs.',
+    artifacts: ['Paramedic Scan-to-Talk Kiosk', 'Pocket Lanyard Keyring Cards'],
+    launchLabel: 'Open Live Kiosk Talker',
+    launchTo: '/kiosk',
+    guideLabel: 'NHS & Health Guide',
+    guideTo: '/sectors/nhs-health',
   },
   {
-    icon: GraduationCap,
-    badge: 'Education',
-    title: 'SEND, Primary & Early Years',
-    desc: 'Visual timetables, Colourful Semantics, Tier 2/3 vocabulary mats, and dual-language EAL support.',
-    subLinks: [
-      { label: 'Open Symbol Writer A4', to: '/studio?tab=easyread' },
-      { label: 'Browse Classroom Packs', to: '/resources' },
-      { label: 'Education Sector Guide', to: '/sectors/send-education' },
-    ],
+    id: 'senco',
+    role: 'SENCO & Teachers',
+    badge: 'SEND, Primary & Early Years',
+    headline: 'Create Easy Read worksheets, Now & Next strips, and 5cm PECS tiles with zero symbol caps.',
+    detail: 'Type plain English in Symbol Writer A4 and watch consistent symbols attach above every word with OpenDyslexic font support.',
+    artifacts: ['Symbol Writer A4 Sheets', '5cm × 5cm PECS / Velcro Tiles'],
+    launchLabel: 'Open Symbol Writer A4',
+    launchTo: '/studio?tab=easyread',
+    guideLabel: 'Education Sector Guide',
+    guideTo: '/sectors/send-education',
   },
   {
-    icon: Users,
+    id: 'family',
+    role: 'Families & Carers',
     badge: 'Home & Outings',
-    title: 'Families & Carers',
-    desc: 'Consistent visual routines from home to school or hospital—working offline on any iPad or phone.',
-    subLinks: [
-      { label: 'Build a Now & Next Strip', to: '/studio?sentence=Wait%20quiet%20listen%20help' },
-      { label: 'Try Non-Reader Test', to: '/about-symbols#non-reader-test' },
-      { label: 'Families & Carers Guide', to: '/sectors/families-carers' },
-    ],
+    headline: 'Use the exact same clear symbols at home as in school or care—offline on any iPad.',
+    detail: 'No subscriptions, no watermarks, and portable Open Board Format (.obf) files saved straight onto your own device.',
+    artifacts: ['Home Choice & Routine Grid', 'Outing & Appointment Prep Strip'],
+    launchLabel: 'Start Building at Home',
+    launchTo: '/studio?sentence=I%20want%20cup%20tea',
+    guideLabel: 'Families & Carers Guide',
+    guideTo: '/sectors/families-carers',
   },
-];
-
-const SYMBOL_METHODS = [
-  {
-    step: '01',
-    title: 'Key Symbols',
-    desc: '1–2 clear symbols per concept for door signage, flashcards, and quick clinic prompts.',
-  },
-  {
-    step: '02',
-    title: 'Symbol Highlights',
-    desc: '3–6 headline symbols summarising a display board, leaflet, or care notice at a glance.',
-  },
-  {
-    step: '03',
-    title: 'Symbol Summaries',
-    desc: 'Up to four plain-English symbol sentences explaining formal letters or consent forms.',
-  },
-  {
-    step: '04',
-    title: 'Fully Symbolised',
-    desc: 'Every information-carrying word paired with a consistent symbol—built live in Symbol Writer A4.',
-  },
-];
-
-const SYMBOL_FRIENDLY_STEPS = [
-  { num: '01', title: 'Define', desc: 'Establish communication needs across residents, patients, or pupils.' },
-  { num: '02', title: 'Create', desc: 'Build consistent A4 boards, lanyards, and Easy Read sheets in minutes.' },
-  { num: '03', title: 'Onboard', desc: 'Equip every shift worker and teacher with zero-install browser access.' },
-  { num: '04', title: 'Embed', desc: 'Deploy printed wall sheets alongside scannable QR live talkers.' },
-  { num: '05', title: 'Embrace', desc: 'Review every 3 months with built-in CQC Reg 9 & NHS AIS evidence.' },
-];
-
-const WHY_SYMBOLS_WORK = [
-  { icon: Clock, title: 'Permanent, Not Fleeting', desc: 'Spoken words vanish the second they are said; symbols stay visible for processing.' },
-  { icon: Heart, title: 'Lowers Anxiety & Distress', desc: 'Predictable visual transitions calm sensory overload before escalation starts.' },
-  { icon: Eye, title: 'Zero Unwanted Clutter', desc: 'Unlike busy photographs, symbols isolate a single clear meaning without tone.' },
-  { icon: Compass, title: 'Builds Real Independence', desc: 'Empowers people to make genuine choices and navigate rooms or appointments.' },
 ];
 
 function classifyTone(word: string): string {
@@ -219,6 +177,7 @@ export const LandingPage: React.FC = () => {
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
   const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
   const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
+  const [selectedRole, setSelectedRole] = useState<string>('manager');
   const [breezeChunk, setBreezeChunk] = useState<number>(0);
 
   useEffect(() => {
@@ -863,182 +822,151 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. HOVER-INTERACTIVE SECTOR GATEWAYS (Every Page Reachable from Entrance) */}
-      <section className="py-20 bg-white border-b border-slate-200 px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      {/* 3. INTERACTIVE ROLE PICKER (Personalised Fast-Track Without Brochure Clutter) */}
+      <section className="py-16 bg-white border-b border-slate-200 px-6">
+        <div className="mx-auto max-w-5xl space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-2">
-                01 · Built For Every Setting
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
+                Tailored To Your Role
               </p>
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
-                Choose your setting. Jump straight to your tools.
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+                One studio. Built for how you work.
               </h2>
             </div>
-            <Link
-              to="/about-symbols"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#D45A1A] hover:underline"
-            >
-              <span>Why symbols work</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+
+            <div role="tablist" aria-label="Choose your role" className="flex flex-wrap gap-2">
+              {ROLE_PROFILES.map((item) => {
+                const active = selectedRole === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedRole(item.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                      active
+                        ? 'bg-slate-950 text-white shadow-sm'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-white'
+                    }`}
+                  >
+                    {item.role}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {SECTOR_CARDS.map((sector) => {
-              const Icon = sector.icon;
-              return (
-                <div
-                  key={sector.title}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#E36C2B] hover:bg-white hover:shadow-xl"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-400 transition group-hover:bg-[#E36C2B] group-hover:text-white">
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#B84710]">
-                        {sector.badge}
-                      </span>
+          {(() => {
+            const current = ROLE_PROFILES.find((r) => r.id === selectedRole) || ROLE_PROFILES[0];
+            return (
+              <div className="rounded-3xl border border-slate-200 bg-slate-50/80 p-6 sm:p-9 shadow-2xs transition-all">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-7 space-y-3">
+                    <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B84710]">
+                      {current.badge}
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-black text-slate-950 leading-snug">
+                      {current.headline}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{current.detail}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {current.artifacts.map((art) => (
+                        <span
+                          key={art}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                          <span>{art}</span>
+                        </span>
+                      ))}
                     </div>
-                    <h3 className="text-lg font-black text-slate-950 mb-2">{sector.title}</h3>
-                    <p className="text-xs leading-relaxed text-slate-600">{sector.desc}</p>
                   </div>
 
-                  {/* Direct Sub-Links to Page 2, 3, 4 */}
-                  <div className="mt-6 space-y-1.5 border-t border-slate-200 pt-4">
-                    {sector.subLinks.map((sub) => (
-                      <Link
-                        key={sub.label}
-                        to={sub.to}
-                        className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-orange-50 hover:text-[#D45A1A]"
-                      >
-                        <span>{sub.label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 opacity-60" />
-                      </Link>
-                    ))}
+                  <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3">
+                    <Link
+                      to={current.launchTo}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#c85a1e] transition"
+                    >
+                      <span>{current.launchLabel}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      to={current.guideTo}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-slate-800 hover:bg-slate-100 transition"
+                    >
+                      <span>{current.guideLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+              </div>
+            );
+          })()}
 
-      {/* 3. CLINICAL EVIDENCE: 4 METHODS OF SYMBOLISING + WHY SYMBOLS WORK */}
-      <section className="py-20 bg-slate-50 border-b border-slate-200 px-6">
-        <div className="mx-auto max-w-7xl space-y-16">
-          <div>
-            <div className="max-w-2xl mb-10">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-2">
-                02 · Good Symbol Content Standard
-              </p>
-              <h2 className="text-3xl font-black tracking-tight text-slate-950 mb-3">
-                Four clinical levels of symbol support—built into one studio
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600">
-                Match the right level of visual support to the reader—from single key symbols on
-                signage to fully symbolised Easy Read care plans.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {SYMBOL_METHODS.map((m) => (
-                <div
-                  key={m.step}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
-                >
-                  <span className="text-xs font-black tracking-widest text-[#D45A1A]">{m.step}</span>
-                  <h3 className="mt-2 text-base font-extrabold text-slate-950">{m.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600">{m.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {WHY_SYMBOLS_WORK.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-white p-5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#D45A1A]">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h4 className="text-sm font-extrabold text-slate-900">{item.title}</h4>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. 5-STEP SYMBOL-FRIENDLY ORGANISATION FRAMEWORK (Dark Editorial Band) */}
-      <section className="py-20 bg-[#0B0D11] text-white px-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-2">
-                03 · Symbol-Friendly Organisation Pathway
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Five steps to embed accessible communication across your service
-              </h2>
-            </div>
+          {/* 4. MINIMALIST 3-PILL TRUST ANCHOR */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
             <Link
               to="/trust"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-amber-300 transition hover:bg-white/10"
+              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 hover:border-amber-400 transition"
             >
-              <ShieldCheck className="h-4 w-4" />
-              <span>Read Governance &amp; DPIA Hub</span>
+              <Lock className="h-4 w-4 text-emerald-600 shrink-0" />
+              <div>
+                <div className="text-xs font-black text-slate-950">Zero-PII Local Storage</div>
+                <div className="text-[11px] text-slate-500">UK GDPR · No cloud resident data</div>
+              </div>
+            </Link>
+            <Link
+              to="/resources"
+              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 hover:border-amber-400 transition"
+            >
+              <Sparkles className="h-4 w-4 text-[#D45A1A] shrink-0" />
+              <div>
+                <div className="text-xs font-black text-slate-950">No 100-Symbol Caps</div>
+                <div className="text-[11px] text-slate-500">Unlimited A4 &amp; lanyard printing</div>
+              </div>
+            </Link>
+            <Link
+              to="/trust"
+              className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 hover:border-amber-400 transition"
+            >
+              <ShieldCheck className="h-4 w-4 text-sky-600 shrink-0" />
+              <div>
+                <div className="text-xs font-black text-slate-950">NHS AIS Step 6 Ready</div>
+                <div className="text-[11px] text-slate-500">CQC Reg 9 3-month review stamps</div>
+              </div>
             </Link>
           </div>
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {SYMBOL_FRIENDLY_STEPS.map((step) => (
-              <div
-                key={step.num}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-amber-400/40 hover:bg-white/[0.07]"
-              >
-                <div className="text-xs font-black tracking-widest text-amber-400">{step.num}</div>
-                <h3 className="mt-2 text-lg font-black text-white">{step.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">{step.desc}</p>
-              </div>
-            ))}
+      {/* 5. FINAL CURTAIN CTA */}
+      <section className="py-16 bg-[#0B0D11] text-white px-6">
+        <div className="mx-auto max-w-5xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-3xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 via-[#E36C2B]/10 to-transparent p-7 sm:p-9">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Ready to build your first A4 board or Hospital Passport?
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-300">
+              No sign-up wall, no per-PC software keys, and zero watermarks on your printouts.
+            </p>
           </div>
-
-          <div className="mt-14 flex flex-col sm:flex-row items-center justify-between gap-6 rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 via-[#E36C2B]/10 to-transparent p-7">
-            <div className="flex items-start gap-4">
-              <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E36C2B] text-white">
-                <Layers className="h-6 w-6" />
-              </span>
-              <div>
-                <h3 className="text-xl font-black text-white">
-                  Ready to build your first A4 board or lanyard sheet?
-                </h3>
-                <p className="mt-1 text-sm text-slate-300">
-                  No sign-up wall, no per-PC software keys, and zero watermarks on your printouts.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                to="/studio"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#c85a1e]"
-              >
-                <span>Open Staff Studio</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/about-symbols#non-reader-test"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
-              >
-                <BookOpen className="h-4 w-4 text-amber-300" />
-                <span>Try Non-Reader Test</span>
-              </Link>
-            </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              to="/studio"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:bg-[#c85a1e] transition"
+            >
+              <span>Open Staff Studio</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/trust"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition"
+            >
+              <ShieldCheck className="h-4 w-4 text-amber-300" />
+              <span>Manager DPIA Brief</span>
+            </Link>
           </div>
         </div>
       </section>

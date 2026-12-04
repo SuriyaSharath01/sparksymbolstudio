@@ -12,6 +12,9 @@ import {
   Lock,
   Printer,
   ShieldCheck,
+  Clock,
+  Compass,
+  Heart,
   Sparkles,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
@@ -184,6 +187,109 @@ export const AboutSymbolsPage: React.FC = () => {
                 <span><strong>CQC Regulation 9:</strong> Person-centred care tailored to individual communication preferences.</span>
               </li>
             </ul>
+          </div>
+        </section>
+
+        <section id="symbol-levels" className="space-y-6">
+          <div className="max-w-2xl">
+            <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
+              Good Symbol Content Standard
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+              Four clinical levels of symbol support—built into one studio
+            </h2>
+            <p className="text-sm text-slate-600 mt-1.5">
+              Match the right level of visual support to the reader—from single key symbols on signage to fully symbolised Easy Read care plans.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                step: '01',
+                title: 'Key Symbols',
+                desc: '1–2 clear symbols per concept for door signage, flashcards, and quick clinic prompts.',
+              },
+              {
+                step: '02',
+                title: 'Symbol Highlights',
+                desc: '3–6 headline symbols summarising a display board, leaflet, or care notice at a glance.',
+              },
+              {
+                step: '03',
+                title: 'Symbol Summaries',
+                desc: 'Up to four plain-English symbol sentences explaining formal letters or consent forms.',
+              },
+              {
+                step: '04',
+                title: 'Fully Symbolised',
+                desc: 'Every information-carrying word paired with a consistent symbol—built live in Symbol Writer A4.',
+              },
+            ].map((m) => (
+              <div key={m.step} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                <span className="text-xs font-black tracking-widest text-[#D45A1A]">{m.step}</span>
+                <h3 className="mt-1.5 text-base font-extrabold text-slate-950">{m.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{m.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            {[
+              { icon: Clock, title: 'Permanent, Not Fleeting', desc: 'Spoken words vanish the second they are said; symbols stay visible for processing.' },
+              { icon: Heart, title: 'Lowers Anxiety & Distress', desc: 'Predictable visual transitions calm sensory overload before escalation starts.' },
+              { icon: Eye, title: 'Zero Unwanted Clutter', desc: 'Unlike busy photographs, symbols isolate a single clear meaning without tone.' },
+              { icon: Compass, title: 'Builds Real Independence', desc: 'Empowers people to make genuine choices and navigate rooms or appointments.' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-[#D45A1A]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-extrabold text-slate-900">{item.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="organisation-pathway" className="rounded-3xl bg-[#0B0D11] text-white p-7 sm:p-9 border border-white/10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-1.5">
+                Symbol-Friendly Organisation Criteria
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                Five steps to embed accessible communication across your service
+              </h2>
+            </div>
+            <Link
+              to="/trust"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-amber-300 hover:bg-white/10 transition shrink-0"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              <span>Governance &amp; DPIA Hub</span>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            {[
+              { num: '01', title: 'Define', desc: 'Establish communication needs across residents, patients, or pupils.' },
+              { num: '02', title: 'Create', desc: 'Build consistent A4 boards, lanyards, and Easy Read sheets in minutes.' },
+              { num: '03', title: 'Onboard', desc: 'Equip every shift worker and teacher with zero-install browser access.' },
+              { num: '04', title: 'Embed', desc: 'Deploy printed wall sheets alongside scannable QR live talkers.' },
+              { num: '05', title: 'Embrace', desc: 'Review every 3 months with built-in CQC Reg 9 & NHS AIS evidence.' },
+            ].map((step) => (
+              <div key={step.num} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="text-xs font-black tracking-widest text-amber-400">{step.num}</div>
+                <h3 className="mt-1.5 text-base font-black text-white">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{step.desc}</p>
+              </div>
+            ))}
           </div>
         </section>
 
