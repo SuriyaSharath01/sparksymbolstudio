@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spark-offline-v4';
+const CACHE_NAME = 'spark-offline-v5';
 
 const FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <rect x="6" y="6" width="108" height="108" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="6 4"/>
@@ -56,8 +56,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          if (res.ok && res.headers.get('X-Spark-Gate') !== 'locked') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('/index.html'))
@@ -71,7 +73,7 @@ self.addEventListener('fetch', (event) => {
         cached ||
         fetch(request)
           .then((res) => {
-            if (res.ok || res.type === 'opaque') {
+            if ((res.ok || res.type === 'opaque') && res.headers.get('X-Spark-Gate') !== 'locked') {
               const copy = res.clone();
               caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
             }
