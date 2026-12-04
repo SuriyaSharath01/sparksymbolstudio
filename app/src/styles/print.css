@@ -132,3 +132,30 @@
     background: #ffffff !important;
   }
 }
+
+@media print {
+  .topic-print-container,
+  .topic-print-container * {
+    box-sizing: border-box !important;
+  }
+
+  .topic-print-container {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .topic-print-header,
+  .topic-print-card,
+  .topic-feelings-step,
+  .topic-eal-card,
+  .topic-glossary-table tr,
+  .topic-review-footer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .topic-print-container img,
+  .topic-print-container svg {
+    object-fit: contain !important;
+  }
+}

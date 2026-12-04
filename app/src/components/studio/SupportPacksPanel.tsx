@@ -1,9 +1,32 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronRight, Eye, FileDown, FileText, Search, Sparkles } from 'lucide-react';
 import type { CoreCardId } from '../../data/core-cards';
 import type { SupportPackItem } from '../../data/studio-presets';
 import type { MulberrySymbol } from '../../data/symbols';
+import { ClinicalPrintModal, type ClinicalPrintFormat } from './ClinicalPrintModal';
 import { SymbolizedText } from './SymbolPointPopover';
+
+const TOPIC_PRINT_FORMATS: { id: ClinicalPrintFormat; label: string }[] = [
+  { id: 'topic-vocabulary', label: 'A4 Vocabulary Mat' },
+  { id: 'topic-glossary', label: '3-Column Symbolised Glossary' },
+  { id: 'topic-feelings', label: '5-Point Feelings & Co-Regulation Strip' },
+  { id: 'topic-eal', label: 'Dual-Language EAL Card Sheet' },
+];
+
+const FALLBACK_FEELINGS_SCALE = [
+  { level: 1, label: 'Settled', prompt: 'I feel settled.', supportPrompt: 'Keep things steady.', symbolSrc: '/symbols/spark-core/yes.svg' },
+  { level: 2, label: 'A little unsure', prompt: 'I feel a little unsure.', supportPrompt: 'Offer a simple choice.', symbolSrc: '/symbols/spark-core/help.svg' },
+  { level: 3, label: 'Worried', prompt: 'I feel worried.', supportPrompt: 'Pause and explain what happens next.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+  { level: 4, label: 'Overwhelmed', prompt: 'This feels too much.', supportPrompt: 'Reduce demands and offer a quiet space.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+  { level: 5, label: 'Need help now', prompt: 'I need help now.', supportPrompt: 'Stay nearby and offer support.', symbolSrc: '/symbols/spark-core/help.svg' },
+];
+
+function getTranslatedLabel(pack: SupportPackItem, languageCode: string, label: string) {
+  if (languageCode === 'en') return label;
+  const translation = pack.ealTranslations?.find((item) => item.langCode === languageCode);
+  return translation?.labels[label.trim().toLowerCase()] ?? label;
+}
 
 export interface SupportPacksPanelProps {
   packs: SupportPackItem[];
@@ -22,8 +45,21 @@ export function SupportPacksPanel({ packs, symbols, onLoadSupportPack, renderTil
   const [selectedArea, setSelectedArea] = useState<'all' | SupportPackItem['area']>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [symbolSupportOn, setSymbolSupportOn] = useState(true);
+  const [selectedFormat, setSelectedFormat] = useState<ClinicalPrintFormat>('topic-vocabulary');
+  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [printPack, setPrintPack] = useState<SupportPackItem | null>(null);
+  const [showPrintModal, setShowPrintModal] = useState(false);
+  const [printJob, setPrintJob] = useState<{
+    pack: SupportPackItem;
+    format: ClinicalPrintFormat;
+    title: string;
+  } | null>(null);
 
   const areas = useMemo(() => [...new Set(packs.map((p) => p.area))], [packs]);
+  const ealLanguages = useMemo(
+    () => packs.find((pack) => pack.ealTranslations?.length)?.ealTranslations ?? [],
+    [packs]
+  );
   const areaCounts = useMemo(() => {
     const map = new Map<SupportPackItem['area'], number>();
     packs.forEach((p) => map.set(p.area, (map.get(p.area) ?? 0) + 1));
@@ -45,7 +81,20 @@ export function SupportPacksPanel({ packs, symbols, onLoadSupportPack, renderTil
     });
   }, [packs, selectedArea, searchTerm]);
 
+  useEffect(() => {
+    if (!printJob) return;
+    document.body.classList.add('clinical-print-active');
+    const handleAfterPrint = () => setPrintJob(null);
+    window.addEventListener('afterprint', handleAfterPrint);
+    window.print();
+    return () => {
+      document.body.classList.remove('clinical-print-active');
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, [printJob]);
+
   return (
+    <>
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="space-y-4 lg:border-r lg:border-slate-200 lg:pr-5">
@@ -127,6 +176,36 @@ export function SupportPacksPanel({ packs, symbols, onLoadSupportPack, renderTil
             </div>
           </div>
 
+          <div data-low-arousal="true" className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+            <label className="text-xs font-bold text-slate-700" htmlFor="support-pack-format">
+              <span className="mb-1.5 block">Format</span>
+              <select
+                id="support-pack-format"
+                value={selectedFormat}
+                onChange={(event) => setSelectedFormat(event.target.value as ClinicalPrintFormat)}
+                className="min-h-12 min-w-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
+              >
+                {TOPIC_PRINT_FORMATS.map((format) => (
+                  <option key={format.id} value={format.id}>{format.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs font-bold text-slate-700" htmlFor="support-pack-language">
+              <span className="mb-1.5 block">EAL language</span>
+              <select
+                id="support-pack-language"
+                value={selectedLanguage}
+                onChange={(event) => setSelectedLanguage(event.target.value)}
+                className="min-h-12 min-w-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-800 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
+              >
+                <option value="en">English only</option>
+                {ealLanguages.map((language) => (
+                  <option key={language.langCode} value={language.langCode}>{language.langName}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-[#184E77]">
               {selectedArea === 'all' ? 'Popular and latest resources' : selectedArea}
@@ -190,8 +269,18 @@ export function SupportPacksPanel({ packs, symbols, onLoadSupportPack, renderTil
                         </div>
                         <button
                           type="button"
+                          onClick={() => {
+                            setPrintPack(pack);
+                            setShowPrintModal(true);
+                          }}
+                          className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1 rounded-lg bg-[#475569] px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700"
+                        >
+                          Generate sheet <FileText className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => onLoadSupportPack(pack)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#E36C2B] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#c85a1e]"
+                          className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                         >
                           Open Pack <ArrowRight className="h-3.5 w-3.5" />
                         </button>
@@ -205,5 +294,93 @@ export function SupportPacksPanel({ packs, symbols, onLoadSupportPack, renderTil
         </div>
       </div>
     </section>
+    {showPrintModal && printPack && (
+      <ClinicalPrintModal
+        initialFormat={selectedFormat}
+        initialTitle={printPack.title}
+        availableFormats={TOPIC_PRINT_FORMATS.map((format) => format.id)}
+        zeroPii
+        onClose={() => setShowPrintModal(false)}
+        onPrint={(format, _includeFooter, title) => {
+          setSelectedFormat(format);
+          setShowPrintModal(false);
+          setPrintJob({ pack: printPack, format, title });
+        }}
+      />
+    )}
+    {printJob && createPortal(
+      <div className={`clinical-print-container topic-print-container ${printJob.format}`}>
+        <div className="topic-print-header">
+          <h1>{printJob.title}</h1>
+          <p>{printJob.pack.summary}</p>
+        </div>
+        {printJob.format === 'topic-vocabulary' && (
+          <div className="topic-vocabulary-grid">
+            <h2 className="topic-vocabulary-centre">{printJob.pack.title}</h2>
+            {printJob.pack.cards.map((card, index) => (
+              <article className="topic-print-card" key={`${card.slotLabel}-${index}`}>
+                <span>{card.slotLabel}</span>
+                {renderTileVisual({ src: card.imageSrc, alt: card.label, label: card.label, coreCardId: card.cardId, sizeClass: 'h-20 w-20' })}
+                <h3>{card.label}</h3>
+              </article>
+            ))}
+          </div>
+        )}
+        {printJob.format === 'topic-glossary' && (
+          <table className="topic-glossary-table">
+            <thead><tr><th>Word</th><th>Plain English Definition</th><th>Symbol</th></tr></thead>
+            <tbody>
+              {(printJob.pack.glossary ?? printJob.pack.cards.map((card) => ({
+                term: card.label,
+                plainDefinition: card.subtext,
+                symbolSrc: card.imageSrc,
+              }))).map((entry) => (
+                <tr key={entry.term}>
+                  <th scope="row">{entry.term}</th>
+                  <td>{entry.plainDefinition}</td>
+                  <td>{renderTileVisual({ src: entry.symbolSrc, alt: entry.term, label: entry.term, sizeClass: 'h-16 w-16' })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {printJob.format === 'topic-feelings' && (
+          <div className="topic-feelings-strip">
+            {(printJob.pack.feelingsScale ?? FALLBACK_FEELINGS_SCALE).map((step) => (
+              <article className="topic-feelings-step" key={step.level}>
+                <span className="topic-feelings-level">{step.level}</span>
+                {renderTileVisual({ src: step.symbolSrc, alt: step.label, label: step.label, sizeClass: 'h-16 w-16' })}
+                <h2>{step.label}</h2>
+                <p>{step.prompt}</p>
+                <p className="topic-support-prompt">{step.supportPrompt}</p>
+              </article>
+            ))}
+          </div>
+        )}
+        {printJob.format === 'topic-eal' && (
+          <div className="topic-eal-grid">
+            {printJob.pack.cards.map((card, index) => (
+              <article className="topic-eal-card" key={`${card.slotLabel}-${index}`}>
+                {renderTileVisual({ src: card.imageSrc, alt: card.label, label: card.label, coreCardId: card.cardId, sizeClass: 'h-20 w-20' })}
+                <h2>{card.label}</h2>
+                <p
+                  lang={selectedLanguage}
+                  dir={selectedLanguage === 'ar' || selectedLanguage === 'ur' ? 'rtl' : 'auto'}
+                >
+                  {getTranslatedLabel(printJob.pack, selectedLanguage, card.label)}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+        <div className="clinical-review-footer topic-review-footer">
+          <span>CQC Regulation 9 / NHS Accessible Information Standard</span>
+          <span>Review at least every 3 months</span>
+          <span>Generic communication template • No personal details</span>
+        </div>
+      </div>,
+      document.body
+    )}
+    </>
   );
 }

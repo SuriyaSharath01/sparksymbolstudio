@@ -25,6 +25,82 @@ export interface SupportPackItem {
   summary: string;
   formatLabel: string;
   cards: { slotLabel: string; cardId?: CoreCardId; label: string; subtext: string; imageSrc: string }[];
+  category?: 'Adult Social Care' | 'NHS & A&E' | 'SEND & School';
+  glossary?: { term: string; plainDefinition: string; symbolSrc: string }[];
+  feelingsScale?: {
+    level: number;
+    label: string;
+    prompt: string;
+    supportPrompt: string;
+    symbolSrc: string;
+  }[];
+  ealTranslations?: {
+    langCode: string;
+    langName: string;
+    labels: Record<string, string>;
+  }[];
+}
+
+const CLINICAL_FEELINGS_SCALE: NonNullable<SupportPackItem['feelingsScale']> = [
+  { level: 1, label: 'Settled', prompt: 'I feel settled.', supportPrompt: 'Keep things steady.', symbolSrc: '/symbols/spark-core/yes.svg' },
+  { level: 2, label: 'A little unsure', prompt: 'I feel a little unsure.', supportPrompt: 'Offer a simple choice.', symbolSrc: '/symbols/spark-core/help.svg' },
+  { level: 3, label: 'Worried', prompt: 'I feel worried.', supportPrompt: 'Pause and explain what happens next.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+  { level: 4, label: 'Overwhelmed', prompt: 'This feels too much.', supportPrompt: 'Reduce demands and offer a quiet space.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+  { level: 5, label: 'Need help now', prompt: 'I need help now.', supportPrompt: 'Stay nearby and offer support.', symbolSrc: '/symbols/spark-core/help.svg' },
+];
+
+const CLINICAL_EAL_TRANSLATIONS: NonNullable<SupportPackItem['ealTranslations']> = [
+  {
+    langCode: 'pa',
+    langName: 'Punjabi',
+    labels: { pain: 'ਦਰਦ', 'pain / hurt': 'ਦਰਦ', doctor: 'ਡਾਕਟਰ', nurse: 'ਨਰਸ', help: 'ਮਦਦ', wait: 'ਉਡੀਕ ਕਰੋ', medication: 'ਦਵਾਈ', water: 'ਪਾਣੀ', toilet: 'ਪਖਾਨਾ', wash: 'ਧੋਵੋ', dressed: 'ਕੱਪੜੇ ਪਾਓ', choice: 'ਚੋਣ', break: 'ਆਰਾਮ', quiet: 'ਸ਼ਾਂਤ', noise: 'ਸ਼ੋਰ', feelings: 'ਭਾਵਨਾਵਾਂ', 'a little unsure': 'ਥੋੜ੍ਹਾ ਅਨਿਸ਼ਚਿਤ', worried: 'ਚਿੰਤਤ', overwhelmed: 'ਘਬਰਾਇਆ ਹੋਇਆ', 'need help now': 'ਹੁਣ ਮਦਦ ਚਾਹੀਦੀ ਹੈ', settled: 'ਸ਼ਾਂਤ', yes: 'ਹਾਂ', no: 'ਨਹੀਂ', finished: 'ਮੁਕੰਮਲ', now: 'ਹੁਣ', next: 'ਅਗਲਾ', 'hospital passport': 'ਹਸਪਤਾਲ ਪਾਸਪੋਰਟ' },
+  },
+  {
+    langCode: 'ur',
+    langName: 'Urdu',
+    labels: { pain: 'درد', 'pain / hurt': 'درد', doctor: 'ڈاکٹر', nurse: 'نرس', help: 'مدد', wait: 'انتظار کریں', medication: 'دوا', water: 'پانی', toilet: 'بیت الخلا', wash: 'دھوئیں', dressed: 'کپڑے پہنیں', choice: 'انتخاب', break: 'وقفہ', quiet: 'خاموشی', noise: 'شور', feelings: 'احساسات', 'a little unsure': 'تھوڑا غیر یقینی', worried: 'پریشان', overwhelmed: 'بہت زیادہ پریشان', 'need help now': 'ابھی مدد چاہیے', settled: 'پرسکون', yes: 'جی ہاں', no: 'نہیں', finished: 'ختم', now: 'ابھی', next: 'اگلا', 'hospital passport': 'ہسپتال پاسپورٹ' },
+  },
+  {
+    langCode: 'ar',
+    langName: 'Arabic',
+    labels: { pain: 'ألم', 'pain / hurt': 'ألم', doctor: 'طبيب', nurse: 'ممرض', help: 'مساعدة', wait: 'انتظر', medication: 'دواء', water: 'ماء', toilet: 'المرحاض', wash: 'اغسل', dressed: 'ارتدِ الملابس', choice: 'اختيار', break: 'استراحة', quiet: 'هدوء', noise: 'ضوضاء', feelings: 'مشاعر', 'a little unsure': 'غير متأكد قليلاً', worried: 'قلق', overwhelmed: 'مرهق', 'need help now': 'أحتاج إلى المساعدة الآن', settled: 'هادئ', yes: 'نعم', no: 'لا', finished: 'انتهيت', now: 'الآن', next: 'التالي', 'hospital passport': 'جواز المستشفى' },
+  },
+  {
+    langCode: 'pl',
+    langName: 'Polish',
+    labels: { pain: 'ból', 'pain / hurt': 'ból', doctor: 'lekarz', nurse: 'pielęgniarka', help: 'pomoc', wait: 'poczekaj', medication: 'lek', water: 'woda', toilet: 'toaleta', wash: 'umyj', dressed: 'ubierz się', choice: 'wybór', break: 'przerwa', quiet: 'cisza', noise: 'hałas', feelings: 'uczucia', 'a little unsure': 'trochę niepewnie', worried: 'zmartwiony', overwhelmed: 'przytłoczony', 'need help now': 'potrzebuję teraz pomocy', settled: 'spokojny', yes: 'tak', no: 'nie', finished: 'skończone', now: 'teraz', next: 'następnie', 'hospital passport': 'paszport szpitalny' },
+  },
+  {
+    langCode: 'ro',
+    langName: 'Romanian',
+    labels: { pain: 'durere', 'pain / hurt': 'durere', doctor: 'medic', nurse: 'asistentă', help: 'ajutor', wait: 'așteaptă', medication: 'medicament', water: 'apă', toilet: 'toaletă', wash: 'spală', dressed: 'îmbracă-te', choice: 'alegere', break: 'pauză', quiet: 'liniște', noise: 'zgomot', feelings: 'sentimente', 'a little unsure': 'puțin nesigur', worried: 'îngrijorat', overwhelmed: 'copleșit', 'need help now': 'am nevoie de ajutor acum', settled: 'liniștit', yes: 'da', no: 'nu', finished: 'am terminat', now: 'acum', next: 'urmează', 'hospital passport': 'pașaport medical' },
+  },
+  {
+    langCode: 'uk',
+    langName: 'Ukrainian',
+    labels: { pain: 'біль', 'pain / hurt': 'біль', doctor: 'лікар', nurse: 'медсестра', help: 'допомога', wait: 'зачекай', medication: 'ліки', water: 'вода', toilet: 'туалет', wash: 'помийся', dressed: 'одягнися', choice: 'вибір', break: 'перерва', quiet: 'тиша', noise: 'шум', feelings: 'почуття', 'a little unsure': 'трохи невпевнено', worried: 'стурбований', overwhelmed: 'перевантажений', 'need help now': 'мені зараз потрібна допомога', settled: 'спокійний', yes: 'так', no: 'ні', finished: 'завершено', now: 'зараз', next: 'далі', 'hospital passport': 'лікарняний паспорт' },
+  },
+  {
+    langCode: 'ne',
+    langName: 'Nepali',
+    labels: { pain: 'दुखाइ', 'pain / hurt': 'दुखाइ', doctor: 'डाक्टर', nurse: 'नर्स', help: 'मद्दत', wait: 'पर्खनुहोस्', medication: 'औषधि', water: 'पानी', toilet: 'शौचालय', wash: 'धुनुहोस्', dressed: 'लुगा लगाउनुहोस्', choice: 'छनोट', break: 'विश्राम', quiet: 'शान्त', noise: 'हल्ला', feelings: 'भावनाहरू', 'a little unsure': 'अलि अनिश्चित', worried: 'चिन्तित', overwhelmed: 'अत्यधिक तनावमा', 'need help now': 'अहिले मद्दत चाहिन्छ', settled: 'शान्त', yes: 'हो', no: 'होइन', finished: 'सकियो', now: 'अहिले', next: 'अर्को', 'hospital passport': 'अस्पताल पासपोर्ट' },
+  },
+  {
+    langCode: 'te',
+    langName: 'Telugu',
+    labels: { pain: 'నొప్పి', 'pain / hurt': 'నొప్పి', doctor: 'వైద్యుడు', nurse: 'నర్సు', help: 'సహాయం', wait: 'వేచి ఉండండి', medication: 'మందు', water: 'నీరు', toilet: 'మరుగుదొడ్డి', wash: 'కడగండి', dressed: 'బట్టలు వేసుకోండి', choice: 'ఎంపిక', break: 'విరామం', quiet: 'నిశ్శబ్దం', noise: 'శబ్దం', feelings: 'భావాలు', 'a little unsure': 'కొంచెం అనిశ్చితంగా', worried: 'ఆందోళనగా', overwhelmed: 'తట్టుకోలేనంతగా', 'need help now': 'ఇప్పుడు సహాయం కావాలి', settled: 'ప్రశాంతంగా', yes: 'అవును', no: 'కాదు', finished: 'పూర్తయింది', now: 'ఇప్పుడు', next: 'తరువాత', 'hospital passport': 'ఆసుపత్రి పాస్‌పోర్ట్' },
+  },
+];
+
+function clinicalPack(
+  pack: Omit<SupportPackItem, 'category' | 'glossary' | 'feelingsScale' | 'ealTranslations'> &
+    Pick<SupportPackItem, 'category' | 'glossary'>
+): SupportPackItem {
+  return {
+    ...pack,
+    feelingsScale: CLINICAL_FEELINGS_SCALE,
+    ealTranslations: CLINICAL_EAL_TRANSLATIONS,
+  };
 }
 
 export interface CommunityPresetStep {
@@ -411,6 +487,132 @@ export const SUPPORT_PACKS: SupportPackItem[] = [
       { slotLabel: 'RIGHT 6', label: 'Take My Time', subtext: 'No rush to decide', imageSrc: '/symbols/spark-core/quiet_break.svg' },
     ],
   },
+  clinicalPack({
+    id: 'uk_hospital_ae_triage_pain',
+    area: 'Everyday Living & Care',
+    category: 'NHS & A&E',
+    title: 'Hospital A&E Triage & Pain',
+    summary: 'Simple, calm prompts for describing pain, asking for help, and understanding the next step in A&E.',
+    formatLabel: 'A&E Triage • Topic Pack',
+    cards: [
+      { slotLabel: 'PAIN', label: 'Pain / Hurt', subtext: 'Show or point to pain', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'CLINICIAN', label: 'Doctor', subtext: 'Speak with a doctor', imageSrc: '/symbols/spark-core/doctor.svg' },
+      { slotLabel: 'CLINICIAN', label: 'Nurse', subtext: 'Speak with a nurse', imageSrc: '/symbols/spark-core/doctor.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'I need help', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'PACE', label: 'Wait', subtext: 'Please give me time', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'NEXT STEP', label: 'Hospital Passport', subtext: 'Read my communication preferences', imageSrc: '/symbols/spark-core/hospital_passport.svg' },
+    ],
+    glossary: [
+      { term: 'Triage', plainDefinition: 'A health professional checks how urgently you need care.', symbolSrc: '/symbols/spark-core/doctor.svg' },
+      { term: 'Pain / Hurt', plainDefinition: 'Show or point to the place that hurts.', symbolSrc: '/symbols/spark-core/help.svg' },
+      { term: 'Wait', plainDefinition: 'Stay here; a staff member will tell you what happens next.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  }),
+  clinicalPack({
+    id: 'uk_morning_personal_care',
+    area: 'Everyday Living & Care',
+    category: 'Adult Social Care',
+    title: 'Morning Personal Care & Dignity',
+    summary: 'Respectful, choice-led prompts for a private morning routine at the person’s pace.',
+    formatLabel: 'Personal Care • Topic Pack',
+    cards: [
+      { slotLabel: 'CHOICE', label: 'Choice', subtext: 'Choose what feels right', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'CARE', label: 'Wash', subtext: 'Wash when you are ready', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'CARE', label: 'Toilet', subtext: 'Use the toilet', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'CARE', label: 'Dressed', subtext: 'Choose clothes', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'PACE', label: 'Wait', subtext: 'Take your time', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'Ask for support', imageSrc: '/symbols/spark-core/help.svg' },
+    ],
+    glossary: [
+      { term: 'Personal care', plainDefinition: 'Support with washing, dressing, or using the toilet.', symbolSrc: '/symbols/spark-core/help.svg' },
+      { term: 'Choice', plainDefinition: 'You can choose what happens and when.', symbolSrc: '/symbols/spark-core/yes.svg' },
+      { term: 'Privacy', plainDefinition: 'Your body and personal space are respected.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  }),
+  clinicalPack({
+    id: 'uk_medication_gp_visit',
+    area: 'Everyday Living & Care',
+    category: 'NHS & A&E',
+    title: 'Medication & GP Visit',
+    summary: 'Accessible prompts for a GP conversation, medication questions, and asking for more time.',
+    formatLabel: 'GP & Medication • Topic Pack',
+    cards: [
+      { slotLabel: 'VISIT', label: 'Doctor', subtext: 'Talk with the doctor', imageSrc: '/symbols/spark-core/doctor.svg' },
+      { slotLabel: 'MEDICINE', label: 'Medication', subtext: 'Ask about my medicine', imageSrc: '/symbols/spark-core/hospital_passport.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'I have a question', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'PACE', label: 'Wait', subtext: 'Please explain slowly', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'CHOICE', label: 'Yes', subtext: 'I agree / yes', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'CHOICE', label: 'No', subtext: 'I do not agree / no', imageSrc: '/symbols/spark-core/no.svg' },
+    ],
+    glossary: [
+      { term: 'Medication', plainDefinition: 'Medicine prescribed or recommended for you.', symbolSrc: '/symbols/spark-core/hospital_passport.svg' },
+      { term: 'Side effect', plainDefinition: 'An unwanted change you may notice after taking medicine.', symbolSrc: '/symbols/spark-core/help.svg' },
+      { term: 'Appointment', plainDefinition: 'A planned time to speak with a health professional.', symbolSrc: '/symbols/spark-core/doctor.svg' },
+    ],
+  }),
+  clinicalPack({
+    id: 'uk_sensory_overload_calm_plan',
+    area: 'Sensory & Calm Support',
+    category: 'SEND & School',
+    title: 'Sensory Overload & Calm Plan',
+    summary: 'Low-demand communication for noticing overwhelm, requesting a break, and finding a calmer space.',
+    formatLabel: 'Calm Plan • Topic Pack',
+    cards: [
+      { slotLabel: 'FEELING', label: 'Overwhelmed', subtext: 'This feels too much', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'NEED', label: 'Break', subtext: 'I need a break', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'SPACE', label: 'Quiet', subtext: 'I need a quiet space', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'Please support me', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'PACE', label: 'Wait', subtext: 'Give me time', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'CHOICE', label: 'No', subtext: 'Not right now', imageSrc: '/symbols/spark-core/no.svg' },
+    ],
+    glossary: [
+      { term: 'Sensory overload', plainDefinition: 'Sounds, lights, or activity feel too much to manage.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+      { term: 'Regulation', plainDefinition: 'Finding support that helps your body and feelings feel safer.', symbolSrc: '/symbols/spark-core/help.svg' },
+      { term: 'Break', plainDefinition: 'Time away from an activity to rest and recover.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  }),
+  clinicalPack({
+    id: 'uk_school_visual_timetable',
+    area: 'Routines & Transitions',
+    category: 'SEND & School',
+    title: 'School Visual Timetable & Transitions',
+    summary: 'Predictable, simple school-day prompts for what is happening now, next, and after a change.',
+    formatLabel: 'School Transitions • Topic Pack',
+    cards: [
+      { slotLabel: 'NOW', label: 'Now', subtext: 'This is happening now', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'NEXT', label: 'Next', subtext: 'This happens next', imageSrc: '/symbols/spark-core/doctor.svg' },
+      { slotLabel: 'TRANSITION', label: 'Wait', subtext: 'Wait while we get ready', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'Ask an adult for help', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'CHOICE', label: 'Yes', subtext: 'I am ready', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'CHOICE', label: 'No', subtext: 'I need more time', imageSrc: '/symbols/spark-core/no.svg' },
+    ],
+    glossary: [
+      { term: 'Timetable', plainDefinition: 'A visual plan showing activities in order.', symbolSrc: '/symbols/spark-core/hospital_passport.svg' },
+      { term: 'Transition', plainDefinition: 'Moving from one activity or place to another.', symbolSrc: '/symbols/spark-core/doctor.svg' },
+      { term: 'Next', plainDefinition: 'The activity that will happen after this one.', symbolSrc: '/symbols/spark-core/yes.svg' },
+    ],
+  }),
+  clinicalPack({
+    id: 'uk_mealtime_hydration_choices',
+    area: 'Everyday Living & Care',
+    category: 'Adult Social Care',
+    title: 'Mealtime & Hydration Choices',
+    summary: 'Choice-based prompts for food, drinks, pacing, and saying when a meal is finished.',
+    formatLabel: 'Mealtime Choices • Topic Pack',
+    cards: [
+      { slotLabel: 'CHOICE', label: 'Choice', subtext: 'Choose food or drink', imageSrc: '/symbols/spark-core/yes.svg' },
+      { slotLabel: 'DRINK', label: 'Water', subtext: 'I would like water', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'PACE', label: 'Wait', subtext: 'Please give me time', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+      { slotLabel: 'SUPPORT', label: 'Help', subtext: 'I need help', imageSrc: '/symbols/spark-core/help.svg' },
+      { slotLabel: 'CHOICE', label: 'No', subtext: 'No thank you', imageSrc: '/symbols/spark-core/no.svg' },
+      { slotLabel: 'FINISH', label: 'Finished', subtext: 'I have finished', imageSrc: '/symbols/spark-core/yes.svg' },
+    ],
+    glossary: [
+      { term: 'Hydration', plainDefinition: 'Having enough drinks to help your body work well.', symbolSrc: '/symbols/spark-core/help.svg' },
+      { term: 'Choice', plainDefinition: 'You can choose what you would like to eat or drink.', symbolSrc: '/symbols/spark-core/yes.svg' },
+      { term: 'Pacing', plainDefinition: 'Taking enough time between bites and sips.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  }),
 ];
 
 export const COMMUNITY_PRESETS: Record<string, CommunityPreset> = {

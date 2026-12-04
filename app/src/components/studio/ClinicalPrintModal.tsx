@@ -5,11 +5,21 @@ import {
   type HospitalPassportData,
 } from './HospitalGrabSheet';
 
-export type ClinicalPrintFormat = 'a4' | 'lanyard' | 'pecs-5cm' | 'hospital-passport';
+export type ClinicalPrintFormat =
+  | 'a4'
+  | 'lanyard'
+  | 'pecs-5cm'
+  | 'hospital-passport'
+  | 'topic-vocabulary'
+  | 'topic-glossary'
+  | 'topic-feelings'
+  | 'topic-eal';
 
 interface ClinicalPrintModalProps {
   initialFormat: ClinicalPrintFormat;
   initialTitle: string;
+  availableFormats?: ClinicalPrintFormat[];
+  zeroPii?: boolean;
   onClose: () => void;
   onPrint: (
     format: ClinicalPrintFormat,
@@ -44,11 +54,33 @@ const PRINT_FORMATS: {
     title: 'Hospital Passport (A4 Grab Sheet)',
     description: '1-page NHS AIS emergency handover for Communication, Sensory, Pain & Diet.',
   },
+  {
+    id: 'topic-vocabulary',
+    title: 'A4 Vocabulary Mat',
+    description: 'Central topic tile with surrounding category tiles.',
+  },
+  {
+    id: 'topic-glossary',
+    title: '3-Column Symbolised Glossary',
+    description: 'Word, plain English definition, and symbol.',
+  },
+  {
+    id: 'topic-feelings',
+    title: '5-Point Feelings & Co-Regulation Strip',
+    description: 'Five calm regulation prompts with low-arousal visual cues.',
+  },
+  {
+    id: 'topic-eal',
+    title: 'Dual-Language EAL Card Sheet',
+    description: 'English, selected community-language script, and symbol.',
+  },
 ];
 
 export function ClinicalPrintModal({
   initialFormat,
   initialTitle,
+  availableFormats,
+  zeroPii = false,
   onClose,
   onPrint,
 }: ClinicalPrintModalProps) {
@@ -58,6 +90,10 @@ export function ClinicalPrintModal({
   const [passportData, setPassportData] = useState<HospitalPassportData>({
     ...DEFAULT_HOSPITAL_PASSPORT,
   });
+  const isTopicPackFormat = format.startsWith('topic-');
+  const printFormats = availableFormats
+    ? PRINT_FORMATS.filter((option) => availableFormats.includes(option.id))
+    : PRINT_FORMATS;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -117,14 +153,20 @@ export function ClinicalPrintModal({
           id="clinical-print-title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
+          readOnly={zeroPii}
           className="mt-1.5 h-12 w-full rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100"
         />
+        {zeroPii && (
+          <p className="mt-1 text-[11px] text-slate-600">
+            Zero-PII template: the pack title is fixed and no personal details are collected.
+          </p>
+        )}
 
         <fieldset className="mt-4 space-y-2">
           <legend className="mb-2 text-xs font-extrabold uppercase tracking-wide text-slate-500">
             Physical format
           </legend>
-          {PRINT_FORMATS.map((option) => (
+          {printFormats.map((option) => (
             <label
               key={option.id}
               className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
@@ -225,16 +267,19 @@ export function ClinicalPrintModal({
         <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3">
           <input
             type="checkbox"
-            checked={includeClinicalReviewFooter}
+            checked={isTopicPackFormat || includeClinicalReviewFooter}
             onChange={(event) => setIncludeClinicalReviewFooter(event.target.checked)}
+            disabled={isTopicPackFormat}
             className="mt-0.5 accent-orange-600"
           />
           <span>
             <span className="block text-xs font-bold text-slate-800">
-              Include Clinical Review Footer
+              {isTopicPackFormat ? 'Automatic Clinical Review Footer' : 'Include Clinical Review Footer'}
             </span>
             <span className="mt-0.5 block text-[11px] text-slate-500">
-              Governance dates and staff role only; no service-user details are added.
+              {isTopicPackFormat
+                ? 'CQC Regulation 9 / NHS Accessible Information Standard • review every 3 months.'
+                : 'Governance dates and staff role only; no service-user details are added.'}
             </span>
           </span>
         </label>
@@ -252,7 +297,7 @@ export function ClinicalPrintModal({
             onClick={() =>
               onPrint(
                 format,
-                includeClinicalReviewFooter,
+                isTopicPackFormat || includeClinicalReviewFooter,
                 title,
                 format === 'hospital-passport' ? passportData : undefined
               )
