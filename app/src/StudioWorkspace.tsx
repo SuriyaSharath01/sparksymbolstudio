@@ -29,6 +29,7 @@ import {
   Download,
   Upload,
   Wind,
+  FileText,
 } from 'lucide-react';
 import { type FocusStep } from './components/FocusCard';
 import SparkLogo from './components/SparkLogo';
@@ -91,6 +92,7 @@ import {
   DEFAULT_HOSPITAL_PASSPORT,
   type HospitalPassportData,
 } from './components/studio/HospitalGrabSheet';
+import { HospitalPassportWorkspace } from './components/studio/HospitalPassportWorkspace';
 import { StudioCanvasWorkspace } from './components/studio/StudioCanvasWorkspace';
 import { EasyReadWriterPanel } from './components/studio/EasyReadWriterPanel';
 import { RoutinePresetsPanel } from './components/studio/RoutinePresetsPanel';
@@ -101,7 +103,7 @@ import { CoreCardsTab } from './components/studio/CoreCardsTab';
 import { FocusModeTab } from './components/studio/FocusModeTab';
 import { SocialStoriesTab } from './components/studio/SocialStoriesTab';
 export type { QuickCard } from './data/studio-presets';
-export type AppTab = 'templates' | 'studio' | 'easyread' | 'packs' | 'wants' | 'community' | 'anchors' | 'focus' | 'stories' | 'media';
+export type AppTab = 'templates' | 'studio' | 'easyread' | 'hospital-passport' | 'packs' | 'wants' | 'community' | 'anchors' | 'focus' | 'stories' | 'media';
 const DEFAULT_BOARD_TITLE = 'Now / Next / Then Strip';
 
 function getStaffPrintIdentity(): string {
@@ -1369,7 +1371,7 @@ function StudioWorkspace() {
   const quickSearchInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     const requestedTab = searchParams.get("tab") as AppTab | null;
-    if (requestedTab && ['studio', 'templates', 'packs', 'wants', 'community', 'media', 'easyread', 'stories', 'focus'].includes(requestedTab)) {
+    if (requestedTab && ['studio', 'templates', 'hospital-passport', 'packs', 'wants', 'community', 'media', 'easyread', 'stories', 'focus'].includes(requestedTab)) {
       setActiveTab(requestedTab);
     }
     const rawSentence = searchParams.get("sentence")?.trim();
@@ -2116,7 +2118,7 @@ function StudioWorkspace() {
       )}
 
       {/* Main Resource Studio */}
-      <div className={`${activeTab === 'studio' || activeTab === 'easyread' ? 'print:block print:h-auto print:overflow-visible' : 'no-print'} flex flex-1 min-h-0 overflow-hidden`}>
+      <div className={`${activeTab === 'studio' || activeTab === 'easyread' || activeTab === 'hospital-passport' ? 'print:block print:h-auto print:overflow-visible' : 'no-print'} flex flex-1 min-h-0 overflow-hidden`}>
         {activeTab !== 'focus' && (
           <aside
             aria-label="Studio navigation"
@@ -2129,24 +2131,20 @@ function StudioWorkspace() {
             <div className={`${isRailCollapsed ? 'p-2' : 'p-3'} space-y-4`}>
               {[
                 {
-                  group: 'Create',
+                  group: 'Studio Modes',
                   items: [
-                    { id: 'templates' as AppTab, label: 'Board Builder', icon: LayoutTemplate },
-                    { id: 'easyread' as AppTab, label: 'Symbol Writer A4', icon: BookOpen },
-                    { id: 'stories' as AppTab, label: 'Social Stories', icon: BookOpen },
+                    { id: 'templates' as AppTab, label: 'Visual Board', icon: LayoutTemplate },
+                    { id: 'easyread' as AppTab, label: 'Symbol Writer', icon: BookOpen },
+                    { id: 'hospital-passport' as AppTab, label: 'Hospital Passport', icon: FileText },
                   ],
                 },
                 {
-                  group: 'Templates & Packs',
+                  group: 'Packs & Library',
                   items: [
+                    { id: 'packs' as AppTab, label: 'Support Packs', icon: FolderOpen },
                     { id: 'community' as AppTab, label: 'Visual Schedules', icon: Compass },
                     { id: 'wants' as AppTab, label: 'Choice Boards', icon: HeartHandshake },
-                    { id: 'packs' as AppTab, label: 'Support Packs', icon: FolderOpen },
-                  ],
-                },
-                {
-                  group: 'My Photos',
-                  items: [
+                    { id: 'stories' as AppTab, label: 'Social Stories', icon: BookOpen },
                     { id: 'media' as AppTab, label: 'My Photos', icon: Camera },
                   ],
                 },
@@ -2205,9 +2203,9 @@ function StudioWorkspace() {
             <div className="no-print md:hidden relative shrink-0 border-b border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 {[
-                  { id: 'easyread' as AppTab, label: 'Easy Read' },
-                  { id: 'templates' as AppTab, label: 'Board Builder' },
-                  { id: 'packs' as AppTab, label: 'Packs' },
+                  { id: 'templates' as AppTab, label: 'Visual Board' },
+                  { id: 'easyread' as AppTab, label: 'Symbol Writer' },
+                  { id: 'hospital-passport' as AppTab, label: 'Passport' },
                 ].map((t) => (
                   <button
                     key={t.id}
@@ -2229,7 +2227,7 @@ function StudioWorkspace() {
                   type="button"
                   onClick={() => setShowMoreToolsMenu((v) => !v)}
                   className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
-                    ['studio', 'wants', 'community', 'stories', 'media'].includes(activeTab)
+                    ['studio', 'packs', 'wants', 'community', 'stories', 'media'].includes(activeTab)
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
@@ -2241,6 +2239,7 @@ function StudioWorkspace() {
                     <div className="fixed inset-0 z-40" onClick={() => setShowMoreToolsMenu(false)} />
                     <div className="absolute right-0 mt-1.5 z-50 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
                       {[
+                        { id: 'packs' as AppTab, label: 'Support Packs' },
                         { id: 'studio' as AppTab, label: 'Studio Canvas' },
                         { id: 'wants' as AppTab, label: 'Choice & Request Boards' },
                         { id: 'community' as AppTab, label: 'Visual Schedules' },
@@ -2652,6 +2651,10 @@ function StudioWorkspace() {
               careReviewNote={careReviewNote}
             />
           </div>
+        )}
+
+        {activeTab === 'hospital-passport' && (
+          <HospitalPassportWorkspace />
         )}
 
         {activeTab === 'media' && (
