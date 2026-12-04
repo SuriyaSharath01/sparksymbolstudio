@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import SparkLogo from '../SparkLogo';
 import {
   ArrowUpRight,
   BookOpen,
@@ -303,6 +304,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
   const activeMega = openMenu ? MEGA_MENUS[openMenu] : null;
 
+
   return (
     <div className="min-h-screen flex flex-col bg-[#0B0D11] text-slate-900">
       {/* Sticky Glassmorphic Header with Hover Mega-Menus */}
@@ -313,12 +315,23 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
           <Link
             to="/"
-            title="Return to Spark Home"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-white/10 group"
+            onClick={(e) => {
+              if (location.pathname === '/') {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+            title="Spark Symbol Studio"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition hover:bg-white/5 group"
           >
-            <span className="h-2 w-2 rounded-full bg-[#E36C2B] shadow-[0_0_10px_#E36C2B] group-hover:scale-125 transition" />
-            <span className="text-base font-black tracking-[0.16em] text-white group-hover:text-amber-300 transition">
-              SPARK
+            <SparkLogo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
+            <span className="flex flex-col leading-none">
+              <span className="text-[15px] font-black tracking-[0.2em] text-white group-hover:text-amber-200 transition">
+                SPARK
+              </span>
+              <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.22em] text-amber-300/80">
+                Symbol Studio
+              </span>
             </span>
           </Link>
 

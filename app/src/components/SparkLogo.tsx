@@ -3,74 +3,63 @@ interface SparkLogoProps {
   lowArousal?: boolean;
 }
 
-export default function SparkLogo({ className = 'h-9 w-9', lowArousal = false }: SparkLogoProps) {
+export default function SparkLogo({
+  className = 'h-9 w-9',
+  lowArousal = false,
+}: SparkLogoProps) {
+  const uid = lowArousal ? 'calm' : 'brand';
   return (
-    <span className="spark-logo-wrap relative inline-flex items-center justify-center">
+    <span className="spark-logo-wrap relative inline-flex items-center justify-center select-none">
       <svg
-        viewBox="0 0 48 48"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={className}
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="sparkTileGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={lowArousal ? '#1E293B' : '#1E293B'} />
+          <linearGradient id={`bg-${uid}`} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1C2538" />
             <stop offset="100%" stopColor="#090D16" />
           </linearGradient>
-          <linearGradient id="sparkBeaconGrad" x1="22" y1="9" x2="40" y2="27" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={lowArousal ? '#6EE7B7' : '#FFB84D'} />
-            <stop offset="100%" stopColor={lowArousal ? '#10B981' : '#E36C2B'} />
+          <linearGradient id={`rim-${uid}`} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={lowArousal ? '#6EE7B7' : '#FCD34D'} stopOpacity="0.8" />
+            <stop offset="55%" stopColor={lowArousal ? '#10B981' : '#E36C2B'} stopOpacity="0.5" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.14" />
+          </linearGradient>
+          <linearGradient id={`spark-${uid}`} x1="18" y1="14" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={lowArousal ? '#A7F3D0' : '#FEF08A'} />
+            <stop offset="48%" stopColor={lowArousal ? '#34D399' : '#F59E0B'} />
+            <stop offset="100%" stopColor={lowArousal ? '#059669' : '#E36C2B'} />
           </linearGradient>
         </defs>
 
-        {/* Rounded Studio Frame */}
+        {/* Outer Vessel */}
         <rect
-          x="3"
-          y="3"
-          width="42"
-          height="42"
-          rx="12"
-          fill="url(#sparkTileGrad)"
-          stroke={lowArousal ? 'rgba(110, 231, 183, 0.35)' : 'rgba(251, 146, 60, 0.45)'}
-          strokeWidth="1.5"
+          x="4"
+          y="4"
+          width="56"
+          height="56"
+          rx="16"
+          fill={`url(#bg-${uid})`}
+          stroke={`url(#rim-${uid})`}
+          strokeWidth="1.75"
         />
 
-        {/* AAC Symbol Grid Slots (Now / Next / Word-under-symbol motif) */}
-        <rect
-          x="10"
-          y="12"
-          width="11"
-          height="11"
-          rx="2.5"
-          fill="rgba(255,255,255,0.12)"
-          stroke="rgba(255,255,255,0.55)"
-          strokeWidth="1.5"
-        />
-        <rect
-          x="10"
-          y="26"
-          width="11"
-          height="5"
-          rx="1.5"
-          fill="rgba(255,255,255,0.75)"
-        />
-        <rect
-          x="24"
-          y="26"
-          width="14"
-          height="5"
-          rx="1.5"
-          fill="rgba(255,255,255,0.35)"
-        />
-
-        {/* Luminous Spark Beacon */}
+        {/* Primary 4-Point Spark Star */}
         <path
-          d="M31.5 9.5L33.4 14.6L38.5 16.5L33.4 18.4L31.5 23.5L29.6 18.4L24.5 16.5L29.6 14.6L31.5 9.5Z"
-          fill="url(#sparkBeaconGrad)"
-          className="spark-beacon-star transition-colors duration-200"
+          d="M32 13C33.4 25.2 35.8 27.6 48 29C35.8 30.4 33.4 32.8 32 45C30.6 32.8 28.2 30.4 16 29C28.2 27.6 30.6 25.2 32 13Z"
+          fill={`url(#spark-${uid})`}
         />
-        <circle cx="31.5" cy="16.5" r="1.8" fill="#0F172A" />
+
+        {/* Subtle Speech / Connection Arc */}
+        <path
+          d="M21 49.5C24.5 51.5 28.2 52.5 32 52.5C35.8 52.5 39.5 51.5 43 49.5"
+          stroke={lowArousal ? '#6EE7B7' : '#FBBF24'}
+          strokeOpacity="0.75"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );

@@ -1674,7 +1674,7 @@ function StudioWorkspace() {
         )}
         </div>
         <div className="flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 shadow-sm">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             <Link
               to="/"
               className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
@@ -1686,14 +1686,14 @@ function StudioWorkspace() {
               value={boardTitle}
               onChange={(e) => setBoardTitle(e.target.value)}
               aria-label="Board title"
-              className="min-w-0 w-56 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-extrabold text-slate-900 hover:border-slate-200 focus:border-slate-300 focus:bg-white focus:outline-none"
+              className="hidden lg:block w-48 rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-sm font-extrabold text-slate-900 hover:border-slate-200 focus:border-slate-300 focus:bg-white focus:outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={() => setShowEngineSidebar(true)}
-            className="flex h-10 w-full max-w-xl shrink items-center justify-between gap-3 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
+            className="flex h-10 min-w-0 flex-1 max-w-xl items-center justify-between gap-3 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[#E36C2B]" />

@@ -323,6 +323,15 @@ export const LandingPage: React.FC = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-6 py-16 lg:py-24">
+          <div className="mb-12 flex flex-col items-center text-center">
+            
+            <h2 className="text-sm font-black uppercase tracking-[0.28em] text-white sm:text-base">
+              SPARK SYMBOL STUDIO
+            </h2>
+            <p className="mt-2 text-xs font-medium text-slate-400 sm:text-sm">
+              Visual AAC Boards · Symbol Writer · Zero-PII Hospital Passports
+            </p>
+          </div>
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy Column */}
             <div className="lg:col-span-6">
