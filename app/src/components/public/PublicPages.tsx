@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { RESOURCE_REGISTRY_LIST, type SupportPack } from '../../data/resource-registry';
-import { CORE_CARDS } from '../../data/core-cards';
 import { exportCQCEvidence } from '../../utils/cqcExport';
 
 const NON_READER_WORDS = [
@@ -600,6 +599,22 @@ export const ResourcesPage: React.FC = () => {
             <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
               Explore structured communication routines and open any pack directly inside Spark Studio to customise, print A4/Pocket sheets, or run in Kiosk mode.
             </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                to="/studio?tab=packs"
+                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl bg-[#E36C2B] px-4 py-3 text-xs font-extrabold text-white hover:bg-[#c85a1e] transition"
+              >
+                <span>Open Resource Packs</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/studio?tab=easyread"
+                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition"
+              >
+                <span>Create Easy Read</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
           <div className="w-full md:w-80">
             <input
@@ -631,10 +646,6 @@ export const ResourcesPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((pack) => {
-            const seedWords = pack.steps
-              .slice(0, 6)
-              .map((s) => s.label)
-              .join(' ');
             return (
               <div
                 key={pack.id}
@@ -650,25 +661,13 @@ export const ResourcesPage: React.FC = () => {
                   </p>
                   <div className="mt-4 grid grid-cols-4 gap-2">
                     {pack.steps.slice(0, 4).map((step) => {
-                      const thumbSrc = step.symbol || (step.coreCardId ? CORE_CARDS[step.coreCardId]?.imageSrc : undefined);
                       return (
                         <div
                           key={step.id}
                           className="flex flex-col items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 text-center"
                         >
                           <div className="flex h-10 w-10 items-center justify-center">
-                            {thumbSrc ? (
-                              <img
-                                src={thumbSrc}
-                                alt={step.label}
-                                className="max-h-10 max-w-10 object-contain"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <span className="text-[11px] font-extrabold text-slate-400">
-                                {step.label.slice(0, 3).toUpperCase()}
-                              </span>
-                            )}
+                            <Sparkles aria-hidden="true" className="h-6 w-6 text-[#D45A1A]" />
                           </div>
                           <span className="mt-1.5 line-clamp-1 w-full text-[11px] font-bold text-slate-800">
                             {step.label}
@@ -685,7 +684,7 @@ export const ResourcesPage: React.FC = () => {
                 </div>
 
                 <Link
-                  to={seedWords ? `/studio?sentence=${encodeURIComponent(seedWords)}` : '/studio'}
+                  to="/studio?tab=packs"
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#E36C2B] transition"
                 >
                   <span>Open in Spark Studio</span>
@@ -805,6 +804,20 @@ export const TrustPage: React.FC = () => {
               <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
               <span>{sampleExported ? 'Sample AIS CSV Downloaded' : 'Download Sample CQC / AIS CSV'}</span>
             </button>
+            <Link
+              to="/studio?tab=packs"
+              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+            >
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              <span>Open Resource Packs</span>
+            </Link>
+            <Link
+              to="/studio?tab=easyread"
+              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+            >
+              <FileCheck2 className="h-4 w-4 text-amber-300" />
+              <span>Create Easy Read</span>
+            </Link>
           </div>
         </div>
       </section>

@@ -64,8 +64,8 @@ const REEL_SCENES: ReelScene[] = [
     title: 'Scan Any A4 Sheet to Speak on Mobile',
     subtitle: 'Every A4 document generates an offline Zero-PII QR code so any phone becomes a touch-to-speak UK voice talker.',
     narration: 'Scan the QR code on any printed sheet to open an offline pocket talker with natural UK voice output.',
-    ctaLabel: 'Launch Kiosk Talker',
-    ctaTo: '/kiosk',
+    ctaLabel: 'Build a Talker in Studio',
+    ctaTo: '/studio?sentence=I%20want%20help',
   },
 ];
 
@@ -82,6 +82,17 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
   const [isPlaying, setIsPlaying] = useState(true);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [tick, setTick] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateReducedMotion = () => setReducedMotion(mediaQuery.matches);
+    updateReducedMotion();
+    mediaQuery.addEventListener('change', updateReducedMotion);
+    return () => mediaQuery.removeEventListener('change', updateReducedMotion);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -96,7 +107,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !isPlaying) return;
+    if (!isOpen || !isPlaying || reducedMotion) return;
     const interval = window.setInterval(() => {
       setTick((prev) => {
         const next = prev + 1;
@@ -107,7 +118,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
       });
     }, 250);
     return () => window.clearInterval(interval);
-  }, [isOpen, isPlaying]);
+  }, [isOpen, isPlaying, reducedMotion]);
 
   useEffect(() => {
     if (!isOpen || !voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -123,11 +134,19 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const direction = e.key === 'ArrowRight' ? 1 : -1;
+        const nextScene = (sceneIdx + direction + REEL_SCENES.length) % REEL_SCENES.length;
+        setSceneIdx(nextScene);
+        setTick((current) => nextScene * 18 + (current % 18));
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, sceneIdx]);
 
   if (!isOpen) return null;
 
@@ -147,7 +166,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
       aria-label="Spark Interactive Showcase Reel"
     >
       <div
-        className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0B0D11] p-5 sm:p-7 text-white shadow-[0_32px_100px_rgba(0,0,0,0.85)]"
+        className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0B0D11] p-5 sm:p-7 text-white shadow-[0_32px_100px_rgba(0,0,0,0.85)] motion-reduce:[&_*]:animate-none motion-reduce:[&_*]:transition-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Amber Viewfinder Corner Brackets */}
@@ -183,7 +202,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
                   return next;
                 });
               }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
                 voiceEnabled
                   ? 'border-amber-400 bg-amber-500/20 text-amber-200'
                   : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
@@ -196,7 +215,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition"
+              className="inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 transition"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5 text-amber-400" /> : <Play className="h-3.5 w-3.5 text-amber-400" />}
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -206,7 +225,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
               type="button"
               onClick={onClose}
               aria-label="Close Spark Showcase Reel"
-              className="rounded-lg border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="min-h-12 min-w-12 rounded-lg border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -230,7 +249,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
               <Link
                 to={activeScene.ctaTo}
                 onClick={onClose}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110"
+                className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110"
               >
                 <span>{activeScene.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -350,7 +369,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
                   setSceneIdx(idx);
                   setTick(idx * 18);
                 }}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
+                className={`flex min-h-12 min-w-12 items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
                   active
                     ? 'border-amber-400 bg-amber-500/15 text-white'
                     : 'border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.07] hover:text-white'

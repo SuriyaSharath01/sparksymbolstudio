@@ -8,8 +8,13 @@
     "**/public/openmoji-index.json": true,
     "**/src/data/spark-core-250.json": true,
     "**/src/data/healthicons-manifest.json": true,
-    "**/src/data/openmoji-manifest.json": true
+    "**/src/data/openmoji-manifest.json": true,
+    "**/.venv": true,
+    "**/package-lock.json": true
   },
   "chat.tools.compressOutput.enabled": true,
-  "github.copilot.chat.agent.autoFix": false
+  "github.copilot.chat.agent.autoFix": false,
+  "files.exclude": {
+    "**/.venv": true
+  }
 }

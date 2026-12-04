@@ -323,21 +323,12 @@ export const LandingPage: React.FC = () => {
         />
 
         <div className="relative mx-auto max-w-7xl px-6 py-16 lg:py-24">
-          <div className="mb-12 flex flex-col items-center text-center">
-            
-            <h2 className="text-sm font-black uppercase tracking-[0.28em] text-white sm:text-base">
-              SPARK SYMBOL STUDIO
-            </h2>
-            <p className="mt-2 text-xs font-medium text-slate-400 sm:text-sm">
-              Visual AAC Boards · Symbol Writer · Zero-PII Hospital Passports
-            </p>
-          </div>
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Left Copy Column */}
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300 mb-6">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>NHS AIS Step 6 · CQC Reg 9 · Zero-PII Offline</span>
+                <span>NHS AIS Step 6 · CQC Reg 9 · Offline-first · Zero-PII</span>
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.04] text-white mb-6">
@@ -349,21 +340,21 @@ export const LandingPage: React.FC = () => {
 
               <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl mb-8">
                 Everything UK care homes, NHS Speech &amp; Language teams, and schools rely on from
-                traditional desktop symbol software—rebuilt as an instant browser studio for A4 boards,
+                traditional desktop symbol software—rebuilt as an offline-first browser studio for A4 boards,
                 Symbol Writer sheets, and pocket lanyard cards.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3.5 mb-8">
                 <Link
-                  to="/studio"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-7 py-4 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_0_32px_rgba(227,108,43,0.4)] transition hover:brightness-110"
+                  to="/studio?sentence=Wash%20hands%20drink%20tea"
+                  className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-7 py-4 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_0_32px_rgba(227,108,43,0.4)] transition hover:brightness-110"
                 >
-                  <span>Launch Staff Studio</span>
+                  <span>Try a Care Board</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/resources"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-bold text-white transition hover:border-amber-400/40 hover:bg-white/10"
+                  className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-bold text-white transition hover:border-amber-400/40 hover:bg-white/10"
                 >
                   <LayoutGrid className="h-4 w-4 text-amber-400" />
                   <span>Explore Templates &amp; Packs</span>
@@ -422,7 +413,7 @@ export const LandingPage: React.FC = () => {
                           key={mode.id}
                           type="button"
                           onClick={() => setHeroViewMode(mode.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                          className={`inline-flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                             active
                               ? 'bg-[#E36C2B] text-white shadow-sm'
                               : 'text-slate-300 hover:text-white'
@@ -454,7 +445,7 @@ export const LandingPage: React.FC = () => {
                         key={preset.title}
                         type="button"
                         onClick={() => setInputText(preset.phrase)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                        className={`min-h-12 min-w-12 rounded-full px-3 py-1 text-[11px] font-bold transition ${
                           active
                             ? 'bg-amber-400 text-slate-950'
                             : 'border border-white/10 bg-white/5 text-slate-300 hover:border-amber-400/40 hover:text-white'
@@ -578,7 +569,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={openInStudio}
-                    className="rounded-xl bg-white px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 transition hover:bg-amber-300 shrink-0"
+                    className="min-h-12 min-w-12 rounded-xl bg-white px-4 py-2.5 text-xs sm:text-sm font-extrabold text-slate-950 transition hover:bg-amber-300 shrink-0"
                   >
                     Open in Studio →
                   </button>
@@ -854,7 +845,7 @@ export const LandingPage: React.FC = () => {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedRole(item.id)}
-                    className={`rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                    className={`min-h-12 min-w-12 rounded-full px-4 py-2 text-xs font-extrabold transition ${
                       active
                         ? 'bg-slate-950 text-white shadow-sm'
                         : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-white'
@@ -896,7 +887,7 @@ export const LandingPage: React.FC = () => {
                   <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-3">
                     <Link
                       to={current.launchTo}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#c85a1e] transition"
+                      className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-md hover:bg-[#c85a1e] transition"
                     >
                       <span>{current.launchLabel}</span>
                       <ArrowRight className="h-4 w-4" />
@@ -963,8 +954,8 @@ export const LandingPage: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
-              to="/studio"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:bg-[#c85a1e] transition"
+              to="/studio?sentence=Wash%20hands%20drink%20tea"
+              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl bg-[#E36C2B] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:bg-[#c85a1e] transition"
             >
               <span>Open Staff Studio</span>
               <ArrowRight className="h-4 w-4" />
