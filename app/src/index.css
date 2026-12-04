@@ -192,12 +192,14 @@ body.low-arousal .bg-\[\#D45A1A\] {
   }
 
   [data-active-tab="studio"] .print-container,
-  [data-active-tab="easyread"] .print-container {
+  [data-active-tab="easyread"] .print-container,
+  [data-active-tab="hospital-passport"] .print-container {
     display: none !important;
   }
 
   [data-active-tab="studio"] main,
-  [data-active-tab="easyread"] main {
+  [data-active-tab="easyread"] main,
+  [data-active-tab="hospital-passport"] main {
     display: block !important;
     height: auto !important;
     overflow: visible !important;

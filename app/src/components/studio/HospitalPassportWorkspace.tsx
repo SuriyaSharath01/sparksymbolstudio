@@ -225,7 +225,7 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
       >
         <div className="space-y-4">
           {/* Header Banner + Hard-Locked Paramedic QR */}
-          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-2 border-slate-900 bg-slate-50 px-4 py-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-2 border-slate-900 bg-slate-50 px-4 py-3">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <img
                 src="/symbols/spark-core/hospital.webp"
@@ -239,17 +239,17 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
                 <label htmlFor="wysiwyg-passport-title" className="sr-only">
                   Hospital Passport Title
                 </label>
-                <input
+                <textarea
                   id="wysiwyg-passport-title"
-                  type="text"
+                  rows={2}
                   value={title}
-                  maxLength={54}
+                  maxLength={64}
                   onChange={(e) => {
                     setMemoryStatus('active');
                     setTitle(e.target.value);
                   }}
                   placeholder="Hospital Communication Passport"
-                  className="mt-0.5 w-full rounded bg-transparent text-xl font-black tracking-tight text-slate-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  className="mt-0.5 w-full resize-none rounded border-0 bg-transparent p-0 text-lg sm:text-xl font-black leading-tight tracking-tight text-slate-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
                 <p className="mt-0.5 text-[11px] font-bold text-slate-600">
                   Zero-PII Handover · Issued {issuedDateLabel} · Review Due {reviewDateLabel}
@@ -279,7 +279,7 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
                 </div>
               </div>
             </div>
-          </header>
+          </div>
 
           {/* 4 Clinical Controlled Textarea Quadrants */}
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -350,7 +350,7 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
         </div>
 
         {/* Bottom Clinical & CQC Review Footer */}
-        <footer className="mt-4 space-y-2">
+        <div className="mt-4 space-y-2">
           <div className="rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-[11px] font-semibold text-slate-700">
             <strong>Ward &amp; Paramedic Note:</strong> Scan the top-right QR code with any phone
             for instant high-contrast touch-to-speak A&amp;E triage symbols (Yes, No, Pain,
@@ -364,7 +364,7 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
             </span>
             <span>Next 3-Month Review: {reviewDateLabel}</span>
           </div>
-        </footer>
+        </div>
       </article>
     </div>
   );
