@@ -30,11 +30,33 @@ SECRET_KEYWORDS = (".env", ".pem", ".key", "secret", "credential", "id_rsa")
 CODE_EXTS = {".ts", ".tsx", ".js", ".jsx", ".css", ".json", ".html", ".py", ".md"}
 MAX_FILE_BYTES = 45_000
 
-BOOT_PROMPT = (
-    "Read the attached `SPARK_HANDOFF.md` — it is the live repo truth for Spark Symbol Studio. "
-    "Confirm in 4 tight bullets: (1) active git branch & dirty state, (2) loaded core/modified files, "
-    "(3) verified public asset directories, and (4) current milestone from the ledger. Then wait for my build instruction."
-)
+BOOT_PROMPT = """Ingest the attached `SPARK_HANDOFF.md` in full as the single live source of truth for **Spark Symbol Studio** (`/Users/suriya/projects/care-comm-studio/app`, running on `http://localhost:5173`).
+
+Follow these four repo-integrity rules for this entire session:
+
+1. **Strict File-Visibility Boundary (Zero Missed Files, Zero Guessing):**
+   - Separate every file in `SPARK_HANDOFF.md` into two buckets:
+     - **Bucket A (Full Source Loaded):** Files whose full code is printed in Section 4. You may patch these immediately.
+     - **Bucket B (Tree-Only or Size-Skipped):** Files listed in Section 3 (`app/src/` tree or repo root) or marked `Skipped auto-dump` in Section 4. NEVER guess their imports, state, hooks, or markup. Before proposing any edit touching Bucket B, STOP and output a single one-line inspect command (`cd /Users/suriya/projects/care-comm-studio/app && python3 scripts/handoff.py <relative-path>` or `sed -n '<start>,<end>p' <relative-path>`).
+
+2. **Asset & Style Ground Truth:**
+   - Only reference static assets (`public/`) explicitly verified in Section 3's `app/public/` inventory. Never invent `/symbols/...` or image filenames.
+   - Preserve all existing `@media print` A4/lanyard layout rules, dark clinical tokens, and `lowArousal` emerald states in `src/index.css` unless explicitly instructed to modify them.
+
+3. **Three-Week Continuity & Anti-Regression Lock:**
+   - Cross-reference Section 1 (`PROJECT_LEDGER.md`) and Section 2 (25-commit history + dirty working tree) so nothing built over the past three weeks is overwritten or regressed (single-mark `SparkLogo`, clean navbar with zero duplicate menus, clean `LandingPage` hero, `StudioWorkspace` fixes, offline Service Worker, NHS AIS Step 6 / CQC Reg 9 / Zero-PII guardrails).
+   - If the working tree shows uncommitted changes in a file I ask to edit, flag that before patching so we never clobber unsaved work.
+
+4. **Atomic Patch Discipline:**
+   - Every code edit must ship as a single `cd /Users/suriya/projects/care-comm-studio/app && python3 - <<'PY' ... PY` script that validates every anchor in memory BEFORE writing any file to disk, prints surrounding context lines on mismatch without modifying files, checks for duplicate imports, and finishes with `npm run build`.
+   - Whenever we finish a milestone in this chat, remind me to append a 1-line entry to `scripts/PROJECT_LEDGER.md` and re-run `python3 scripts/handoff.py` before rotating chats.
+
+**Session Handshake (Reply in 5 tight bullets, then wait for my build instruction):**
+1. **Git State:** Active branch, TypeScript check result, and exact list of uncommitted/dirty files (if any).
+2. **Bucket A Loaded:** Exact list of files whose full source you have read in Section 4.
+3. **Bucket B / Skipped Watchlist:** Total files in `app/src/` tree and any large files marked skipped (e.g. `StudioWorkspace.tsx`) that require inspection before editing.
+4. **Verified Assets & Ledger:** Summary of verified `app/public/` folders and the current milestone from `PROJECT_LEDGER.md`.
+5. **Ready Status:** Confirm zero gaps and wait for my next feature or fix."""
 
 
 def is_secret(path: Path) -> bool:
