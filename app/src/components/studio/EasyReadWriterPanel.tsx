@@ -1,15 +1,21 @@
 import { useSearchParams } from 'react-router-dom';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
+  CheckCircle2,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
+  Merge,
   Printer,
   QrCode,
   RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
+  Split,
   Volume2,
   X,
 } from 'lucide-react';
@@ -20,7 +26,7 @@ import { usePersona } from '../../context/PersonaContext';
 import {
   buildSymbolLookupIndex,
   classifySemanticTone,
-  resolveTokenSymbol,
+  resolveTokenSymbolDetailed,
   searchRankedSymbols,
   SMALL_FILLER_WORDS,
   tokeniseLineWithPhrases,
@@ -28,6 +34,11 @@ import {
   toneUnderlineClasses,
   type GrammarOverlay,
 } from '../../utils/autoSymbolise';
+import {
+  formatPosLabel,
+  getConceptGraphStats,
+  subscribeConceptGraph,
+} from '../../utils/conceptGraph';
 import { getCachedSparkSvg, SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
 import { buildKioskQrUrl, generateQrDataUrl } from '../../utils/qrBridge';
 
@@ -216,11 +227,23 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   const [openDyslexic, setOpenDyslexic] = useState<boolean>(false);
   const [autoScrubPii, setAutoScrubPii] = useState<boolean>(true);
   const [showQrBridge, setShowQrBridge] = useState<boolean>(true);
+  const [hideTextCheck, setHideTextCheck] = useState<boolean>(false);
+  const [mergedPhrases, setMergedPhrases] = useState<string[]>([]);
+  const [graphVersion, setGraphVersion] = useState<number>(0);
 
   const [wordOverrides, setWordOverrides] = useState<Record<string, WordOverride>>({});
   const [selectedTokenKey, setSelectedTokenKey] = useState<string | null>(null);
   const [pickerQuery, setPickerQuery] = useState<string>('');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    return subscribeConceptGraph(() => setGraphVersion((v) => v + 1));
+  }, []);
+
+  const conceptStats = useMemo(() => {
+    void graphVersion;
+    return getConceptGraphStats();
+  }, [graphVersion]);
 
   const [erSearchParams] = useSearchParams();
   const { resolvePersonaSymbol } = usePersona();
@@ -239,20 +262,21 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   const effectiveText = autoScrubPii ? scrubResult.scrubbedText : rawInput;
 
   const paragraphs = useMemo(() => {
+    void graphVersion;
     const lines = effectiveText
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
 
     return lines.map((line, pIdx) => {
-      const segments = tokeniseLineWithPhrases(line);
+      const segments = tokeniseLineWithPhrases(line, mergedPhrases);
       const tokens = segments.map((seg, wIdx) => {
         const key = `${pIdx}-${wIdx}`;
         const isFiller = !seg.isPhrase && SMALL_FILLER_WORDS.has(seg.lower);
-        const autoMatch =
+        const autoDetail =
           seg.isRedactedToken || (hideSmallWords && isFiller)
             ? null
-            : resolveTokenSymbol(seg.clean, lookupIndex, lens);
+            : resolveTokenSymbolDetailed(seg.clean, lookupIndex, lens);
 
         const autoOverlay: GrammarOverlay =
           !seg.isPhrase && ['not', "don't", 'dont', 'never'].includes(seg.lower)
@@ -262,34 +286,72 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         const override = wordOverrides[key];
         const rawSvg = override?.hideSymbol
           ? null
-          : override?.svgPath ?? autoMatch?.svgPath ?? null;
-        const sparkMatch = rawSvg?.match(/^\/symbols\/spark-core\/([^/]+)\.svg$/);
-        const finalSvg = sparkMatch
-          ? `/symbols/spark-core/${resolvePersonaSymbol(sparkMatch[1])}.svg`
-          : rawSvg;
+          : override?.svgPath ?? autoDetail?.svgPath ?? null;
+        const sparkMatch = rawSvg?.match(/^\/symbols\/spark-core\/([^/]+)\.(svg|webp)$/i);
+        let finalSvg = rawSvg;
+        if (sparkMatch) {
+          const baseSlug = sparkMatch[1];
+          const origExt = sparkMatch[2].toLowerCase();
+          const resolvedSlug = resolvePersonaSymbol(baseSlug);
+          finalSvg =
+            resolvedSlug !== baseSlug
+              ? `/symbols/spark-core/${resolvedSlug}.svg`
+              : `/symbols/spark-core/${baseSlug}.${origExt}`;
+        }
+
         const finalCaption = override?.caption ?? seg.raw;
         const finalOverlay = override?.overlay ?? autoOverlay;
+        const isCustomMerged = seg.isPhrase && mergedPhrases.includes(seg.lower);
 
         return {
           key,
+          pIdx,
+          wIdx,
           raw: seg.raw,
           cleanWord: seg.clean,
           lower: seg.lower,
           isPhrase: seg.isPhrase,
+          isCustomMerged,
           isRedactedToken: seg.isRedactedToken,
           svgPath: finalSvg,
-          symbolLabel: override?.label ?? autoMatch?.label ?? seg.clean,
+          symbolLabel: override?.label ?? autoDetail?.label ?? seg.clean,
           caption: finalCaption,
           overlay: finalOverlay,
           tone: classifySemanticTone(seg.clean),
           hasOverride: Boolean(override),
+          matchReason: override?.svgPath
+            ? 'Manual / Sense Override'
+            : isCustomMerged
+              ? 'Merged Phrase Tile'
+              : autoDetail?.matchReason ?? (isFiller ? 'Filler word (hidden)' : 'No symbol match'),
+          sourceBadge: override?.svgPath
+            ? ('Custom' as const)
+            : isCustomMerged
+              ? ('Phrase' as const)
+              : autoDetail?.sourceBadge ?? null,
+          alternates: autoDetail?.alternates ?? [],
         };
       });
 
       const leadSymbol = tokens.find((t) => t.svgPath)?.svgPath || null;
-      return { pIdx, line, tokens, leadSymbol };
+      const symbolCount = tokens.filter((t) => Boolean(t.svgPath)).length;
+      return { pIdx, line, tokens, leadSymbol, symbolCount };
     });
-  }, [effectiveText, hideSmallWords, lookupIndex, lens, wordOverrides, resolvePersonaSymbol]);
+  }, [
+    effectiveText,
+    hideSmallWords,
+    lookupIndex,
+    lens,
+    wordOverrides,
+    resolvePersonaSymbol,
+    mergedPhrases,
+    graphVersion,
+  ]);
+
+  const overLimitLines = useMemo(
+    () => paragraphs.filter((p) => p.symbolCount > 8),
+    [paragraphs]
+  );
 
   // Build Zero-PII QR-Bridge payload & offline QR DataURL
   const qrBridgeUrl = useMemo(() => {
@@ -333,14 +395,98 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     };
   }, [qrBridgeUrl, showQrBridge]);
 
-  const selectedToken = useMemo(() => {
+  const selectedContext = useMemo(() => {
     if (!selectedTokenKey) return null;
     for (const p of paragraphs) {
-      const hit = p.tokens.find((t) => t.key === selectedTokenKey);
-      if (hit) return hit;
+      const idx = p.tokens.findIndex((t) => t.key === selectedTokenKey);
+      if (idx !== -1) {
+        return {
+          token: p.tokens[idx],
+          nextToken: idx + 1 < p.tokens.length ? p.tokens[idx + 1] : null,
+        };
+      }
     }
     return null;
   }, [paragraphs, selectedTokenKey]);
+
+  const selectedToken = selectedContext?.token ?? null;
+  const nextAdjacentToken = selectedContext?.nextToken ?? null;
+
+  const mergeSelectedWithNext = () => {
+    if (!selectedToken || !nextAdjacentToken) return;
+    const combinedLower = `${selectedToken.lower} ${nextAdjacentToken.lower}`
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!combinedLower) return;
+
+    setMergedPhrases((prev) =>
+      prev.includes(combinedLower) ? prev : [...prev, combinedLower]
+    );
+
+    const contentWords = combinedLower
+      .split(' ')
+      .filter((w) => !SMALL_FILLER_WORDS.has(w));
+    const seedWord = contentWords[contentWords.length - 1] || combinedLower.split(' ').pop() || '';
+    const autoSeed = seedWord
+      ? resolveTokenSymbolDetailed(seedWord, lookupIndex, lens)
+      : null;
+
+    if (autoSeed) {
+      setWordOverrides((prev) => ({
+        ...prev,
+        [selectedToken.key]: {
+          ...(prev[selectedToken.key] || {}),
+          svgPath: autoSeed.svgPath,
+          label: autoSeed.label,
+          hideSymbol: false,
+        },
+      }));
+    }
+    setSelectedTokenKey(null);
+  };
+
+  const splitSelectedPhrase = () => {
+    if (!selectedToken) return;
+    setMergedPhrases((prev) => prev.filter((p) => p !== selectedToken.lower));
+    setSelectedTokenKey(null);
+  };
+
+  const autoSplitLongLines = () => {
+    const rawLines = rawInput.split(/\r?\n/);
+    const nextLines: string[] = [];
+
+    for (const line of rawLines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const words = trimmed.split(/\s+/);
+      if (words.length <= 9) {
+        nextLines.push(trimmed);
+        continue;
+      }
+      const chunks = trimmed
+        .replace(/([.!?])\s+/g, '$1\n')
+        .replace(/,\s+/g, ',\n')
+        .replace(/\s+(and|then|so|because|or)\s+/gi, '\n$1 ')
+        .split('\n')
+        .map((c) => c.trim())
+        .filter(Boolean);
+
+      for (const ch of chunks) {
+        const chWords = ch.split(/\s+/);
+        if (chWords.length <= 10) {
+          nextLines.push(ch);
+        } else {
+          for (let i = 0; i < chWords.length; i += 8) {
+            nextLines.push(chWords.slice(i, i + 8).join(' '));
+          }
+        }
+      }
+    }
+
+    setRawInput(nextLines.join('\n'));
+    setWordOverrides({});
+    setSelectedTokenKey(null);
+  };
 
   const pickerResults = useMemo(() => {
     if (!selectedTokenKey) return [];
@@ -589,6 +735,11 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                 <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 uppercase">
                   Zero-PII Local
                 </span>
+                {conceptStats && (
+                  <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2 py-0.5 text-[10px] font-extrabold text-indigo-800">
+                    {(conceptStats.words / 1000).toFixed(1)}k Concept Graph
+                  </span>
+                )}
               </div>
               <p className="text-xs text-slate-500">
                 Built for kids, teens, adults, schools &amp; care. Switch visual styles live and scan the A4 QR code to open a pocket talker.
@@ -784,7 +935,46 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Zero-PII</span>
             </label>
+
+            <button
+              type="button"
+              onClick={() => setHideTextCheck((v) => !v)}
+              aria-pressed={hideTextCheck}
+              title="SaLT Comprehension Check: hide word labels to verify symbols make sense on their own"
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                hideTextCheck
+                  ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {hideTextCheck ? <EyeOff className="h-3.5 w-3.5 text-amber-300" /> : <Eye className="h-3.5 w-3.5 text-slate-500" />}
+              <span>Hide-Text Check</span>
+            </button>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {paragraphs.length > 0 && (
+              overLimitLines.length > 0 ? (
+                <div className="inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-950">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                  <span>
+                    Easy-Read Linter: {overLimitLines.length} line{overLimitLines.length === 1 ? '' : 's'} &gt;8 symbols
+                  </span>
+                  <button
+                    type="button"
+                    onClick={autoSplitLongLines}
+                    className="rounded bg-amber-900 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-amber-800 transition"
+                  >
+                    Auto-Split
+                  </button>
+                </div>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Easy Read: ≤8 symbols/line</span>
+                </span>
+              )
+            )}
 
           {redactedMatches > 0 && autoScrubPii && (
             <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-extrabold text-emerald-900">
@@ -792,6 +982,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               {redactedMatches} personal detail{redactedMatches === 1 ? '' : 's'} redacted
             </span>
           )}
+          </div>
         </div>
 
         {/* 360° Starter Document Chips */}
@@ -867,12 +1058,22 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 
           {selectedToken ? (
             <div className="rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-md space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
-                    Word &amp; Grammar Inspector
+                    SaLT Sense &amp; Grammar Inspector
                   </p>
                   <h3 className="text-sm font-black text-slate-900">“{selectedToken.caption}”</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-1">
+                    {selectedToken.sourceBadge && (
+                      <span className="rounded bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700">
+                        {selectedToken.sourceBadge}
+                      </span>
+                    )}
+                    <span className="text-[10px] font-semibold text-slate-500">
+                      {selectedToken.matchReason}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1">
                   {selectedToken.hasOverride && (
@@ -894,6 +1095,81 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                   </button>
                 </div>
               </div>
+
+              {selectedToken.alternates.length > 0 && (
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 space-y-1.5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-900">
+                    Switch Sense / Meaning
+                  </p>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {selectedToken.alternates.map((alt) => {
+                      const isCurrent = selectedToken.svgPath === alt.svgPath;
+                      return (
+                        <button
+                          key={alt.svgPath}
+                          type="button"
+                          onClick={() =>
+                            updateSelectedOverride({
+                              svgPath: alt.svgPath,
+                              label: alt.label,
+                              hideSymbol: false,
+                            })
+                          }
+                          className={`flex items-center gap-2.5 rounded-lg border p-1.5 text-left transition ${
+                            isCurrent
+                              ? 'border-indigo-600 bg-white ring-1 ring-indigo-600'
+                              : 'border-indigo-200/80 bg-white/90 hover:border-indigo-400 hover:bg-white'
+                          }`}
+                        >
+                          <img
+                            src={alt.svgPath}
+                            alt={alt.label}
+                            className="h-8 w-8 shrink-0 object-contain"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-xs font-extrabold text-slate-900">
+                                {alt.label}
+                              </span>
+                              <span className="rounded bg-indigo-100 px-1.5 py-0.2 text-[9px] font-extrabold uppercase text-indigo-800">
+                                {formatPosLabel(alt.pos)}
+                              </span>
+                            </div>
+                            <p className="truncate text-[10px] font-medium text-slate-500">
+                              {alt.gloss}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {(nextAdjacentToken || selectedToken.isCustomMerged) && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {nextAdjacentToken && !nextAdjacentToken.isRedactedToken && (
+                    <button
+                      type="button"
+                      onClick={mergeSelectedWithNext}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-950 hover:bg-amber-100 transition"
+                    >
+                      <Merge className="h-3.5 w-3.5 text-[#D45A1A]" />
+                      <span>Merge with “{nextAdjacentToken.raw}”</span>
+                    </button>
+                  )}
+                  {selectedToken.isCustomMerged && (
+                    <button
+                      type="button"
+                      onClick={splitSelectedPhrase}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 hover:bg-slate-200 transition"
+                    >
+                      <Split className="h-3.5 w-3.5" />
+                      <span>Split phrase</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 gap-2">
                 <input
@@ -1062,10 +1338,29 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                     {paragraphs.map((p) => (
                       <div
                         key={p.pIdx}
-                        className={`flex flex-wrap items-end gap-x-3 gap-y-4 border-b pb-6 last:border-b-0 ${
-                          isHighContrast ? 'border-black/40' : 'border-slate-200/80'
+                        className={`relative flex flex-wrap items-end gap-x-3 gap-y-4 border-b pb-6 last:border-b-0 ${
+                          p.symbolCount > 8
+                            ? 'rounded-xl border border-amber-300 bg-amber-50/35 p-3'
+                            : isHighContrast
+                              ? 'border-black/40'
+                              : 'border-slate-200/80'
                         }`}
                       >
+                        {p.symbolCount > 8 && (
+                          <div className="print:hidden w-full flex items-center justify-between text-[10px] font-extrabold text-amber-800 pb-1">
+                            <span className="inline-flex items-center gap-1">
+                              <AlertTriangle className="h-3 w-3 text-amber-600" />
+                              Line {p.pIdx + 1}: {p.symbolCount} symbols (Easy Read recommends ≤8 per line)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={autoSplitLongLines}
+                              className="underline hover:text-amber-950"
+                            >
+                              Split line
+                            </button>
+                          </div>
+                        )}
                         {p.tokens.map((tok) => {
                           const isSelected = selectedTokenKey === tok.key;
                           if (!tok.svgPath) {
@@ -1088,7 +1383,11 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                                 }`}
                                 title="Click to add a symbol for this word"
                               >
-                                {tok.caption}
+                                {hideTextCheck && !tok.isRedactedToken ? (
+                                  <span className="opacity-25">{tok.caption}</span>
+                                ) : (
+                                  tok.caption
+                                )}
                               </button>
                             );
                           }
@@ -1119,13 +1418,20 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                                 />
                                 {renderOverlayVisual(tok.overlay)}
                               </span>
-                              <span
-                                className={`mt-1.5 font-bold leading-tight text-center ${
-                                  isHighContrast ? 'text-black font-extrabold' : 'text-slate-900'
-                                } ${tileTextClass}`}
-                              >
-                                {tok.caption}
-                              </span>
+                              {hideTextCheck ? (
+                                <span
+                                  aria-label="Caption hidden for visual comprehension check"
+                                  className="mt-2 h-2.5 w-10 rounded-full bg-slate-300/80"
+                                />
+                              ) : (
+                                <span
+                                  className={`mt-1.5 font-bold leading-tight text-center ${
+                                    isHighContrast ? 'text-black font-extrabold' : 'text-slate-900'
+                                  } ${tileTextClass}`}
+                                >
+                                  {tok.caption}
+                                </span>
+                              )}
                               {!boxedCards && !isHighContrast && colourfulSemantics && (
                                 <span
                                   aria-hidden="true"

@@ -1,6 +1,13 @@
 import { SPARK_CORE_MANIFEST_OVERRIDES } from '../data/spark-core-symbols';
 import type { MulberrySymbol } from '../data/symbols';
 import type { AudienceLens } from '../context/AudienceLensContext';
+import {
+  formatPosLabel,
+  hasConceptPhrase,
+  lookupConceptPhrase,
+  lookupConceptWord,
+  type ConceptSenseOption,
+} from './conceptGraph';
 
 export type GrammarOverlay = 'none' | 'negation' | 'question' | 'past' | 'future' | 'plural';
 export type SemanticTone = 'who' | 'doing' | 'what' | 'where' | 'describing' | 'social';
@@ -123,24 +130,91 @@ const LOCKED_PHRASES: Record<string, { svgPath: string; label: string }> = {
   'call 999': { svgPath: '/symbols/mobile_phone.svg', label: 'Call 999' },
 };
 
-const SORTED_PHRASES = Object.keys(LOCKED_PHRASES).sort((a, b) => b.length - a.length);
-const ESCAPED_PHRASES = SORTED_PHRASES.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+function cleanTokenEdgePunctuation(raw: string): string {
+  return raw.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
+}
 
-// Inline regex: matches [REDACTED] tokens, OR whole multi-word phrases (\b...\b), OR individual words with attached punctuation
-const LINE_TOKENISER_REGEX = new RegExp(
-  `(\\[[A-Z_]+\\]|\\b(?:${ESCAPED_PHRASES})\\b[.,!?;:]?|\\S+)`,
-  'gi'
-);
+export function tokeniseLineWithPhrases(
+  line: string,
+  customPhrases?: Iterable<string>
+): ParsedSegment[] {
+  const rawWords = line.trim().split(/\s+/).filter(Boolean);
+  if (!rawWords.length) return [];
 
-export function tokeniseLineWithPhrases(line: string): ParsedSegment[] {
-  const matches = line.match(LINE_TOKENISER_REGEX) || [];
-  return matches.map((raw) => {
-    const isRedactedToken = /^\[[A-Z_]+\]$/.test(raw);
-    const clean = isRedactedToken ? raw : raw.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '');
-    const lower = clean.toLowerCase();
-    const isPhrase = !isRedactedToken && Boolean(LOCKED_PHRASES[lower]);
-    return { raw, clean, lower, isPhrase, isRedactedToken };
-  });
+  const customSet = new Set<string>();
+  if (customPhrases) {
+    for (const p of customPhrases) {
+      const norm = p.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (norm) customSet.add(norm);
+    }
+  }
+
+  const segments: ParsedSegment[] = [];
+  let i = 0;
+
+  while (i < rawWords.length) {
+    const singleRaw = rawWords[i];
+    if (/^\[[A-Z_]+\]$/.test(singleRaw)) {
+      segments.push({
+        raw: singleRaw,
+        clean: singleRaw,
+        lower: singleRaw.toLowerCase(),
+        isPhrase: false,
+        isRedactedToken: true,
+      });
+      i += 1;
+      continue;
+    }
+
+    let matchedSpan = 0;
+    let matchedClean = '';
+    let matchedLower = '';
+    const maxWindow = Math.min(5, rawWords.length - i);
+
+    for (let win = maxWindow; win >= 2; win -= 1) {
+      const slice = rawWords.slice(i, i + win);
+      if (slice.some((w) => /^\[[A-Z_]+\]$/.test(w))) continue;
+      if (slice.slice(0, -1).some((w) => /[.!?;:]$/.test(w))) continue;
+
+      const joinedRaw = slice.join(' ');
+      const cleaned = cleanTokenEdgePunctuation(joinedRaw);
+      const lowered = cleaned.toLowerCase().replace(/\s+/g, ' ');
+
+      if (
+        customSet.has(lowered) ||
+        Boolean(LOCKED_PHRASES[lowered]) ||
+        hasConceptPhrase(lowered)
+      ) {
+        matchedSpan = win;
+        matchedClean = cleaned;
+        matchedLower = lowered;
+        break;
+      }
+    }
+
+    if (matchedSpan >= 2) {
+      segments.push({
+        raw: rawWords.slice(i, i + matchedSpan).join(' '),
+        clean: matchedClean,
+        lower: matchedLower,
+        isPhrase: true,
+        isRedactedToken: false,
+      });
+      i += matchedSpan;
+    } else {
+      const clean = cleanTokenEdgePunctuation(singleRaw);
+      segments.push({
+        raw: singleRaw,
+        clean,
+        lower: clean.toLowerCase(),
+        isPhrase: false,
+        isRedactedToken: false,
+      });
+      i += 1;
+    }
+  }
+
+  return segments;
 }
 
 // ---------------------------------------------------------------------------
@@ -623,43 +697,198 @@ const SPARK_CORE_EASY_READ_OVERRIDES: Record<string, { svgPath: string; label: s
   }
 };
 
+export interface ResolvedSymbolDetail {
+  svgPath: string;
+  label: string;
+  pos: string;
+  sourceBadge: 'Core' | 'Phrase' | 'Lexicon' | 'Semantic';
+  confidence: number;
+  matchReason: string;
+  alternates: ConceptSenseOption[];
+}
+
+function attachGraphAlternates(
+  clean: string,
+  primarySvgPath: string,
+  stems: string[]
+): ConceptSenseOption[] {
+  const cgHit = lookupConceptWord(clean, stems);
+  if (!cgHit) return [];
+  const alts: ConceptSenseOption[] = [];
+  if (cgHit.svgPath !== primarySvgPath) {
+    alts.push({
+      svgPath: cgHit.svgPath,
+      label: cgHit.label,
+      pos: cgHit.pos,
+      gloss: `${cgHit.matchedKey} (${formatPosLabel(cgHit.pos).toLowerCase()})`,
+      tier: 1,
+    });
+  }
+  for (const alt of cgHit.alternates) {
+    if (alt.svgPath !== primarySvgPath && !alts.some((a) => a.svgPath === alt.svgPath)) {
+      alts.push(alt);
+    }
+  }
+  return alts.slice(0, 4);
+}
+
+export function resolveTokenSymbolDetailed(
+  rawSegment: string,
+  index: SymbolLookupIndex,
+  lens: AudienceLens
+): ResolvedSymbolDetail | null {
+  const clean = normaliseKey(rawSegment);
+  if (!clean) return null;
+
+  const stems = deriveStems(clean);
+
+  // 0. Tier-0 Spark Core overrides
+  const tier0 = SPARK_CORE_EASY_READ_OVERRIDES[clean] || SPARK_CORE_MANIFEST_OVERRIDES[clean];
+  if (tier0) {
+    return {
+      svgPath: tier0.svgPath,
+      label: tier0.label,
+      pos: 'n',
+      sourceBadge: 'Core',
+      confidence: 100,
+      matchReason: 'Spark Core Clinical Priority (100%)',
+      alternates: attachGraphAlternates(clean, tier0.svgPath, stems),
+    };
+  }
+
+  // 1. Multi-word phrase match (Locked 360° + 2,588 Concept Graph phrases)
+  if (LOCKED_PHRASES[clean]) {
+    const pHit = LOCKED_PHRASES[clean];
+    return {
+      svgPath: pHit.svgPath,
+      label: pHit.label,
+      pos: 'n',
+      sourceBadge: 'Phrase',
+      confidence: 100,
+      matchReason: 'Clinical Multi-Word Phrase (100%)',
+      alternates: [],
+    };
+  }
+  const graphPhrase = lookupConceptPhrase(clean);
+  if (graphPhrase) {
+    return {
+      svgPath: graphPhrase.svgPath,
+      label: graphPhrase.label,
+      pos: graphPhrase.pos,
+      sourceBadge: 'Phrase',
+      confidence: graphPhrase.confidence,
+      matchReason: `Phrase Lexicon (${graphPhrase.confidence}%)`,
+      alternates: graphPhrase.alternates,
+    };
+  }
+
+  // 2. Lens-specific override
+  const lensMap = LENS_OVERRIDES[lens];
+  if (lensMap && lensMap[clean]) {
+    const lHit = lensMap[clean];
+    return {
+      svgPath: lHit.svgPath,
+      label: lHit.label,
+      pos: 'n',
+      sourceBadge: 'Core',
+      confidence: 100,
+      matchReason: `Audience Lens Priority (${lens})`,
+      alternates: attachGraphAlternates(clean, lHit.svgPath, stems),
+    };
+  }
+
+  // 3. Locked 360° core word match
+  if (CORE_VERIFIED_WORDS[clean]) {
+    const cHit = CORE_VERIFIED_WORDS[clean];
+    return {
+      svgPath: cHit.svgPath,
+      label: cHit.label,
+      pos: 'n',
+      sourceBadge: 'Core',
+      confidence: 100,
+      matchReason: 'Verified 360° Core Vocabulary (100%)',
+      alternates: attachGraphAlternates(clean, cHit.svgPath, stems),
+    };
+  }
+
+  // 4. 75,807-word GPU Concept Graph (Open English WordNet + UK Care + BGE-base embeddings)
+  const graphWord = lookupConceptWord(clean, stems);
+  if (graphWord) {
+    const posName = formatPosLabel(graphWord.pos);
+    const sourceBadge =
+      graphWord.source === 'C'
+        ? 'Core'
+        : graphWord.source === 'E'
+          ? 'Lexicon'
+          : 'Semantic';
+    const matchReason =
+      graphWord.source === 'S'
+        ? `Semantic AI (${graphWord.confidence}% · ${posName})`
+        : `${sourceBadge} Match (${graphWord.confidence}% · ${posName})`;
+    return {
+      svgPath: graphWord.svgPath,
+      label: graphWord.label,
+      pos: graphWord.pos,
+      sourceBadge,
+      confidence: graphWord.confidence,
+      matchReason,
+      alternates: graphWord.alternates,
+    };
+  }
+
+  // 5. Fallback exact label/tag match across loaded symbol manifests
+  for (const candidate of stems) {
+    if (CORE_VERIFIED_WORDS[candidate]) {
+      const cHit = CORE_VERIFIED_WORDS[candidate];
+      return {
+        svgPath: cHit.svgPath,
+        label: cHit.label,
+        pos: 'n',
+        sourceBadge: 'Core',
+        confidence: 100,
+        matchReason: 'Verified 360° Core Stem (100%)',
+        alternates: [],
+      };
+    }
+    const labelHit = index.exactLabel.get(candidate);
+    if (labelHit) {
+      return {
+        svgPath: labelHit.svgPath,
+        label: labelHit.label,
+        pos: 'n',
+        sourceBadge: 'Lexicon',
+        confidence: 95,
+        matchReason: 'Exact Symbol Label (95%)',
+        alternates: [],
+      };
+    }
+  }
+
+  for (const candidate of stems) {
+    const tagHit = index.exactTag.get(candidate);
+    if (tagHit) {
+      return {
+        svgPath: tagHit.svgPath,
+        label: tagHit.label,
+        pos: 'n',
+        sourceBadge: 'Lexicon',
+        confidence: 90,
+        matchReason: 'Symbol Keyword Tag (90%)',
+        alternates: [],
+      };
+    }
+  }
+
+  return null;
+}
+
 export function resolveTokenSymbol(
   rawSegment: string,
   index: SymbolLookupIndex,
   lens: AudienceLens
 ): { svgPath: string; label: string } | null {
-  const clean = normaliseKey(rawSegment);
-  if (!clean) return null;
-
-  // 0. Tier-0 Spark Core overrides (always preferred + persona-aware)
-  if (SPARK_CORE_EASY_READ_OVERRIDES[clean]) return SPARK_CORE_EASY_READ_OVERRIDES[clean];
-  if (SPARK_CORE_MANIFEST_OVERRIDES[clean]) return SPARK_CORE_MANIFEST_OVERRIDES[clean];
-
-  // 1. Locked multi-word phrase match
-  if (LOCKED_PHRASES[clean]) return LOCKED_PHRASES[clean];
-
-  // 2. Lens-specific override
-  const lensMap = LENS_OVERRIDES[lens];
-  if (lensMap && lensMap[clean]) return lensMap[clean];
-
-  // 3. Locked 360° core word match
-  if (CORE_VERIFIED_WORDS[clean]) return CORE_VERIFIED_WORDS[clean];
-
-  // 4. Exact label match across clean word + stems (Mulberry / Spark / HealthIcons)
-  const stems = deriveStems(clean);
-  for (const candidate of stems) {
-    if (CORE_VERIFIED_WORDS[candidate]) return CORE_VERIFIED_WORDS[candidate];
-    const labelHit = index.exactLabel.get(candidate);
-    if (labelHit) return { svgPath: labelHit.svgPath, label: labelHit.label };
-  }
-
-  // 5. Exact tag match (Spark / Mulberry / HealthIcons only — never OpenMoji collisions)
-  for (const candidate of stems) {
-    const tagHit = index.exactTag.get(candidate);
-    if (tagHit) return { svgPath: tagHit.svgPath, label: tagHit.label };
-  }
-
-  return null;
+  const detail = resolveTokenSymbolDetailed(rawSegment, index, lens);
+  return detail ? { svgPath: detail.svgPath, label: detail.label } : null;
 }
 
 export function searchRankedSymbols(
@@ -672,7 +901,42 @@ export function searchRankedSymbols(
   if (!q) return symbols.slice(0, limit);
 
   const scored: { sym: MulberrySymbol; score: number }[] = [];
+  const injectedPaths = new Set<string>();
+
+  const cgHit = lookupConceptPhrase(q) || lookupConceptWord(q);
+  if (cgHit) {
+    const candidates = [
+      { svgPath: cgHit.svgPath, label: cgHit.label, bonus: 320 },
+      ...cgHit.alternates.map((a, idx) => ({
+        svgPath: a.svgPath,
+        label: a.label,
+        bonus: 260 - idx * 15,
+      })),
+    ];
+    for (const cand of candidates) {
+      if (injectedPaths.has(cand.svgPath)) continue;
+      injectedPaths.add(cand.svgPath);
+      const existing = symbols.find((s) => s.svgPath === cand.svgPath);
+      if (existing) {
+        scored.push({ sym: existing, score: cand.bonus });
+      } else {
+        scored.push({
+          sym: {
+            id: `cg_${cand.svgPath}`,
+            label: cand.label,
+            filename: cand.svgPath.split('/').pop() || cand.label,
+            svgPath: cand.svgPath,
+            tags: [q, cand.label.toLowerCase()],
+            category: 'Concept Graph',
+          },
+          score: cand.bonus,
+        });
+      }
+    }
+  }
+
   for (const sym of symbols) {
+    if (injectedPaths.has(sym.svgPath)) continue;
     const lbl = normaliseKey(sym.label);
     let score = 0;
     if (lbl === q) score = 200;

@@ -16,6 +16,7 @@ self.addEventListener('install', (event) => {
         '/favicon.svg',
         '/icons.svg',
         '/openmoji-index.json',
+        '/concept-graph.json',
         '/symbol-info.csv',
         '/fonts/OpenDyslexic-Regular.woff2',
         '/fonts/OpenDyslexic-Bold.woff2',

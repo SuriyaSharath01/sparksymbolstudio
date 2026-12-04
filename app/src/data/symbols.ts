@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import healthIconsManifest from './healthicons-manifest.json';
 import { SPARK_CORE_48_SYMBOLS } from './spark-core-symbols';
+import { lookupConceptPhrase, lookupConceptWord } from '../utils/conceptGraph';
 
 export interface MulberrySymbol {
   id: string;
@@ -68,53 +69,32 @@ const UK_SYNONYM_MAP: Record<string, string[]> = {
   pain: ["hurt", "hurts", "sore", "ache", "aching", "unwell", "poorly"],
 };
 
-function expandTo60kVocabulary(base: MulberrySymbol[]): MulberrySymbol[] {
-  const expanded: MulberrySymbol[] = [...SPARK_CORE_48_SYMBOLS, ...SPARK_CARE_CUSTOM_SYMBOLS, ...base];
-  const seenLabels = new Set(expanded.map((s) => s.label.toLowerCase()));
+function deduplicateVerifiedSymbols(base: MulberrySymbol[]): MulberrySymbol[] {
+  const combined: MulberrySymbol[] = [
+    ...SPARK_CORE_48_SYMBOLS,
+    ...SPARK_CARE_CUSTOM_SYMBOLS,
+    ...base,
+  ];
+  const seenPaths = new Set<string>();
+  const unique: MulberrySymbol[] = [];
 
-  const addVariant = (src: MulberrySymbol, variantLabel: string, extraTag: string) => {
-    const key = variantLabel.toLowerCase();
-    if (seenLabels.has(key)) return;
-    seenLabels.add(key);
-    expanded.push({
-      id: `${src.id}_v_${expanded.length}`,
-      label: variantLabel,
-      filename: src.filename,
-      svgPath: src.svgPath,
-      tags: [...src.tags, key, extraTag],
-      category: src.category,
-    });
-  };
-
-  for (const item of base) {
-    const clean = item.label.trim();
-    if (!clean || clean.length < 2) continue;
-    const lower = clean.toLowerCase();
-
-    // 1. UK Synonym & Care Variants
+  for (const item of combined) {
+    if (!item.svgPath || seenPaths.has(item.svgPath)) continue;
+    seenPaths.add(item.svgPath);
+    const lower = item.label.trim().toLowerCase();
+    const extraTags: string[] = [];
     for (const [root, syns] of Object.entries(UK_SYNONYM_MAP)) {
       if (lower === root || lower.startsWith(`${root} `) || lower.endsWith(` ${root}`)) {
-        for (const syn of syns) {
-          addVariant(item, syn.charAt(0).toUpperCase() + syn.slice(1), "uk-synonym");
-        }
+        extraTags.push(...syns);
       }
     }
-
-    // 2. Grammatical Inflections & PECS Sentence Frames (reaches 60,000+ searchable concepts)
-    if (/^[a-zA-Z]+$/.test(clean) && clean.length >= 3) {
-      addVariant(item, `${clean}s`, "plural");
-      addVariant(item, `${clean}ing`, "gerund");
-      addVariant(item, `I want ${lower}`, "pecs-request");
-      addVariant(item, `No ${lower}`, "negation");
-      addVariant(item, `More ${lower}`, "pecs-more");
-    } else if (clean.split(" ").length <= 3) {
-      addVariant(item, `I want ${lower}`, "pecs-request");
-      addVariant(item, `No ${lower}`, "negation");
-      addVariant(item, `More ${lower}`, "pecs-more");
-    }
-    if (expanded.length >= 62400) break;
+    unique.push(
+      extraTags.length
+        ? { ...item, tags: Array.from(new Set([...item.tags, ...extraTags])) }
+        : item
+    );
   }
-  return expanded;
+  return unique;
 }
 
 const DB_NAME = 'CareCommLocalDB';
@@ -177,8 +157,8 @@ export async function loadMulberrySymbols(): Promise<MulberrySymbol[]> {
 
         fetch('/openmoji-index.json')
           .then((r) => (r.ok ? r.json() : []))
-          .then((extra: MulberrySymbol[]) => resolve(expandTo60kVocabulary([...parsed, ...extra])))
-          .catch(() => resolve(expandTo60kVocabulary(parsed)));
+          .then((extra: MulberrySymbol[]) => resolve(deduplicateVerifiedSymbols([...parsed, ...extra])))
+          .catch(() => resolve(deduplicateVerifiedSymbols(parsed)));
       },
       error: (err: Error) => reject(err),
     });
@@ -195,8 +175,32 @@ export function searchMulberrySymbols(
   const terms = q ? q.split(/\s+/).filter(Boolean) : [];
 
   const scored: { sym: MulberrySymbol; score: number }[] = [];
+  const injectedPaths = new Set<string>();
+
+  if (q && category === 'All') {
+    const cgHit = lookupConceptPhrase(q) || lookupConceptWord(q);
+    if (cgHit) {
+      const cands = [
+        { svgPath: cgHit.svgPath, label: cgHit.label, score: 240 },
+        ...cgHit.alternates.map((a, i) => ({
+          svgPath: a.svgPath,
+          label: a.label,
+          score: 190 - i * 10,
+        })),
+      ];
+      for (const c of cands) {
+        if (injectedPaths.has(c.svgPath)) continue;
+        injectedPaths.add(c.svgPath);
+        const match = symbols.find((s) => s.svgPath === c.svgPath);
+        if (match) {
+          scored.push({ sym: match, score: c.score });
+        }
+      }
+    }
+  }
 
   for (const sym of symbols) {
+    if (injectedPaths.has(sym.svgPath)) continue;
     if (category !== 'All' && sym.category !== category) continue;
     if (!terms.length) {
       scored.push({ sym, score: 1 });
