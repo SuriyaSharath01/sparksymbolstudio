@@ -16,6 +16,8 @@ import {
 export interface HospitalPassportWorkspaceProps {
   initialTitle?: string;
   initialData?: HospitalPassportData;
+  onPassportChange?: (title: string, data: HospitalPassportData) => void;
+  onRequestPrint?: (title: string, data: HospitalPassportData) => void;
   onPrintComplete?: () => void;
 }
 
@@ -84,6 +86,8 @@ function formatUkDate(date: Date): string {
 export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps> = ({
   initialTitle = 'Hospital Communication Passport',
   initialData,
+  onPassportChange,
+  onRequestPrint,
   onPrintComplete,
 }) => {
   const [title, setTitle] = useState<string>(initialTitle);
@@ -137,28 +141,42 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
 
   const handleFieldChange = (key: keyof HospitalPassportData, value: string) => {
     setMemoryStatus('active');
-    setData((prev) => ({ ...prev, [key]: value }));
+    setData((prev) => {
+      const next = { ...prev, [key]: value };
+      onPassportChange?.(title, next);
+      return next;
+    });
   };
 
   const handleClearMemory = () => {
-    setTitle('Hospital Communication Passport');
-    setData({
+    const resetTitle = 'Hospital Communication Passport';
+    const emptyData: HospitalPassportData = {
       communication: '',
       sensory: '',
       pain: '',
       safetyDiet: '',
-    });
+    };
+    setTitle(resetTitle);
+    setData(emptyData);
     setMemoryStatus('cleared');
+    onPassportChange?.(resetTitle, emptyData);
   };
 
   const handleRestoreDefaults = () => {
-    setTitle('Hospital Communication Passport');
-    setData({ ...DEFAULT_HOSPITAL_PASSPORT });
+    const defaultTitle = 'Hospital Communication Passport';
+    const restoredData: HospitalPassportData = { ...DEFAULT_HOSPITAL_PASSPORT };
+    setTitle(defaultTitle);
+    setData(restoredData);
     setMemoryStatus('active');
+    onPassportChange?.(defaultTitle, restoredData);
   };
 
   const handlePrint = () => {
-    window.print();
+    if (onRequestPrint) {
+      onRequestPrint(title, data);
+    } else {
+      window.print();
+    }
     onPrintComplete?.();
   };
 
@@ -245,8 +263,10 @@ export const HospitalPassportWorkspace: React.FC<HospitalPassportWorkspaceProps>
                   value={title}
                   maxLength={64}
                   onChange={(e) => {
+                    const nextTitle = e.target.value;
                     setMemoryStatus('active');
-                    setTitle(e.target.value);
+                    setTitle(nextTitle);
+                    onPassportChange?.(nextTitle, data);
                   }}
                   placeholder="Hospital Communication Passport"
                   className="mt-0.5 w-full resize-none rounded border-0 bg-transparent p-0 text-lg sm:text-xl font-black leading-tight tracking-tight text-slate-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"

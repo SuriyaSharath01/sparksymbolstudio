@@ -537,6 +537,10 @@ function StudioWorkspace() {
     useState<ClinicalPrintFormat>('a4');
   const [printHeaderTitle, setPrintHeaderTitle] = useState<string | null>(null);
   const [hospitalPassportData, setHospitalPassportData] = useState<HospitalPassportData | null>(null);
+  const [livePassportTitle, setLivePassportTitle] = useState<string>('Hospital Communication Passport');
+  const [livePassportData, setLivePassportData] = useState<HospitalPassportData>(() => ({
+    ...DEFAULT_HOSPITAL_PASSPORT,
+  }));
   const [includeClinicalReviewFooter, setIncludeClinicalReviewFooter] = useState(true);
   const [isClinicalPrintActive, setIsClinicalPrintActive] = useState(false);
   const [clinicalPrintCreatedDate, setClinicalPrintCreatedDate] = useState('');
@@ -1180,6 +1184,10 @@ function StudioWorkspace() {
     setShowSavedBoards((visible) => !visible);
   };
   const triggerPrint = (format: ClinicalPrintFormat) => {
+    if (activeTab === 'hospital-passport') {
+      handlePrintSheetNow('hospital-passport', true, livePassportTitle, livePassportData);
+      return;
+    }
     setPendingPrintFormat(format);
     setPrintHeaderTitle(null);
     setIsClinicalPrintModalOpen(true);
@@ -2654,7 +2662,17 @@ function StudioWorkspace() {
         )}
 
         {activeTab === 'hospital-passport' && (
-          <HospitalPassportWorkspace />
+          <HospitalPassportWorkspace
+            initialTitle={livePassportTitle}
+            initialData={livePassportData}
+            onPassportChange={(nextTitle, nextData) => {
+              setLivePassportTitle(nextTitle);
+              setLivePassportData(nextData);
+            }}
+            onRequestPrint={(nextTitle, nextData) => {
+              handlePrintSheetNow('hospital-passport', true, nextTitle, nextData);
+            }}
+          />
         )}
 
         {activeTab === 'media' && (
