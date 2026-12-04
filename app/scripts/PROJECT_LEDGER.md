@@ -12,3 +12,4 @@
 ### Current Focus / Next Up
 - *(Update this bullet whenever you finish a milestone before rotating chats)*
 - Next target: Polish & expand core AAC Studio tools / Print Engine / Landing Page conversion flow.
+- **Edge Pilot Lock (`1d5d3ce`):** Added toggleable Vercel Routing Middleware (`middleware.ts`, `SPARK_LOCK_MODE=stealth|showcase|off`, Web Crypto HMAC-SHA256 `HttpOnly` cookie) and bumped Service Worker (`public/sw.js`) to `spark-offline-v5` with `X-Spark-Gate: locked` cache bypass.
