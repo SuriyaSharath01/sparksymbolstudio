@@ -3,19 +3,25 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   FileText,
   LayoutGrid,
   Lock,
   Printer,
+  QrCode,
+  RotateCw,
   Scissors,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
   Volume2,
   Play,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { usePersona } from '../../context/PersonaContext';
+import { useCalmState } from '../../context/CalmStateContext';
 import {
   getMulberryCatalog,
   loadOpenMojiCatalog,
@@ -172,13 +178,42 @@ function classifyTone(word: string): string {
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { resolvePersonaSymbol } = usePersona();
+  const { lowArousal } = useCalmState();
   const [symbols, setSymbols] = useState<SymbolAsset[]>(() => getMulberryCatalog());
   const [inputText, setInputText] = useState<string>(PRESET_BOARDS[0].phrase);
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard'>('a4');
   const [showIntroSymbols, setShowIntroSymbols] = useState<boolean>(true);
   const [activeIntroLine, setActiveIntroLine] = useState<number | null>(null);
+  const [activeIntroWordIdx, setActiveIntroWordIdx] = useState<number | null>(null);
   const [selectedRole, setSelectedRole] = useState<string>('manager');
   const [breezeChunk, setBreezeChunk] = useState<number>(0);
+  const [portfolioIdx, setPortfolioIdx] = useState<number>(2);
+  const [passportFlipped, setPassportFlipped] = useState<boolean>(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setPrefersReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const motionDisabled = lowArousal || prefersReducedMotion;
+
+  const launchWithTransition = (to: string) => {
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => void;
+    };
+    if (!motionDisabled && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => navigate(to));
+    } else {
+      navigate(to);
+    }
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -227,16 +262,29 @@ export const LandingPage: React.FC = () => {
       'Spark Studio uses symbols to support text.',
       'These symbols help people read, understand and communicate.',
       'Use our studio to create visual supports like documents, flashcards,',
-      'timetables or ready-made care and hospital packs.',
+      'timetables or Spark can print packs for you.',
     ];
     window.speechSynthesis.cancel();
     lines.forEach((line, idx) => {
       const utter = new SpeechSynthesisUtterance(line);
       utter.lang = 'en-GB';
-      utter.rate = 0.92;
-      utter.onstart = () => setActiveIntroLine(idx);
+      utter.rate = 0.9;
+      utter.onstart = () => {
+        setActiveIntroLine(idx);
+        setActiveIntroWordIdx(0);
+      };
+      utter.onboundary = (ev) => {
+        if (ev.name === 'word') {
+          const spokenPrefix = line.slice(0, ev.charIndex).trim();
+          const wIdx = spokenPrefix ? spokenPrefix.split(/\s+/).length : 0;
+          setActiveIntroWordIdx(wIdx);
+        }
+      };
       if (idx === lines.length - 1) {
-        utter.onend = () => setActiveIntroLine(null);
+        utter.onend = () => {
+          setActiveIntroLine(null);
+          setActiveIntroWordIdx(null);
+        };
       }
       window.speechSynthesis.speak(utter);
     });
@@ -691,6 +739,300 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
+      {/* 5-ARTEFACT CLINICAL PORTFOLIO COVERFLOW (Hospital Passport Hero + Live Previews) */}
+      <section
+        aria-label="Spark Clinical Portfolio Showcase"
+        className="relative overflow-hidden border-b border-white/10 bg-[#0B0D11] px-6 py-16 text-white"
+      >
+        {(() => {
+          const artefacts = [
+            {
+              id: 'a4-board',
+              title: 'A4 Visual Care Board',
+              badge: 'CQC Reg 9 · Fitzgerald Key',
+              summary: '2×2 & 3×3 laminated wall boards with automatic 3-month review stamps.',
+              to: '/studio?sentence=Wash%20hands%20drink%20tea',
+              cta: 'Open A4 Board Builder',
+              glow: 'from-amber-500/25 via-orange-500/10 to-transparent',
+              ring: 'border-amber-400/50',
+              symbols: [
+                { src: '/symbols/spark-core/home.svg', label: 'Home' },
+                { src: '/symbols/spark-core/water.webp', label: 'Drink' },
+                { src: '/symbols/spark-core/calm.svg', label: 'Calm' },
+                { src: '/symbols/spark-core/help.svg', label: 'Help' },
+              ],
+            },
+            {
+              id: 'symbol-writer',
+              title: 'Symbol Writer (Easy Read)',
+              badge: '75.8k Concept Graph',
+              summary: 'Paste any care note — local Zero-PII scrubbing + ≤8 symbols/line linter.',
+              to: '/studio?tab=easyread',
+              cta: 'Open Symbol Writer',
+              glow: 'from-sky-500/25 via-cyan-500/10 to-transparent',
+              ring: 'border-sky-400/50',
+              symbols: [
+                { src: '/symbols/spark-core/i_me.svg', label: 'I' },
+                { src: '/symbols/spark-core/time.svg', label: 'Today' },
+                { src: '/symbols/spark-core/hospital.webp', label: 'Clinic' },
+                { src: '/symbols/spark-core/choice.webp', label: 'Choice' },
+              ],
+            },
+            {
+              id: 'hospital-passport',
+              title: 'NHS Hospital Passport + QR',
+              badge: 'Hero Artefact · Scan-to-Talk',
+              summary: 'WYSIWYG A4 Grab Sheet with instant Paramedic QR bridge — zero app install.',
+              to: '/studio?tab=hospital-passport',
+              cta: 'Open Hospital Passport',
+              glow: 'from-emerald-500/30 via-teal-500/15 to-transparent',
+              ring: 'border-emerald-400/60',
+              symbols: [
+                { src: '/symbols/spark-core/hospital.webp', label: 'A&E Triage' },
+                { src: '/symbols/spark-core/medicine.webp', label: 'Medication' },
+                { src: '/symbols/spark-core/calm.svg', label: 'Sensory Needs' },
+                { src: '/symbols/spark-core/help.svg', label: 'Pain Alert' },
+              ],
+            },
+            {
+              id: 'lanyard-pecs',
+              title: '6-Up Lanyards & 5cm PECS',
+              badge: 'Guillotine Cut-Guides',
+              summary: '6-up staff keyring cards with punch-hole guides and 50mm Velcro tiles.',
+              to: '/studio?sentence=Go%20hospital%20nurse%20safe',
+              cta: 'Print Lanyard & PECS',
+              glow: 'from-orange-500/25 via-amber-500/10 to-transparent',
+              ring: 'border-orange-400/50',
+              symbols: [
+                { src: '/symbols/spark-core/help.svg', label: 'Help' },
+                { src: '/symbols/spark-core/calm.svg', label: 'Break' },
+                { src: '/symbols/spark-core/water.webp', label: 'Water' },
+                { src: '/symbols/spark-core/home.svg', label: 'Safe Space' },
+              ],
+            },
+            {
+              id: 'kiosk-talker',
+              title: 'Touch-to-Speak Kiosk',
+              badge: 'Offline UK Voice',
+              summary: 'Full-screen iPad talker in Calm Colour, High-Contrast, or Crisp Mono.',
+              to: '/kiosk',
+              cta: 'Launch Kiosk Talker',
+              glow: 'from-indigo-500/25 via-purple-500/10 to-transparent',
+              ring: 'border-indigo-400/50',
+              symbols: [
+                { src: '/symbols/spark-core/i_me.svg', label: 'I Want' },
+                { src: '/symbols/spark-core/choice.webp', label: 'Yes / No' },
+                { src: '/symbols/spark-core/medicine.webp', label: 'Pain' },
+                { src: '/symbols/spark-core/calm.svg', label: 'Quiet' },
+              ],
+            },
+          ];
+
+          const activeItem = artefacts[portfolioIdx] ?? artefacts[2];
+
+          return (
+            <div className="mx-auto max-w-6xl space-y-8">
+              {/* Ambient Stage Spotlight */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-1/4 top-12 h-72 rounded-full bg-gradient-to-b ${activeItem.glow} blur-3xl transition-all duration-500`}
+              />
+
+              <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-[11px] font-mono font-extrabold uppercase tracking-[0.2em] text-amber-400">
+                    Clinical Artefact Portfolio · 5 Outputs, 1 Zero-PII Studio
+                  </p>
+                  <h2 className="mt-1.5 text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    Inspect Every Printable &amp; Live Clinical Output
+                  </h2>
+                </div>
+
+                {/* 48px Carousel Controls */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPassportFlipped(false);
+                      setPortfolioIdx((i) => (i - 1 + artefacts.length) % artefacts.length);
+                    }}
+                    aria-label="Previous clinical artefact"
+                    className="min-h-12 min-w-12 inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition hover:border-amber-400/50 hover:bg-white/10"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPassportFlipped(false);
+                      setPortfolioIdx((i) => (i + 1) % artefacts.length);
+                    }}
+                    aria-label="Next clinical artefact"
+                    className="min-h-12 min-w-12 inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition hover:border-amber-400/50 hover:bg-white/10"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Artefact Selector Pills */}
+              <div className="relative flex flex-wrap gap-2">
+                {artefacts.map((item, idx) => {
+                  const isCurrent = idx === portfolioIdx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setPassportFlipped(false);
+                        setPortfolioIdx(idx);
+                      }}
+                      className={`min-h-12 inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
+                        isCurrent
+                          ? 'border-amber-400 bg-amber-400 text-slate-950 shadow-md'
+                          : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      {item.id === 'hospital-passport' && <Stethoscope className="h-3.5 w-3.5" />}
+                      <span>{item.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 5-Card Stage (Coverflow in Standard Mode; Flat Calm Grid in Calm Mode) */}
+              <div
+                className={
+                  motionDisabled
+                    ? 'relative grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-5'
+                    : 'relative flex items-center justify-center gap-3 py-4 [perspective:1400px]'
+                }
+              >
+                {artefacts.map((item, idx) => {
+                  const offset = idx - portfolioIdx;
+                  const absOffset = Math.abs(offset);
+                  const isCenter = offset === 0;
+                  const isPassport = item.id === 'hospital-passport';
+
+                  if (!motionDisabled && absOffset > 2) return null;
+
+                  const transformStyle = motionDisabled
+                    ? undefined
+                    : {
+                        transform: isCenter
+                          ? 'translate3d(0, 0, 28px) rotateY(0deg) scale(1)'
+                          : `translate3d(${offset * -10}px, 0, ${-absOffset * 36}px) rotateY(${
+                              offset * -14
+                            }deg) scale(${isCenter ? 1 : absOffset === 1 ? 0.91 : 0.82})`,
+                        opacity: isCenter ? 1 : absOffset === 1 ? 0.78 : 0.48,
+                        zIndex: 10 - absOffset,
+                      };
+
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        if (!isCenter) {
+                          setPassportFlipped(false);
+                          setPortfolioIdx(idx);
+                        }
+                      }}
+                      style={transformStyle}
+                      className={`${
+                        motionDisabled
+                          ? 'w-full'
+                          : isCenter
+                          ? 'w-full max-w-md shrink-0'
+                          : 'hidden md:block w-56 shrink-0 cursor-pointer'
+                      } rounded-2xl border ${
+                        isCenter ? `${item.ring} bg-[#131823]` : 'border-white/10 bg-[#10141D]'
+                      } p-5 shadow-2xl transition-transform duration-300 ease-out`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                          {item.badge}
+                        </span>
+                        {isPassport && isCenter && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPassportFlipped((f) => !f);
+                            }}
+                            className="min-h-12 inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-extrabold text-emerald-200 hover:bg-emerald-500/25"
+                          >
+                            <RotateCw className="h-3.5 w-3.5" />
+                            <span>{passportFlipped ? 'Front Sheet' : 'Flip for QR Back'}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <h3 className="text-base sm:text-lg font-black text-white">{item.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{item.summary}</p>
+
+                      {/* Live Mini Artefact Preview */}
+                      {isPassport && isCenter && passportFlipped ? (
+                        <div className="mt-4 rounded-xl border border-emerald-400/40 bg-white p-4 text-slate-900">
+                          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
+                              Paramedic Scan-to-Talk Bridge
+                            </span>
+                            <QrCode className="h-5 w-5 text-slate-900" />
+                          </div>
+                          <div className="mt-3 flex items-center gap-3">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-slate-900 bg-slate-50">
+                              <QrCode className="h-10 w-10 text-slate-900" />
+                            </div>
+                            <div className="text-[11px] leading-snug text-slate-700">
+                              <strong className="block text-slate-950">Zero-PII Offline Payload</strong>
+                              Opens touch-to-speak A&amp;E board on any NHS phone with zero cloud login.
+                            </div>
+                          </div>
+                          <div className="mt-3 border-t border-slate-200 pt-2 text-[10px] font-bold text-slate-500">
+                            CQC Reg 9 Audit Stamp · Next Review: +3 Months
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-slate-900">
+                          {item.symbols.map((sym) => (
+                            <div
+                              key={sym.label}
+                              className="flex flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 p-2 text-center"
+                            >
+                              <img
+                                src={sym.src}
+                                alt=""
+                                aria-hidden="true"
+                                className="h-9 w-9 object-contain"
+                                loading="lazy"
+                              />
+                              <span className="mt-1 text-[10px] font-extrabold text-slate-900">
+                                {sym.label}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {isCenter && (
+                        <button
+                          type="button"
+                          onClick={() => launchWithTransition(item.to)}
+                          className="mt-4 min-h-12 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg transition hover:brightness-110"
+                        >
+                          <span>{item.cta}</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+      </section>
+
       {/* WIDGIT-STYLE SYMBOLISED INTRO STATEMENT (Walking the Talk on Page 1) */}
       <section
         aria-label="Symbolised introduction to Spark"
@@ -780,12 +1122,22 @@ export const LandingPage: React.FC = () => {
                 {line.map((chunk, cIdx) => {
                   const iconSrc = chunk.lookup ? resolveIntroIcon(chunk.lookup) : undefined;
                   const flatIdx = lineIdx * 8 + cIdx;
+                  const isSpokenWord = activeIntroLine === lineIdx && activeIntroWordIdx === cIdx;
                   const isBreezing = activeIntroLine === null && breezeChunk === flatIdx;
                   return (
                     <div
                       key={`${lineIdx}-${cIdx}`}
-                      className={`inline-flex flex-col items-center text-center rounded-xl border border-transparent px-2.5 py-1.5 transition-transform duration-700 ease-out ${
-                        isBreezing ? 'spark-breeze-active' : ''
+                      style={
+                        motionDisabled
+                          ? undefined
+                          : { animationDelay: `${(flatIdx % 10) * 260}ms` }
+                      }
+                      className={`spark-float-word inline-flex flex-col items-center text-center rounded-xl border px-2.5 py-1.5 transition-transform duration-500 ease-out ${
+                        isSpokenWord
+                          ? 'scale-105 border-[#E36C2B] bg-amber-100/90 shadow-xs'
+                          : isBreezing
+                          ? 'border-transparent spark-breeze-active'
+                          : 'border-transparent'
                       }`}
                     >
                       {showIntroSymbols && (
@@ -810,8 +1162,24 @@ export const LandingPage: React.FC = () => {
                           ) : null}
                         </div>
                       )}
-                      <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900">
-                        {chunk.text}
+                      <span
+                        aria-label={chunk.text}
+                        className="inline-flex text-base sm:text-lg font-bold tracking-tight text-slate-900"
+                      >
+                        {Array.from(chunk.text).map((ch, chIdx) => (
+                          <span
+                            key={chIdx}
+                            aria-hidden="true"
+                            style={
+                              motionDisabled
+                                ? undefined
+                                : { animationDelay: `${(flatIdx * 3 + chIdx) * 110}ms` }
+                            }
+                            className="spark-float-char inline-block"
+                          >
+                            {ch === ' ' ? '\u00A0' : ch}
+                          </span>
+                        ))}
                       </span>
                     </div>
                   );

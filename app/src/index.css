@@ -706,10 +706,63 @@ body.low-arousal .bg-\[\#D45A1A\] {
   transition: transform 850ms ease-out, background-color 850ms ease-out, border-color 850ms ease-out;
 }
 
+@keyframes sparkLanyardUnfold {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-18deg) translateY(-10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.spark-lanyard-unfold {
+  transform-origin: top center;
+  animation: sparkLanyardUnfold 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sparkSlowFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes sparkSlowCharFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.spark-float-word {
+  animation: sparkSlowFloat 5.5s ease-in-out infinite;
+}
+
+.spark-float-char {
+  animation: sparkSlowCharFloat 4.2s ease-in-out infinite;
+}
+
+body.low-arousal .spark-lanyard-unfold,
+body.low-arousal .spark-float-word,
+body.low-arousal .spark-float-char {
+  animation: none !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spark-liquid-text,
-  .spark-mist-word {
+  .spark-mist-word,
+  .spark-lanyard-unfold,
+  .spark-float-word,
+  .spark-float-char {
     animation: none !important;
+    transform: none !important;
   }
   .spark-breeze-active {
     transform: none !important;

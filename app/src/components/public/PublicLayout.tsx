@@ -312,7 +312,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
         onMouseLeave={handleScheduleClose}
         className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0D11]/90 text-white backdrop-blur-md"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:gap-3 lg:px-6">
           <Link
             to="/"
             onClick={(e) => {
@@ -322,27 +322,27 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               }
             }}
             title="Spark Symbol Studio"
-            className="inline-flex shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition hover:bg-white/5 group"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl px-1.5 py-1 text-left transition hover:bg-white/5 group"
           >
-            <SparkLogo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
+            <SparkLogo className="h-8 w-8 lg:h-9 lg:w-9 transition-transform duration-300 group-hover:scale-105" />
             <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-black tracking-[0.2em] text-white group-hover:text-amber-200 transition">
+              <span className="text-sm lg:text-[15px] font-black tracking-[0.18em] text-white group-hover:text-amber-200 transition">
                 SPARK
               </span>
-              <span className="mt-1 text-[9px] font-bold uppercase tracking-[0.22em] text-amber-300/80">
+              <span className="hidden xl:block mt-1 text-[9px] font-bold uppercase tracking-[0.22em] text-amber-300/80">
                 Symbol Studio
               </span>
             </span>
           </Link>
 
           {/* Primary Icon Hover Navigation */}
-          <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5 lg:gap-1">
+          <nav aria-label="Main navigation" className="hidden md:flex min-w-0 items-center gap-0.5 xl:gap-1">
             {(
               [
                 { key: 'studio', label: 'Studio', icon: LayoutGrid },
                 { key: 'sectors', label: 'Sectors', icon: Building2 },
                 { key: 'symbols', label: 'Symbols', icon: Sparkles },
-                { key: 'resources', label: 'Guides & Packs', icon: FolderOpen },
+                { key: 'resources', label: 'Packs', shortLabel: 'Packs', fullLabel: 'Guides & Packs', icon: FolderOpen },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
@@ -355,14 +355,21 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   onFocus={() => handleOpenMenu(item.key)}
                   onClick={() => setOpenMenu((prev) => (prev === item.key ? null : item.key))}
                   aria-expanded={isOpen}
-                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide transition ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 xl:gap-1.5 rounded-lg px-2 xl:px-3 py-2 text-[11px] xl:text-xs font-bold tracking-wide transition ${
                     isOpen
                       ? 'bg-white/10 text-amber-300'
                       : 'text-slate-200 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <Icon className={`h-3.5 w-3.5 ${isOpen ? 'text-amber-400' : 'text-amber-400/80'}`} />
-                  <span>{item.label}</span>
+                  <Icon className={`hidden lg:inline h-3.5 w-3.5 ${isOpen ? 'text-amber-400' : 'text-amber-400/80'}`} />
+                  {'fullLabel' in item ? (
+                    <>
+                      <span className="xl:hidden">{item.shortLabel}</span>
+                      <span className="hidden xl:inline">{item.fullLabel}</span>
+                    </>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
                   <ChevronDown
                     className={`h-3 w-3 transition-transform duration-200 ${
                       isOpen ? 'rotate-180 text-amber-400' : 'text-slate-400'
@@ -374,24 +381,24 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             <Link
               to="/trust"
               onMouseEnter={() => setOpenMenu(null)}
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg px-2.5 lg:px-3 py-2 text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 xl:gap-1.5 rounded-lg px-2 xl:px-3 py-2 text-[11px] xl:text-xs font-bold tracking-wide text-slate-200 transition hover:bg-white/5 hover:text-white"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <ShieldCheck className="hidden lg:inline h-3.5 w-3.5 text-emerald-400" />
               <span>Trust &amp; CQC</span>
             </Link>
           </nav>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
             {staffSession ? (
-              <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-300">
+              <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] xl:text-xs font-bold text-emerald-300">
                 <User className="h-3.5 w-3.5" />
-                <span className="max-w-36 truncate">{staffSession.name}</span>
+                <span className="max-w-24 xl:max-w-36 truncate">{staffSession.name}</span>
                 <button
                   type="button"
                   onClick={handleStaffSignOut}
                   title="Sign out local staff session"
-                  className="ml-1 rounded p-0.5 text-emerald-200/80 hover:bg-white/10 hover:text-white"
+                  className="ml-0.5 rounded p-0.5 text-emerald-200/80 hover:bg-white/10 hover:text-white"
                 >
                   <LogOut className="h-3 w-3" />
                 </button>
@@ -400,7 +407,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={() => setStaffModalOpen(true)}
-                className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
+                className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 xl:px-3 py-2 text-[11px] xl:text-xs font-bold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
               >
                 <User className="h-3.5 w-3.5 text-amber-400" />
                 <span>Staff Sign In</span>
@@ -409,7 +416,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
             <Link
               to="/studio"
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(227,108,43,0.35)] transition hover:brightness-110"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-3 xl:px-3.5 py-2 text-[11px] xl:text-xs font-extrabold text-white shadow-[0_0_24px_rgba(227,108,43,0.35)] transition hover:brightness-110"
             >
               <span>Open Studio</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -606,9 +613,18 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
           aria-label="Local Staff Sign In"
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl"
+            className="spark-lanyard-unfold w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Tactile Lanyard Punch-Hole & Clip Header */}
+            <div className="flex flex-col items-center border-b border-slate-100 bg-slate-950 px-6 py-3 text-white">
+              <span className="h-2 w-12 rounded-full bg-slate-700 ring-1 ring-white/15" aria-hidden="true" />
+              <div className="mt-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300">
+                <SparkLogo className="h-4 w-4" />
+                <span>Spark Staff Lanyard Pass</span>
+              </div>
+            </div>
+            <div className="p-6">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
@@ -667,19 +683,20 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <div className="flex flex-col gap-2 pt-2">
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-[#D45A1A] py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#b84710]"
+                  className="min-h-12 w-full rounded-xl bg-[#D45A1A] py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#b84710]"
                 >
                   Continue to Staff Studio →
                 </button>
                 <button
                   type="button"
                   onClick={handleContinueAsGuest}
-                  className="w-full rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
+                  className="min-h-12 w-full rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50"
                 >
                   Continue without signing in
                 </button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}

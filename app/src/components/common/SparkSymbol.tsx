@@ -1,9 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { SKIN_TONE_SWATCHES, type SkinTone, useOptionalPersona } from '../../context/PersonaContext';
 
 export type SymbolTheme = 'color' | 'high-contrast' | 'mono';
 
 const svgMarkupCache = new Map<string, string>();
 const inflightRequests = new Map<string, Promise<string | null>>();
+
+const BASE_SKIN_HEX_PATTERN =
+  /#(?:ffdbac|f1c27d|e0ac69|f3c69f|fbd3b0|f8cfa9|f5c29b|f9d5b5|fde68a|fcd34d|f6c28b|eab686)/gi;
+
+function applySkinToneToSvg(svgMarkup: string, skinTone: SkinTone): string {
+  if (skinTone === 'default') return svgMarkup;
+  const swatch = SKIN_TONE_SWATCHES.find((s) => s.id === skinTone);
+  if (!swatch) return svgMarkup;
+  return svgMarkup.replace(BASE_SKIN_HEX_PATTERN, swatch.hex);
+}
 
 function hashKey(input: string): string {
   let h = 2166136261;
@@ -116,6 +127,9 @@ export const SparkSymbol: React.FC<SparkSymbolProps> = ({
   theme = 'color',
   className = 'h-full w-full',
 }) => {
+  const personaCtx = useOptionalPersona();
+  const skinTone: SkinTone = personaCtx?.skinTone ?? 'default';
+
   const isInlineCandidate =
     src.endsWith('.svg') &&
     (src.startsWith('/symbols/spark_') ||
@@ -145,15 +159,20 @@ export const SparkSymbol: React.FC<SparkSymbolProps> = ({
     };
   }, [src, isInlineCandidate]);
 
+  const renderedMarkup = useMemo(
+    () => (markup ? applySkinToneToSvg(markup, skinTone) : null),
+    [markup, skinTone]
+  );
+
   const themeClass = `spark-symbol-host spark-theme-${theme}`;
 
-  if (isInlineCandidate && markup) {
+  if (isInlineCandidate && renderedMarkup) {
     return (
       <span
         role="img"
         aria-label={alt}
         className={`${themeClass} inline-flex items-center justify-center ${className}`}
-        dangerouslySetInnerHTML={{ __html: markup }}
+        dangerouslySetInnerHTML={{ __html: renderedMarkup }}
       />
     );
   }
