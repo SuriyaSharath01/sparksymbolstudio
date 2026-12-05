@@ -7,8 +7,6 @@ import {
   Camera,
   CheckCircle2,
   Code2,
-  Contrast,
-  Eye,
   FileText,
   Globe,
   GraduationCap,
@@ -25,7 +23,6 @@ import {
   ScanLine,
   Scissors,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Stethoscope,
   Volume2,
@@ -361,7 +358,7 @@ export const LandingPage: React.FC = () => {
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard' | 'qr'>('a4');
   const [symbolPalette, setSymbolPalette] = useState<'color' | 'mono' | 'high-contrast'>('color');
   const [surfaceMode, setSurfaceMode] = useState<'daylight' | 'calm' | 'contrast'>('daylight');
-  const [pointReaderEnabled, setPointReaderEnabled] = useState<boolean>(true);
+  const [pointReaderEnabled, setPointReaderEnabled] = useState<boolean>(false);
   const [selectedWordSense, setSelectedWordSense] = useState<string | null>(null);
   const [senseOverrides, setSenseOverrides] = useState<Record<string, string>>({});
   const [empathyTransformed, setEmpathyTransformed] = useState<boolean>(false);
@@ -510,81 +507,12 @@ export const LandingPage: React.FC = () => {
   return (
     <PublicLayout>
       <div className={rootSurfaceClass}>
-        {/* LIVE ACCESSIBILITY & UK NEURAL VOICE BAR */}
-        <div className="border-b border-slate-200/90 bg-white/90 px-4 py-2.5 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 font-bold text-slate-700">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#D45A1A]" />
-              <span>Experience Accessibility Live:</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSurfaceMode('daylight')}
-                className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                  surfaceMode === 'daylight'
-                    ? 'bg-slate-950 text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Daylight Paper
-              </button>
-              <button
-                type="button"
-                onClick={() => setSurfaceMode('calm')}
-                className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                  surfaceMode === 'calm'
-                    ? 'bg-slate-950 text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                Low-Arousal Calm
-              </button>
-              <button
-                type="button"
-                onClick={() => setSurfaceMode('contrast')}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                  surfaceMode === 'contrast'
-                    ? 'bg-black text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <Contrast className="h-3 w-3" />
-                <span>WCAG AAA Contrast</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !pointReaderEnabled;
-                  setPointReaderEnabled(next);
-                  window.dispatchEvent(new CustomEvent('spark:point-reader', { detail: next }));
-                }}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-extrabold transition ${
-                  pointReaderEnabled
-                    ? 'border-teal-300 bg-teal-50 text-teal-900'
-                    : 'border-slate-200 bg-slate-50 text-slate-600'
-                }`}
-              >
-                <Eye className="h-3 w-3 text-teal-700" />
-                <span>SparkPoint Reader: {pointReaderEnabled ? 'ON' : 'OFF'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* 1. DAYLIGHT CLINICAL PAPER HERO + ZERO-BYTE FLIGHT RECORDER WORKBENCH */}
         <section className="border-b border-slate-200 px-6 py-12 lg:py-16">
           <div className="mx-auto max-w-7xl">
             <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
               {/* Left 5 Cols */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-teal-900">
-                  <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
-                  <span>NHS AIS Step 6 · CQC Reg 9 · DCB0129 Safe · Zero-PII</span>
-                </div>
-
                 <div className="space-y-3">
                   {pointReaderEnabled && (
                     <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs">
@@ -602,17 +530,16 @@ export const LandingPage: React.FC = () => {
                     </div>
                   )}
 
-                  <h1 className="text-3xl sm:text-4xl lg:text-[43px] font-black tracking-tight leading-[1.08] text-slate-950">
-                    The deterministic Communication OS that{' '}
-                    <span className="text-[#D45A1A]">generic AI cannot replace.</span>
+                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-[1.08] text-slate-900">
+                    Simple symbol tools that help{' '}
+                    <span className="text-[#D45A1A]">everyone understand.</span>
                   </h1>
                 </div>
 
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  ChatGPT and Canva hallucinate inconsistent clipart and breach NHS GDPR. Spark gives
-                  care homes, NHS trusts, schools, charities, and public venues one Zero-PII platform
-                  for canonical A4 boards, Easy Read sheets, wayfinding signage, surveys, lanyards,
-                  and warm British neural voice talkers.
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+                  Create clear, print-ready symbol boards, Easy Read guides, and visual aids in
+                  minutes. Built for UK care homes, NHS teams, schools, and families. No IT
+                  installs required.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -629,8 +556,13 @@ export const LandingPage: React.FC = () => {
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-extrabold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
                   >
                     <Code2 className="h-4 w-4 text-[#D45A1A]" />
-                    <span>Services &amp; OEM Hub</span>
+                    <span>Explore Products</span>
                   </Link>
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+                  <span>NHS AIS Step 6 · CQC Reg 9 · DCB0129 Safe · Zero-PII</span>
                 </div>
 
                 <ul className="space-y-2.5 border-t border-slate-200 pt-5 text-xs font-bold text-slate-700">
