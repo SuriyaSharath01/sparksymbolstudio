@@ -150,7 +150,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
 
             <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto lg:gap-5">
               <Link to="/about-symbols" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">About Symbols</Link>
-              <Link to="/studio" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Products</Link>
+              <Link to="/#products" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Products</Link>
               <Link to="/symbol-friendly" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Symbol-Friendly</Link>
               <Link to="/services" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Services</Link>
               <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Resources</Link>
