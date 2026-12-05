@@ -39,20 +39,20 @@ export const AboutSymbolsPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
+      <section className="relative overflow-hidden bg-[#F7F7F5] text-slate-900 border-b border-slate-200 py-16 px-6">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(227,108,43,0.2)_0%,transparent_72%)] blur-2xl"
+          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(227,108,43,0.12)_0%,transparent_72%)] blur-2xl"
         />
         <div className="relative mx-auto max-w-5xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-amber-300 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-[#9A3D12] mb-4">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Symbol Literacy &amp; Clinical Practice</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4 text-slate-900">
             About Symbols, Comprehension &amp; UK Legal Duties
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
             Symbols pair clear visual concepts with concise text so adults, children, and patients
             with communication or literacy barriers can understand information and make informed choices.
           </p>
@@ -256,19 +256,19 @@ export const AboutSymbolsPage: React.FC = () => {
           </div>
         </section>
 
-        <section id="organisation-pathway" className="rounded-3xl bg-[#0B0D11] text-white p-7 sm:p-9 border border-white/10 space-y-6">
+        <section id="organisation-pathway" className="rounded-3xl bg-white text-slate-900 p-7 sm:p-9 border border-slate-200 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-1.5">
+              <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#9A3D12] mb-1.5">
                 Symbol-Friendly Organisation Criteria
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
                 Five steps to embed accessible communication across your service
               </h2>
             </div>
             <Link
               to="/trust"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-amber-300 hover:bg-white/10 transition shrink-0"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#9A3D12] hover:bg-orange-50 transition shrink-0"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>Governance &amp; DPIA Hub</span>
@@ -283,26 +283,26 @@ export const AboutSymbolsPage: React.FC = () => {
               { num: '04', title: 'Embed', desc: 'Deploy printed wall sheets alongside scannable QR live talkers.' },
               { num: '05', title: 'Embrace', desc: 'Review every 3 months with built-in CQC Reg 9 & NHS AIS evidence.' },
             ].map((step) => (
-              <div key={step.num} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="text-xs font-black tracking-widest text-amber-400">{step.num}</div>
-                <h3 className="mt-1.5 text-base font-black text-white">{step.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{step.desc}</p>
+              <div key={step.num} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="text-xs font-black tracking-widest text-[#9A3D12]">{step.num}</div>
+                <h3 className="mt-1.5 text-base font-black text-slate-900">{step.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{step.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#0B0D11] text-white p-7 border border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white text-slate-900 p-7 border border-slate-200">
           <div>
             <h3 className="text-lg font-black">Ready to build symbol supports in practice?</h3>
-            <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
               Open Spark Studio or browse ready-made care and routine packs.
             </p>
           </div>
           <div className="flex gap-3">
             <Link
               to="/resources"
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100 transition"
             >
               Browse Resources
             </Link>
