@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SparkSymbol } from '../common/SparkSymbol';
 import {
   ArrowRight,
   FileText,
@@ -279,7 +280,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
                       style={{ transitionDelay: `${i * 90}ms` }}
                       className={`flex flex-col items-center justify-center rounded-xl border-2 p-2.5 h-24 transition-all duration-500 ${card.border}`}
                     >
-                      <img src={card.src} alt={card.label} className="h-10 w-10 object-contain mb-1" />
+                      <SparkSymbol src={card.src} alt={card.label} className="h-10 w-10 mb-1" />
                       <span className="text-[11px] font-black text-slate-900">{card.label}</span>
                     </div>
                   ))}
@@ -300,7 +301,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
                         key={tok.word}
                         className="flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2"
                       >
-                        <img src={tok.icon} alt={tok.word} className="h-9 w-9 object-contain" />
+                        <SparkSymbol src={tok.icon} alt={tok.word} className="h-9 w-9" />
                         <span className="mt-1 text-[11px] font-extrabold text-slate-900">{tok.word}</span>
                       </div>
                     ) : (
@@ -319,13 +320,13 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
                   <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#D45A1A] mb-2">
                     <Scissors className="h-3 w-3" /> Lanyard Card
                   </span>
-                  <img src="/symbols/spark-core/nurse.svg" alt="Nurse" className="h-12 w-12 object-contain mb-1.5" />
+                  <SparkSymbol src="/symbols/spark-core/nurse.svg" alt="Nurse" className="h-12 w-12 mb-1.5" />
                   <span className="text-xs font-black uppercase">Nurse / Help</span>
                   <span className="mt-1 text-[10px] text-slate-500">1:1 Keyring Trim</span>
                 </div>
                 <div className="rounded-xl bg-white p-3.5 text-slate-900 shadow-xl border-2 border-slate-900 flex flex-col justify-between">
                   <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-                    <img src="/symbols/spark-core/hospital.webp" alt="Hospital" className="h-8 w-8 object-contain" />
+                    <SparkSymbol src="/symbols/spark-core/hospital.webp" alt="Hospital" className="h-8 w-8" />
                     <span className="text-[11px] font-black leading-tight">NHS Hospital Grab Sheet</span>
                   </div>
                   <div className="mt-2 space-y-1 text-[10px] font-bold text-slate-700">

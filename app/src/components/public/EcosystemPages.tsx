@@ -20,6 +20,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
+import { SparkSymbol } from '../common/SparkSymbol';
 import { speakWithNeuralVoice } from '../../utils/neuralSpeech';
 
 /* ============================================================================
@@ -108,11 +109,9 @@ export const ServicesPage: React.FC = () => {
                 {/* Live Sign Preview */}
                 <div className="rounded-2xl border-2 border-slate-900 bg-amber-300 p-4 text-slate-950 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <img
-                      src="/symbols/spark-core/calm.svg"
-                      alt=""
-                      className="h-12 w-12 rounded-xl bg-white p-1.5 border border-slate-900 object-contain"
-                    />
+                    <span className="h-12 w-12 rounded-xl bg-white p-1.5 border border-slate-900 flex items-center justify-center shrink-0">
+                      <SparkSymbol src="/symbols/spark-core/calm.svg" alt="" className="h-full w-full" />
+                    </span>
                     <div className="font-black text-base leading-tight">{signText}</div>
                   </div>
                   <span className="text-3xl font-black">{signArrow}</span>
@@ -174,7 +173,7 @@ export const ServicesPage: React.FC = () => {
                       { label: 'No', src: '/symbols/spark-core/no.svg', cls: 'border-rose-400 bg-rose-50' },
                     ].map((opt) => (
                       <div key={opt.label} className={`rounded-xl border-2 p-2 ${opt.cls}`}>
-                        <img src={opt.src} alt="" className="mx-auto h-7 w-7 object-contain" />
+                        <SparkSymbol src={opt.src} alt="" className="mx-auto h-7 w-7" />
                         <div className="mt-1 text-[10px] font-extrabold">{opt.label}</div>
                       </div>
                     ))}
@@ -703,7 +702,7 @@ export const ReaderPage: React.FC = () => {
                           key={`${lIdx}-${tIdx}`}
                           className="flex flex-col items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-center"
                         >
-                          <img src={tok.src} alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
+                          <SparkSymbol src={tok.src} alt="" className="h-10 w-10" />
                           <span className="mt-1 text-xs font-extrabold text-slate-950">{tok.word}</span>
                         </div>
                       ))}

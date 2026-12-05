@@ -19,6 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
+import { SparkSymbol } from '../common/SparkSymbol';
+import { CORE_CARDS } from '../../data/core-cards';
 import { RESOURCE_REGISTRY_LIST, type SupportPack } from '../../data/resource-registry';
 import { exportCQCEvidence } from '../../utils/cqcExport';
 
@@ -123,7 +125,7 @@ export const AboutSymbolsPage: React.FC = () => {
                   className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#D45A1A]"
                 >
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F7F7F5] p-2">
-                    <img src={card.src} alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
+                    <SparkSymbol src={card.src} alt="" className="h-10 w-10" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition">
@@ -139,7 +141,7 @@ export const AboutSymbolsPage: React.FC = () => {
                   className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#D45A1A]"
                 >
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F7F7F5] p-2">
-                    <img src={card.src} alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
+                    <SparkSymbol src={card.src} alt="" className="h-10 w-10" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition">
@@ -936,13 +938,24 @@ export const ResourcesPage: React.FC = () => {
                   </p>
                   <div className="mt-4 grid grid-cols-4 gap-2">
                     {pack.steps.slice(0, 4).map((step) => {
+                      const stepSrc =
+                        step.symbol ||
+                        (step.coreCardId ? CORE_CARDS[step.coreCardId]?.imageSrc : undefined);
                       return (
                         <div
                           key={step.id}
                           className="flex flex-col items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-2 text-center"
                         >
                           <div className="flex h-10 w-10 items-center justify-center">
-                            <Sparkles aria-hidden="true" className="h-6 w-6 text-[#D45A1A]" />
+                            {stepSrc ? (
+                              <SparkSymbol
+                                src={stepSrc}
+                                alt={step.label}
+                                className="h-10 w-10"
+                              />
+                            ) : (
+                              <Sparkles aria-hidden="true" className="h-6 w-6 text-[#D45A1A]" />
+                            )}
                           </div>
                           <span className="mt-1.5 line-clamp-1 w-full text-[11px] font-bold text-slate-800">
                             {step.label}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -26,12 +26,20 @@ import {
 import { PublicLayout } from './PublicLayout';
 import { usePersona } from '../../context/PersonaContext';
 import { useCalmState } from '../../context/CalmStateContext';
-import {
-  getMulberryCatalog,
-  loadOpenMojiCatalog,
-  searchLocalSymbols,
-} from '../../utils/symbolSearch';
+import { getMulberryCatalog, loadOpenMojiCatalog } from '../../utils/symbolSearch';
 import type { SymbolAsset } from '../../types/symbols';
+import type { MulberrySymbol } from '../../data/symbols';
+import {
+  buildSymbolLookupIndex,
+  resolveTokenSymbolDetailed,
+} from '../../utils/autoSymbolise';
+import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
+import { SparkSymbol } from '../common/SparkSymbol';
+import {
+  resolvePersonaAssetSrc,
+  type CompositeLayout,
+  type SymbolOverlay,
+} from '../../utils/symbolComposite';
 import {
   SPARK_NEURAL_VOICES,
   getSelectedNeuralVoiceId,
@@ -44,6 +52,10 @@ interface DemoToken {
   word: string;
   label: string;
   imageSrc?: string;
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  compositeLayout?: CompositeLayout;
+  overlay?: SymbolOverlay;
   toneClass: string;
   isAbstract: boolean;
   isRedacted?: boolean;
@@ -387,7 +399,28 @@ export const LandingPage: React.FC = () => {
   const { resolvePersonaSymbol } = usePersona();
   const { lowArousal } = useCalmState();
 
-  const [symbols, setSymbols] = useState<SymbolAsset[]>(() => getMulberryCatalog());
+  const toMulberrySymbol = (asset: SymbolAsset): MulberrySymbol => {
+    const ext = asset as SymbolAsset & {
+      keywords?: string[];
+      tags?: string[];
+      category?: string;
+    };
+    const svgPath = asset.imagePath;
+    const filename = svgPath.split('/').pop() || asset.id;
+    return {
+      id: asset.id,
+      label: asset.label,
+      filename,
+      svgPath,
+      tags: ext.tags ?? ext.keywords ?? [],
+      category: ext.category ?? (svgPath.includes('/spark-core/') ? 'Spark Core' : 'Symbol'),
+    };
+  };
+
+  const [symbols, setSymbols] = useState<MulberrySymbol[]>(() =>
+    getMulberryCatalog().map(toMulberrySymbol),
+  );
+  const lookupIndex = useMemo(() => buildSymbolLookupIndex(symbols), [symbols]);
   const [inputText, setInputText] = useState<string>(PRESET_BOARDS[0].phrase);
   const [heroViewMode, setHeroViewMode] = useState<'a4' | 'writer' | 'lanyard' | 'qr'>('a4');
   const [symbolPalette, setSymbolPalette] = useState<'color' | 'mono' | 'high-contrast'>('color');
@@ -440,7 +473,7 @@ export const LandingPage: React.FC = () => {
     loadOpenMojiCatalog()
       .then((extra) => {
         if (active && extra.length > 0) {
-          setSymbols([...getMulberryCatalog(), ...extra]);
+          setSymbols([...getMulberryCatalog(), ...extra].map(toMulberrySymbol));
         }
       })
       .catch(() => {});
@@ -485,6 +518,12 @@ export const LandingPage: React.FC = () => {
       index > 0 ? words[index - 1].toLowerCase().replace(/^[^\w]+|[^\w]+$/g, '') : '';
 
     let contextualSrc: string | undefined;
+    let secondarySrc: string | undefined;
+    let secondaryLabel: string | undefined;
+    let compositeLayout: CompositeLayout | undefined;
+    let overlay: SymbolOverlay | undefined;
+    let graphAlternates: { label: string; src: string; pos: string }[] = [];
+
     if (!isAbstract && !isRedacted) {
       if (senseOverrides[`${index}-${lower}`]) {
         contextualSrc = senseOverrides[`${index}-${lower}`];
@@ -492,27 +531,53 @@ export const LandingPage: React.FC = () => {
         contextualSrc = '/symbols/spark-core/water.webp';
       } else if (lower === 'can' && (prevWord === 'a' || prevWord === 'the')) {
         contextualSrc = '/symbols/spark-core/cup_of_tea.svg';
+      } else if (HERO_VERIFIED_FALLBACKS[lower]) {
+        contextualSrc = HERO_VERIFIED_FALLBACKS[lower];
       } else {
-        const match = searchLocalSymbols(clean || rawWord, symbols)[0];
-        contextualSrc = HERO_VERIFIED_FALLBACKS[lower] || match?.imagePath;
+        const studioMatch = resolveTokenSymbolDetailed(
+          clean || rawWord,
+          lookupIndex,
+          'clinical',
+        );
+        if (studioMatch) {
+          contextualSrc = studioMatch.svgPath;
+          secondarySrc = studioMatch.secondarySrc;
+          secondaryLabel = studioMatch.secondaryLabel;
+          compositeLayout = studioMatch.compositeLayout;
+          overlay = studioMatch.overlay;
+          graphAlternates = studioMatch.alternates.map((alt) => ({
+            label: alt.label,
+            src: alt.svgPath,
+            pos: alt.pos,
+          }));
+        }
       }
     }
 
-    const sparkMatch = contextualSrc?.match(/^\/symbols\/spark-core\/([^/]+)\.svg$/);
-    const resolvedSrc = sparkMatch
-      ? `/symbols/spark-core/${resolvePersonaSymbol(sparkMatch[1])}.svg`
-      : contextualSrc;
+    const resolvedSrc = contextualSrc
+      ? resolvePersonaAssetSrc(contextualSrc, resolvePersonaSymbol)
+      : undefined;
+
+    const mergedSenses =
+      SENSE_ALTERNATIVES[lower] ||
+      (graphAlternates.length > 0 && resolvedSrc
+        ? [{ label: clean || rawWord, src: resolvedSrc, pos: 'Primary' }, ...graphAlternates]
+        : undefined);
 
     return {
       word: clean || rawWord,
       label: clean || rawWord,
       imageSrc: resolvedSrc,
+      secondarySrc,
+      secondaryLabel,
+      compositeLayout,
+      overlay,
       toneClass: isRedacted
         ? 'border-teal-600 bg-teal-50 text-teal-950'
         : classifyTone(clean || rawWord),
       isAbstract,
       isRedacted,
-      senses: SENSE_ALTERNATIVES[lower],
+      senses: mergedSenses,
     };
   });
 
@@ -537,11 +602,9 @@ export const LandingPage: React.FC = () => {
     navigate(phrase ? `/studio?sentence=${encodeURIComponent(phrase)}` : '/studio');
   };
 
-  const symbolFilterClass =
-    symbolPalette === 'mono'
-      ? 'grayscale contrast-125'
-      : symbolPalette === 'high-contrast'
-      ? 'grayscale contrast-200'
+  const activeCardSurfaceClass =
+    symbolPalette === 'high-contrast'
+      ? '!bg-[#FFF04B] !border-black !text-black'
       : '';
 
   const selectedQuotePlan = QUOTE_PLANS.find((p) => p.id === quotePlanId) || QUOTE_PLANS[0];
@@ -572,11 +635,10 @@ export const LandingPage: React.FC = () => {
                         key={item.label}
                         className="flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 border border-slate-200/80"
                       >
-                        <img
+                        <SparkSymbol
                           src={item.src}
                           alt=""
-                          aria-hidden="true"
-                          className="h-5 w-5 object-contain"
+                          className="h-5 w-5 shrink-0"
                         />
                         <span className="text-[10px] font-extrabold text-slate-700">
                           {item.label}
@@ -753,10 +815,10 @@ export const LandingPage: React.FC = () => {
                             key={tile.label}
                             className="flex flex-col items-center rounded-xl border-2 border-emerald-500/50 bg-emerald-50/40 p-2.5 text-center"
                           >
-                            <img
+                            <SparkSymbol
                               src={tile.src}
                               alt=""
-                              className="h-10 w-10 object-contain mb-1"
+                              className="h-10 w-10 mb-1"
                             />
                             <span className="text-[11px] font-extrabold text-slate-900">
                               {tile.label}
@@ -783,18 +845,25 @@ export const LandingPage: React.FC = () => {
                         {boardTiles.map((tok, idx) => (
                           <div
                             key={`${tok.word}-${idx}`}
-                            className={`border-2 rounded-xl flex flex-col items-center justify-center p-3 h-24 ${tok.toneClass}`}
+                            className={`border-2 rounded-xl flex flex-col items-center justify-center p-3 h-24 ${tok.toneClass} ${activeCardSurfaceClass}`}
                           >
                             {tok.isRedacted ? (
                               <span className="rounded bg-teal-700 px-2 py-1 text-[10px] font-mono font-extrabold text-white mb-1.5">
                                 NAME HIDDEN
                               </span>
                             ) : (
-                              <img
-                                src={tok.imageSrc}
-                                alt={tok.label}
-                                className={`h-10 w-10 object-contain mb-1.5 ${symbolFilterClass}`}
-                              />
+                              <span className="h-10 w-10 mb-1.5 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc!}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
+                              </span>
                             )}
                             <span className="text-[11px] font-extrabold text-slate-900 text-center uppercase tracking-tight">
                               {tok.word}
@@ -830,13 +899,20 @@ export const LandingPage: React.FC = () => {
                           ) : tok.imageSrc ? (
                             <div
                               key={senseKey}
-                              className="inline-flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2"
+                              className={`inline-flex flex-col items-center rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 ${activeCardSurfaceClass}`}
                             >
-                              <img
-                                src={tok.imageSrc}
-                                alt={tok.label}
-                                className={`h-9 w-9 object-contain ${symbolFilterClass}`}
-                              />
+                              <span className="h-9 w-9 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
+                              </span>
                               <span className="mt-1 text-xs font-extrabold text-slate-900">
                                 {tok.word}
                               </span>
@@ -872,11 +948,18 @@ export const LandingPage: React.FC = () => {
                                 {tok.word}
                               </span>
                             ) : (
-                              <img
-                                src={tok.imageSrc}
-                                alt={tok.label}
-                                className={`h-10 w-10 object-contain mb-1.5 ${symbolFilterClass}`}
-                              />
+                              <span className="h-10 w-10 mb-1.5 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc!}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
+                              </span>
                             )}
                             <span className="text-[11px] font-extrabold text-slate-900 uppercase tracking-tight">
                               {tok.word}
@@ -1090,17 +1173,24 @@ export const LandingPage: React.FC = () => {
                           ? setSelectedWordSense((prev) => (prev === senseKey ? null : senseKey))
                           : undefined
                       }
-                      className={`inline-flex flex-col items-center rounded-xl border bg-white px-3 py-2.5 transition ${
+                      className={`inline-flex flex-col items-center rounded-xl border bg-white px-3 py-2.5 transition ${activeCardSurfaceClass} ${
                         hasAltSenses
                           ? 'border-amber-300 hover:border-[#D45A1A] cursor-pointer shadow-2xs'
                           : 'border-slate-200'
                       }`}
                     >
-                      <img
-                        src={tok.imageSrc}
-                        alt={tok.label}
-                        className={`h-11 w-11 object-contain ${symbolFilterClass}`}
-                      />
+                      <span className="h-11 w-11 flex items-center justify-center">
+                        <SparkCompositeSymbol
+                          primarySrc={tok.imageSrc}
+                          alt={tok.label}
+                          secondarySrc={tok.secondarySrc}
+                          secondaryAlt={tok.secondaryLabel}
+                          layout={tok.compositeLayout ?? 'single'}
+                          overlay={tok.overlay ?? 'none'}
+                          theme={symbolPalette}
+                          className="h-full w-full"
+                        />
+                      </span>
                       <span className="mt-1.5 text-xs font-extrabold text-slate-900">
                         {tok.word}
                       </span>
@@ -1120,8 +1210,11 @@ export const LandingPage: React.FC = () => {
 
               {selectedWordSense &&
                 (() => {
-                  const [idxStr, wKey] = selectedWordSense.split('-');
-                  const alts = SENSE_ALTERNATIVES[wKey];
+                  const dashIdx = selectedWordSense.indexOf('-');
+                  const idxStr = selectedWordSense.slice(0, dashIdx);
+                  const wKey = selectedWordSense.slice(dashIdx + 1);
+                  const matchedTok = tokens[Number(idxStr)];
+                  const alts = SENSE_ALTERNATIVES[wKey] || matchedTok?.senses;
                   if (!alts) return null;
                   return (
                     <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3.5">
@@ -1142,7 +1235,7 @@ export const LandingPage: React.FC = () => {
                             }}
                             className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-left text-xs font-bold text-slate-900 hover:border-[#D45A1A]"
                           >
-                            <img src={alt.src} alt="" className="h-7 w-7 object-contain" />
+                            <SparkSymbol src={alt.src} alt="" theme={symbolPalette} className="h-7 w-7 shrink-0" />
                             <div>
                               <div>{alt.label}</div>
                               <div className="text-[10px] text-slate-500">{alt.pos}</div>

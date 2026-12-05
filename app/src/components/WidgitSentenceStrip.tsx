@@ -4,7 +4,8 @@ import { usePersona } from "../context/PersonaContext";
 import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus, Mic } from "lucide-react";
 import type { CellCompositeConfig } from "../types/studio";
 import { SparkCompositeSymbol } from "./common/SparkCompositeSymbol";
-import type { SymbolTheme } from "./common/SparkSymbol";
+import { SparkSymbol, type SymbolTheme } from "./common/SparkSymbol";
+import { resolvePersonaAssetSrc } from "../utils/symbolComposite";
 
 export interface StripSymbolItem {
   id: string;
@@ -117,11 +118,8 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   title = "Communication Sentence Strip",
 }) => {
   const { resolvePersonaSymbol } = usePersona();
-  const resolveStripSrc = (src: string) => {
-    const match = src.match(/^\/symbols\/spark-core\/([^/]+)\.svg$/);
-    if (!match) return src;
-    return `/symbols/spark-core/${resolvePersonaSymbol(match[1])}.svg`;
-  };
+  const resolveStripSrc = (src: string) =>
+    resolvePersonaAssetSrc(src, resolvePersonaSymbol);
   const [isUppercase, setIsUppercase] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [fitzgeraldEnabled, setFitzgeraldEnabled] = useState(true);
@@ -500,15 +498,11 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                       className="h-full w-full"
                     />
                   ) : (
-                    <img
+                    <SparkSymbol
                       src={resolveStripSrc(item.imageSrc)}
                       alt={item.imageAlt || cleanLabel}
-                      className="max-h-full max-w-full object-contain"
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = "/symbols/spark-core/help.svg";
-                        e.currentTarget.style.opacity = "0.55";
-                      }}
+                      theme={symbolTheme}
+                      className="h-full w-full"
                     />
                   )}
                 </button>

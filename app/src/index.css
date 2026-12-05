@@ -70,6 +70,13 @@ select:focus-visible {
 
 
 /* Spark Living SVG Theme Engine (Colour / High-Contrast / Crisp Mono) */
+.spark-symbol-host {
+  box-sizing: border-box;
+  padding: 3%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .spark-inline-svg {
   width: 100%;
   height: 100%;
@@ -94,8 +101,9 @@ select:focus-visible {
   --spark-tint: #F1F5F9;
 }
 
+.spark-theme-mono .spark-inline-svg,
 .spark-theme-mono.spark-legacy-img img {
-  filter: grayscale(100%) contrast(1.2);
+  filter: grayscale(100%) contrast(1.25);
 }
 
 .spark-theme-high-contrast {
@@ -107,8 +115,9 @@ select:focus-visible {
   --spark-tint: #FFF04B;
 }
 
+.spark-theme-high-contrast .spark-inline-svg,
 .spark-theme-high-contrast.spark-legacy-img img {
-  filter: grayscale(100%) contrast(1.85);
+  filter: grayscale(100%) contrast(1.95);
 }
 
 /* Global Low-Arousal Sensory-Safe Theme */

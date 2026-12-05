@@ -68,14 +68,27 @@ export const COMPOSITE_QUALIFIER_PRESETS: {
   { id: 'choice', label: 'Choice', src: '/symbols/spark-core/choice.webp' },
 ];
 
+export function normaliseSymbolAssetSrc(src: string, preserveLabelled = false): string {
+  if (!src) return src;
+  const decoded = src.startsWith('/') ? decodeURI(src) : src;
+  if (
+    !preserveLabelled &&
+    /^\/symbols\/spark-core\/.+_labelled\.webp$/i.test(decoded) &&
+    !/\/londis_labelled\.webp$/i.test(decoded)
+  ) {
+    return decoded.replace(/_labelled\.webp$/i, '.webp');
+  }
+  return decoded;
+}
+
 export function resolvePersonaAssetSrc(
   src: string,
   resolvePersonaSymbol: (slug: string) => string
 ): string {
   if (!src) return src;
-  const decoded = src.startsWith('/') ? decodeURI(src) : src;
+  const decoded = normaliseSymbolAssetSrc(src);
   const sparkMatch = decoded.match(/^\/symbols\/spark-core\/([^/]+)\.(svg|webp)$/i);
-  if (!sparkMatch) return src;
+  if (!sparkMatch) return decoded;
   const baseSlug = sparkMatch[1];
   const origExt = sparkMatch[2].toLowerCase();
   const resolvedSlug = resolvePersonaSymbol(baseSlug);
@@ -235,17 +248,18 @@ function renderSingleAssetPrintHtml(
   theme: SymbolTheme,
   absUrl: (src: string) => string
 ): string {
-  const cached = getCachedSparkSvg(src);
-  if (cached) {
-    return `<span class="spark-theme-${theme}" style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;">${cached}</span>`;
-  }
+  const cleanSrc = normaliseSymbolAssetSrc(src);
   const legacyFilter =
     theme === 'high-contrast'
-      ? 'filter:grayscale(100%) contrast(1.85);'
+      ? 'filter:grayscale(100%) contrast(1.95);'
       : theme === 'mono'
-        ? 'filter:grayscale(100%) contrast(1.2);'
+        ? 'filter:grayscale(100%) contrast(1.25);'
         : '';
-  return `<img src="${absUrl(src)}" alt="" style="width:100%;height:100%;object-fit:contain;${legacyFilter}" />`;
+  const cached = getCachedSparkSvg(cleanSrc);
+  if (cached) {
+    return `<span class="spark-theme-${theme}" style="box-sizing:border-box;padding:3%;display:flex;width:100%;height:100%;align-items:center;justify-content:center;${legacyFilter}">${cached}</span>`;
+  }
+  return `<img src="${absUrl(cleanSrc)}" alt="" style="box-sizing:border-box;padding:3%;width:100%;height:100%;object-fit:contain;${legacyFilter}" />`;
 }
 
 export function renderCompositeSymbolPrintHtml(params: {

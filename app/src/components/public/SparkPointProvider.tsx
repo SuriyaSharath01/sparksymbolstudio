@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { SparkSymbol } from '../common/SparkSymbol';
+import { useOptionalPersona } from '../../context/PersonaContext';
+import { resolvePersonaAssetSrc } from '../../utils/symbolComposite';
 
 interface SparkPointTooltip {
   word: string;
@@ -6,14 +9,6 @@ interface SparkPointTooltip {
   top: number;
   left: number;
 }
-
-const SPARKPOINT_WHITELIST = new Set([
-  'support',
-  'communication',
-  'help',
-  'safe',
-  'care',
-]);
 
 const SPARKPOINT_EXCLUDED_WORDS = new Set([
   'OS',
@@ -24,14 +19,33 @@ const SPARKPOINT_EXCLUDED_WORDS = new Set([
   'API',
   'PII',
   'KLOE',
+  'UK',
+  'EAL',
+  'OBF',
 ]);
 
 const SPARKPOINT_SYMBOLS: Record<string, string> = {
   support: '/symbols/spark-core/help.svg',
+  supports: '/symbols/spark-core/help.svg',
   communication: '/symbols/spark-core/ask.svg',
+  communicate: '/symbols/spark-core/ask.svg',
   help: '/symbols/spark-core/help.svg',
   safe: '/symbols/spark-core/safe.svg',
   care: '/symbols/spark-core/safe.svg',
+  hospital: '/symbols/spark-core/hospital.webp',
+  clinic: '/symbols/spark-core/clinic.svg',
+  doctor: '/symbols/spark-core/doctor.svg',
+  nurse: '/symbols/spark-core/nurse.svg',
+  calm: '/symbols/spark-core/calm.svg',
+  quiet: '/symbols/spark-core/calm.svg',
+  listen: '/symbols/spark-core/listen.svg',
+  choice: '/symbols/spark-core/choice.webp',
+  choices: '/symbols/spark-core/choice.webp',
+  home: '/symbols/spark-core/home.svg',
+  yes: '/symbols/spark-core/yes.svg',
+  no: '/symbols/spark-core/no.svg',
+  wait: '/symbols/spark-core/wait.svg',
+  time: '/symbols/spark-core/time.svg',
 };
 
 interface SparkPointProviderProps {
@@ -43,13 +57,11 @@ export const SparkPointProvider: React.FC<SparkPointProviderProps> = ({
   enabled = false,
   children,
 }) => {
+  const personaCtx = useOptionalPersona();
   const [tooltip, setTooltip] = useState<SparkPointTooltip | null>(null);
 
   useEffect(() => {
-    if (!enabled) {
-      setTooltip(null);
-      return;
-    }
+    if (!enabled) return;
 
     const handlePointerMove = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -84,17 +96,22 @@ export const SparkPointProvider: React.FC<SparkPointProviderProps> = ({
       }
 
       const normalizedWord = hoveredWord.toLowerCase();
+      const matchedSrc = SPARKPOINT_SYMBOLS[normalizedWord];
       if (
         SPARKPOINT_EXCLUDED_WORDS.has(hoveredWord.toUpperCase()) ||
-        !SPARKPOINT_WHITELIST.has(normalizedWord)
+        !matchedSrc
       ) {
         setTooltip(null);
         return;
       }
 
+      const resolvedSrc = personaCtx
+        ? resolvePersonaAssetSrc(matchedSrc, personaCtx.resolvePersonaSymbol)
+        : matchedSrc;
+
       setTooltip({
         word: hoveredWord,
-        src: SPARKPOINT_SYMBOLS[normalizedWord],
+        src: resolvedSrc,
         top: event.clientY + window.scrollY + 12,
         left: event.clientX + window.scrollX + 12,
       });
@@ -102,20 +119,22 @@ export const SparkPointProvider: React.FC<SparkPointProviderProps> = ({
 
     document.addEventListener('mousemove', handlePointerMove, { passive: true });
     return () => document.removeEventListener('mousemove', handlePointerMove);
-  }, [enabled]);
+  }, [enabled, personaCtx]);
+
+  const activeTooltip = enabled ? tooltip : null;
 
   return (
     <>
       {children}
-      {enabled && tooltip && (
+      {activeTooltip && (
         <div
           data-spark-point-ignore="true"
           role="tooltip"
           className="pointer-events-none absolute z-50 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-900 shadow-lg"
-          style={{ top: tooltip.top, left: tooltip.left }}
+          style={{ top: activeTooltip.top, left: activeTooltip.left }}
         >
-          <img src={tooltip.src} alt="" aria-hidden="true" className="h-6 w-6 object-contain" />
-          <span>{tooltip.word}</span>
+          <SparkSymbol src={activeTooltip.src} alt="" className="h-6 w-6 shrink-0" />
+          <span>{activeTooltip.word}</span>
         </div>
       )}
     </>

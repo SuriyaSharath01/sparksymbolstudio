@@ -46,12 +46,13 @@ import {
   getHybridFactoryStats,
   subscribeHybridFactory,
 } from '../../utils/hybridSymbolFactory';
-import { type SymbolTheme } from '../common/SparkSymbol';
+import { SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
 import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
 import {
   COMPOSITE_OVERLAY_OPTIONS,
   COMPOSITE_QUALIFIER_PRESETS,
   renderCompositeSymbolPrintHtml,
+  resolvePersonaAssetSrc,
   type CompositeLayout,
   type SymbolOverlay,
 } from '../../utils/symbolComposite';
@@ -524,17 +525,9 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         const rawSvg = override?.hideSymbol
           ? null
           : override?.svgPath ?? autoDetail?.svgPath ?? null;
-        const sparkMatch = rawSvg?.match(/^\/symbols\/spark-core\/([^/]+)\.(svg|webp)$/i);
-        let finalSvg = rawSvg;
-        if (sparkMatch) {
-          const baseSlug = sparkMatch[1];
-          const origExt = sparkMatch[2].toLowerCase();
-          const resolvedSlug = resolvePersonaSymbol(baseSlug);
-          finalSvg =
-            resolvedSlug !== baseSlug
-              ? `/symbols/spark-core/${resolvedSlug}.svg`
-              : `/symbols/spark-core/${baseSlug}.${origExt}`;
-        }
+        const finalSvg = rawSvg
+          ? resolvePersonaAssetSrc(rawSvg, resolvePersonaSymbol)
+          : null;
 
         const finalCaption = override?.caption ?? seg.raw;
         const finalSecondarySrc =
@@ -1001,10 +994,23 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 
   const printLanyardCutSheet = () => {
     const origin = window.location.origin;
-    const entries = paragraphs.flatMap<{ label: string; image: string | null }>((paragraph) => {
+    const absUrl = (src: string) => (src.startsWith('http') ? src : `${origin}${src}`);
+    const entries = paragraphs.flatMap<{
+      label: string;
+      image: string | null;
+      secondarySrc?: string;
+      layout?: CompositeLayout;
+      overlay?: SymbolOverlay;
+    }>((paragraph) => {
       const symbolTokens = paragraph.tokens.filter((token) => token.svgPath && !token.isRedactedToken);
       return symbolTokens.length > 0
-        ? symbolTokens.map((token) => ({ label: token.caption, image: token.svgPath }))
+        ? symbolTokens.map((token) => ({
+            label: token.caption,
+            image: token.svgPath,
+            secondarySrc: token.secondarySrc,
+            layout: token.compositeLayout,
+            overlay: token.overlay,
+          }))
         : [{ label: paragraph.line, image: null }];
     });
     const pages = Array.from({ length: Math.ceil(entries.length / 6) }, (_, pageIndex) =>
@@ -1017,7 +1023,15 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
             .map(
               (entry) => `<article class="card">
                 ${entry.image
-                  ? `<img src="${escapeHtml(entry.image.startsWith('http') ? entry.image : `${origin}${entry.image}`)}" alt="" />`
+                  ? `<div class="card-visual">${renderCompositeSymbolPrintHtml({
+                      primarySrc: entry.image,
+                      secondarySrc: entry.secondarySrc,
+                      layout: entry.layout ?? 'single',
+                      overlay: entry.overlay ?? 'none',
+                      theme: symbolTheme,
+                      lowArousal,
+                      absUrl,
+                    })}</div>`
                   : ''}
                 <strong>${escapeHtml(entry.label)}</strong>
                 <small>Lanyard / PECS • 5cm</small>
@@ -1037,7 +1051,8 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         .page { width: 100%; min-height: 270mm; display: grid; grid-template-columns: repeat(2, 50mm); grid-template-rows: repeat(3, 50mm); justify-content: space-around; align-content: start; gap: 8mm 12mm; page-break-after: always; }
         .page:last-child { page-break-after: auto; }
         .card { width: 50mm; height: 50mm; border: 1px dashed #64748b; border-radius: 3mm; padding: 3mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2mm; overflow: hidden; background: #fff; }
-        .card img { width: 30mm; height: 30mm; object-fit: contain; }
+        .card .card-visual { width: 30mm; height: 30mm; display: flex; align-items: center; justify-content: center; }
+        .card .spark-inline-svg { width: 100%; height: 100%; display: block; }
         .card strong { font-size: 11pt; line-height: 1.2; overflow-wrap: anywhere; }
         .card small { font-size: 7pt; color: #475569; }
       </style></head><body>${pageHtml}</body></html>`;
@@ -1577,10 +1592,10 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                               : 'border-indigo-200/80 bg-white/90 hover:border-indigo-400 hover:bg-white'
                           }`}
                         >
-                          <img
+                          <SparkSymbol
                             src={alt.svgPath}
                             alt={alt.label}
-                            className="h-8 w-8 shrink-0 object-contain"
+                            className="h-8 w-8 shrink-0"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
