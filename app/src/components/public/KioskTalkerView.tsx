@@ -1,6 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Globe, Play, RotateCcw, ShieldAlert, Sparkles, Volume2, Wind } from 'lucide-react';
+import {
+  Accessibility,
+  CornerUpLeft,
+  Eye,
+  Globe,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  SkipForward,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  Wind,
+} from 'lucide-react';
 import { SparkSymbol, type SymbolTheme } from '../common/SparkSymbol';
 import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
 import { decodeKioskPayloadFromHash, type QrBridgePayload } from '../../utils/qrBridge';
@@ -100,8 +114,20 @@ const CRITICAL_AE_CARDS: {
 
 const DISTRESS_PATTERN = /\b(stop|break|quiet|help|pain|sore|too much|overwhelmed|no)\b/i;
 
+type SwitchScanMode = 'off' | '1-switch' | '2-switch';
+type ScanPhase = 'row' | 'cell';
+
+interface ScanDeckItem {
+  id: string;
+  scanLabel: string;
+  onActivate: () => void;
+}
+
+const MAX_ROW_SWEEPS = 2;
+const MAX_CELL_SWEEPS = 2;
+
 export const KioskTalkerView: React.FC = () => {
-  const { recordStopTap, resetStopTaps } = useCalmState();
+  const { lowArousal, recordStopTap, resetStopTaps } = useCalmState();
   const [hashStr, setHashStr] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.hash : ''
   );
@@ -132,36 +158,329 @@ export const KioskTalkerView: React.FC = () => {
   const [spoken, setSpoken] = useState<string>('Tap any card or sentence to speak aloud');
   const [suggestCalmSpace, setSuggestCalmSpace] = useState<boolean>(false);
 
-  const speak = (phrase: string, lang: ParamedicLang = 'en-GB', displayLabel?: string) => {
-    const clean = phrase.replace(/\[[A-Z_]+\]/g, '').trim();
-    if (!clean) return;
-    setSpoken(displayLabel || clean);
+  const lastFullSpeakAtRef = useRef<number>(0);
 
-    if (DISTRESS_PATTERN.test(clean)) {
-      const repeated = recordStopTap();
-      if (repeated) {
-        setSuggestCalmSpace(true);
+  const speakScanCue = useCallback((cueText: string) => {
+    const clean = cueText.replace(/\[[A-Z_]+\]/g, '').trim();
+    if (!clean || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    // Never interrupt a user-triggered full phrase within 1.8s of selection
+    if (Date.now() - lastFullSpeakAtRef.current < 1800) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'en-GB';
+    utter.rate = 1.08;
+    utter.volume = 0.72;
+    window.speechSynthesis.speak(utter);
+  }, []);
+
+  const speak = useCallback(
+    (phrase: string, lang: ParamedicLang = 'en-GB', displayLabel?: string) => {
+      const clean = phrase.replace(/\[[A-Z_]+\]/g, '').trim();
+      if (!clean) return;
+      lastFullSpeakAtRef.current = Date.now();
+      setSpoken(displayLabel || clean);
+
+      if (DISTRESS_PATTERN.test(clean)) {
+        const repeated = recordStopTap();
+        if (repeated) {
+          setSuggestCalmSpace(true);
+        }
+      }
+
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = lang;
+        utter.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice =
+          voices.find(
+            (voice) =>
+              voice.lang.toLowerCase() === lang.toLowerCase() &&
+              voice.name.toLowerCase().includes('natural')
+          ) ||
+          voices.find((voice) => voice.lang.toLowerCase() === lang.toLowerCase()) ||
+          voices.find((voice) => voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+        if (preferredVoice) utter.voice = preferredVoice;
+        window.speechSynthesis.speak(utter);
+      }
+    },
+    [recordStopTap]
+  );
+
+  // Sprint 10B: Deterministic 1-Switch & 2-Switch Row-Column Accessibility Scanner
+  const [scanMode, setScanMode] = useState<SwitchScanMode>('off');
+  const [scanIntervalMs, setScanIntervalMs] = useState<number>(() => (lowArousal ? 2400 : 1800));
+  const [auditoryCue, setAuditoryCue] = useState<boolean>(true);
+  const [scanPaused, setScanPaused] = useState<boolean>(false);
+  const [scanPhase, setScanPhase] = useState<ScanPhase>('row');
+  const [scanRowIdx, setScanRowIdx] = useState<number>(0);
+  const [scanColIdx, setScanColIdx] = useState<number>(0);
+  const [activatedItemId, setActivatedItemId] = useState<string | null>(null);
+  const sweepCountRef = useRef<number>(0);
+
+  const cardGridRef = useRef<HTMLDivElement | null>(null);
+  const [gridCols, setGridCols] = useState<number>(() => {
+    if (typeof window === 'undefined') return 3;
+    if (isParamedicBridge) return window.innerWidth >= 640 ? 3 : 2;
+    if (window.innerWidth >= 1024) return 4;
+    return window.innerWidth >= 640 ? 3 : 2;
+  });
+
+  useEffect(() => {
+    const computeCols = () => {
+      const width = cardGridRef.current?.clientWidth ?? (typeof window !== 'undefined' ? window.innerWidth : 900);
+      if (isParamedicBridge) {
+        setGridCols(width >= 560 ? 3 : 2);
+      } else if (width >= 900) {
+        setGridCols(4);
+      } else if (width >= 560) {
+        setGridCols(3);
+      } else {
+        setGridCols(2);
+      }
+    };
+    computeCols();
+    if (typeof ResizeObserver !== 'undefined' && cardGridRef.current) {
+      const observer = new ResizeObserver(computeCols);
+      observer.observe(cardGridRef.current);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', computeCols);
+    return () => window.removeEventListener('resize', computeCols);
+  }, [isParamedicBridge]);
+
+  const scanMatrix: ScanDeckItem[][] = useMemo(() => {
+    const rows: ScanDeckItem[][] = [];
+
+    if (qrSheet && qrSheet.l.length > 0 && !isParamedicBridge) {
+      qrSheet.l.forEach((line, idx) => {
+        rows.push([
+          {
+            id: `sentence-${idx}`,
+            scanLabel: `Sentence ${idx + 1}: ${line}`,
+            onActivate: () => speak(line),
+          },
+        ]);
+      });
+    }
+
+    const cardItems: ScanDeckItem[] = isParamedicBridge
+      ? CRITICAL_AE_CARDS.map((card) => {
+          const localized = card.translations[paramedicLang];
+          const bannerLabel =
+            paramedicLang === 'en-GB'
+              ? localized.speakText
+              : `${localized.label} (${card.english})`;
+          return {
+            id: `ae-${card.id}`,
+            scanLabel: card.english,
+            onActivate: () => speak(localized.speakText, paramedicLang, bannerLabel),
+          };
+        })
+      : qrSheet && qrSheet.c.length > 0
+        ? qrSheet.c.map((card, idx) => ({
+            id: `qr-${card.w}-${idx}`,
+            scanLabel: card.w,
+            onActivate: () => speak(card.w),
+          }))
+        : DEFAULT_CARDS.map((card) => ({
+            id: `default-${card.label}`,
+            scanLabel: card.label,
+            onActivate: () => speak(card.phrase),
+          }));
+
+    const cols = Math.max(1, gridCols);
+    for (let i = 0; i < cardItems.length; i += cols) {
+      rows.push(cardItems.slice(i, i + cols));
+    }
+    return rows;
+  }, [qrSheet, isParamedicBridge, paramedicLang, gridCols, speak]);
+
+  const safeRowIdx = scanMatrix.length > 0 ? Math.min(scanRowIdx, scanMatrix.length - 1) : 0;
+  const activeRowItems = scanMatrix[safeRowIdx] ?? [];
+  const safeColIdx = activeRowItems.length > 0 ? Math.min(scanColIdx, activeRowItems.length - 1) : 0;
+
+  const configureScanMode = useCallback(
+    (nextMode: SwitchScanMode) => {
+      setScanMode(nextMode);
+      setScanPhase('row');
+      setScanRowIdx(0);
+      setScanColIdx(0);
+      setScanPaused(false);
+      sweepCountRef.current = 0;
+      if (nextMode !== 'off' && auditoryCue && scanMatrix.length > 0) {
+        const firstRow = scanMatrix[0];
+        const preview = firstRow.map((item) => item.scanLabel).slice(0, 3).join(', ');
+        speakScanCue(
+          nextMode === '1-switch'
+            ? `1-switch scan active. Row 1: ${preview}`
+            : `2-switch step scan active. Row 1: ${preview}`
+        );
+      }
+    },
+    [auditoryCue, scanMatrix, speakScanCue]
+  );
+
+  const stepScanner = useCallback(() => {
+    if (scanMatrix.length === 0) return;
+    setScanPaused(false);
+
+    if (scanPhase === 'row') {
+      const nextRow = (safeRowIdx + 1) % scanMatrix.length;
+      if (nextRow === 0) {
+        sweepCountRef.current += 1;
+        if (scanMode === '1-switch' && sweepCountRef.current >= MAX_ROW_SWEEPS) {
+          setScanPaused(true);
+          if (auditoryCue) speakScanCue('Scan paused. Press switch to resume.');
+          return;
+        }
+      }
+      setScanRowIdx(nextRow);
+      setScanColIdx(0);
+      if (auditoryCue) {
+        const rowItems = scanMatrix[nextRow] ?? [];
+        const cue =
+          rowItems.length === 1
+            ? rowItems[0].scanLabel
+            : `Row ${nextRow + 1}: ${rowItems.map((i) => i.scanLabel).join(', ')}`;
+        speakScanCue(cue);
+      }
+    } else {
+      const rowItems = scanMatrix[safeRowIdx] ?? [];
+      if (rowItems.length === 0) {
+        setScanPhase('row');
+        return;
+      }
+      const nextCol = (safeColIdx + 1) % rowItems.length;
+      if (nextCol === 0) {
+        sweepCountRef.current += 1;
+        if (scanMode === '1-switch' && sweepCountRef.current >= MAX_CELL_SWEEPS) {
+          sweepCountRef.current = 0;
+          setScanPhase('row');
+          setScanColIdx(0);
+          if (auditoryCue) speakScanCue(`Back to rows. Row ${safeRowIdx + 1}`);
+          return;
+        }
+      }
+      setScanColIdx(nextCol);
+      if (auditoryCue) {
+        speakScanCue(rowItems[nextCol]?.scanLabel ?? '');
       }
     }
+  }, [scanMatrix, scanPhase, safeRowIdx, safeColIdx, scanMode, auditoryCue, speakScanCue]);
 
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = lang;
-      utter.rate = 0.92;
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoice =
-        voices.find(
-          (voice) =>
-            voice.lang.toLowerCase() === lang.toLowerCase() &&
-            voice.name.toLowerCase().includes('natural')
-        ) ||
-        voices.find((voice) => voice.lang.toLowerCase() === lang.toLowerCase()) ||
-        voices.find((voice) => voice.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
-      if (preferredVoice) utter.voice = preferredVoice;
-      window.speechSynthesis.speak(utter);
+  const selectScanner = useCallback(() => {
+    if (scanMatrix.length === 0) return;
+    if (scanPaused) {
+      setScanPaused(false);
+      sweepCountRef.current = 0;
+      if (auditoryCue) speakScanCue(`Resumed. Row ${safeRowIdx + 1}`);
+      return;
     }
-  };
+
+    const rowItems = scanMatrix[safeRowIdx] ?? [];
+    if (rowItems.length === 0) return;
+
+    if (scanPhase === 'row') {
+      if (rowItems.length === 1) {
+        const single = rowItems[0];
+        single.onActivate();
+        setActivatedItemId(single.id);
+        window.setTimeout(() => setActivatedItemId(null), 550);
+        sweepCountRef.current = 0;
+        setScanRowIdx(0);
+        setScanColIdx(0);
+        return;
+      }
+      sweepCountRef.current = 0;
+      setScanPhase('cell');
+      setScanColIdx(0);
+      if (auditoryCue) {
+        speakScanCue(`Row ${safeRowIdx + 1} selected. ${rowItems[0].scanLabel}`);
+      }
+    } else {
+      const target = rowItems[safeColIdx];
+      if (target) {
+        target.onActivate();
+        setActivatedItemId(target.id);
+        window.setTimeout(() => setActivatedItemId(null), 550);
+      }
+      sweepCountRef.current = 0;
+      setScanPhase('row');
+      setScanRowIdx(0);
+      setScanColIdx(0);
+    }
+  }, [scanMatrix, scanPaused, auditoryCue, speakScanCue, safeRowIdx, scanPhase, safeColIdx]);
+
+  const exitCellToRow = useCallback(() => {
+    sweepCountRef.current = 0;
+    setScanPhase('row');
+    setScanColIdx(0);
+    if (auditoryCue) speakScanCue(`Row ${safeRowIdx + 1}`);
+  }, [auditoryCue, speakScanCue, safeRowIdx]);
+
+  // Auto-scan interval for 1-Switch mode
+  useEffect(() => {
+    if (scanMode !== '1-switch' || scanPaused || scanMatrix.length === 0) return;
+    const timer = window.setInterval(() => {
+      stepScanner();
+    }, scanIntervalMs);
+    return () => window.clearInterval(timer);
+  }, [scanMode, scanPaused, scanMatrix.length, scanIntervalMs, stepScanner]);
+
+  // Global Bluetooth HID / Keyboard Switch listener (Space / Enter / Escape)
+  useEffect(() => {
+    if (scanMode === 'off') return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'A') {
+        return;
+      }
+      if (tag === 'BUTTON' && !target?.dataset.switchDeck) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (scanPhase === 'cell') {
+          exitCellToRow();
+        } else {
+          setScanPaused((prev) => !prev);
+        }
+        return;
+      }
+
+      if (scanMode === '1-switch') {
+        if (event.code === 'Space' || event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          selectScanner();
+        }
+      } else if (scanMode === '2-switch') {
+        if (event.code === 'Space' || event.key === ' ' || event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          stepScanner();
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          selectScanner();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [scanMode, scanPhase, selectScanner, stepScanner, exitCellToRow]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   const speakWholeSheet = () => {
     if (!qrSheet) return;
@@ -365,6 +684,198 @@ export const KioskTalkerView: React.FC = () => {
           </div>
         )}
 
+        {/* Sprint 10B: 1-Switch & 2-Switch Accessibility Scanning Bar */}
+        <section
+          aria-label="Switch accessibility scanning controls"
+          className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 transition-colors ${
+            isHC
+              ? 'border-[#FFF04B] bg-black text-[#FFF04B]'
+              : scanMode !== 'off'
+                ? 'border-amber-400/70 bg-slate-900 text-white'
+                : 'border-slate-800 bg-slate-900/80 text-slate-200'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <Accessibility className={`h-4 w-4 shrink-0 ${isHC ? 'text-[#FFF04B]' : 'text-amber-400'}`} />
+              <span className="text-xs font-extrabold uppercase tracking-wider">
+                Switch Scanning (Motor AAC)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'off', label: 'Touch / Off' },
+                  { id: '1-switch', label: '1-Switch Auto' },
+                  { id: '2-switch', label: '2-Switch Step' },
+                ] as const
+              ).map((mode) => {
+                const active = scanMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => configureScanMode(mode.id)}
+                    className={`min-h-12 min-w-12 rounded-xl border px-3 py-2 text-xs font-black transition touch-manipulation ${
+                      active
+                        ? isHC
+                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
+                          : 'border-amber-400 bg-amber-400 text-slate-950'
+                        : isHC
+                          ? 'border-[#FFF04B]/50 bg-black text-[#FFF04B] hover:border-[#FFF04B]'
+                          : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {scanMode !== 'off' && (
+            <div className="space-y-3 border-t border-slate-800 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`font-extrabold ${isHC ? 'text-[#FFF04B]' : 'text-amber-300'}`}
+                >
+                  {scanPaused
+                    ? 'Paused — Press Space, Enter, or Select Switch to resume'
+                    : scanPhase === 'row'
+                      ? `Row Scan: Row ${safeRowIdx + 1} of ${scanMatrix.length} (${
+                          scanMode === '1-switch'
+                            ? 'Space / Switch locks row'
+                            : 'Space steps row · Enter locks row'
+                        })`
+                      : `Column Scan (Row ${safeRowIdx + 1}): Item ${safeColIdx + 1} of ${
+                          activeRowItems.length
+                        } — “${activeRowItems[safeColIdx]?.scanLabel ?? ''}”`}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {scanMode === '1-switch' && (
+                    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
+                      {[
+                        { label: '1.2s', ms: 1200 },
+                        { label: '1.8s', ms: 1800 },
+                        { label: '2.5s', ms: 2500 },
+                      ].map((spd) => (
+                        <button
+                          key={spd.ms}
+                          type="button"
+                          onClick={() => setScanIntervalMs(spd.ms)}
+                          className={`min-h-12 min-w-12 rounded-lg px-2.5 py-1 text-[11px] font-black transition ${
+                            scanIntervalMs === spd.ms
+                              ? isHC
+                                ? 'bg-[#FFF04B] text-black'
+                                : 'bg-amber-400 text-slate-950'
+                              : 'text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {spd.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    aria-pressed={auditoryCue}
+                    onClick={() => setAuditoryCue((v) => !v)}
+                    title="Toggle spoken row and cell auditory scan cues"
+                    className={`min-h-12 min-w-12 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      auditoryCue
+                        ? isHC
+                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
+                          : 'border-emerald-500/50 bg-emerald-950/70 text-emerald-200'
+                        : 'border-slate-700 bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {auditoryCue ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                    <span>Audio Cue</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Large 48px+ Tactile Switch Pads for On-Screen or Adaptive Switch Testing */}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {scanMode === '2-switch' ? (
+                  <button
+                    type="button"
+                    data-switch-deck="true"
+                    onClick={stepScanner}
+                    className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                      isHC
+                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-sky-400/60 bg-sky-950/70 text-sky-100 hover:bg-sky-900/70'
+                    }`}
+                  >
+                    <SkipForward className="h-4 w-4" />
+                    <span>Switch 1: Step (Space)</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-switch-deck="true"
+                    onClick={() => setScanPaused((p) => !p)}
+                    className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                      isHC
+                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    }`}
+                  >
+                    {scanPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    <span>{scanPaused ? 'Resume Auto-Scan' : 'Pause Auto-Scan'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  data-switch-deck="true"
+                  onClick={selectScanner}
+                  className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                    isHC
+                      ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
+                      : 'border-amber-400 bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  }`}
+                >
+                  <Volume2 className="h-4 w-4" />
+                  <span>
+                    {scanPhase === 'row'
+                      ? scanMode === '2-switch'
+                        ? 'Switch 2: Lock Row (Enter)'
+                        : 'Switch: Lock Row (Space)'
+                      : scanMode === '2-switch'
+                        ? 'Switch 2: Speak Cell (Enter)'
+                        : 'Switch: Speak Cell (Space)'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-switch-deck="true"
+                  disabled={scanPhase === 'row'}
+                  onClick={exitCellToRow}
+                  className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                    scanPhase === 'row'
+                      ? 'cursor-not-allowed border-slate-800 bg-slate-900/40 text-slate-600'
+                      : isHC
+                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                  }`}
+                >
+                  <CornerUpLeft className="h-4 w-4" />
+                  <span>Back to Rows (Esc)</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
         {/* Live Speech Banner */}
         <div
           className={`rounded-2xl border-2 p-4 sm:p-5 flex items-center justify-between gap-4 ${
@@ -400,21 +911,40 @@ export const KioskTalkerView: React.FC = () => {
               Tap a step to hear it aloud
             </p>
             <div className="grid grid-cols-1 gap-2.5">
-              {qrSheet.l.map((line, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => speak(line)}
-                  className={`w-full rounded-2xl border-2 px-5 py-4 text-left flex items-center justify-between gap-4 transition ${
-                    isHC
-                      ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-[#FFF04B] hover:text-black'
-                      : 'border-slate-800 bg-slate-900 text-white hover:border-amber-400 hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="text-base sm:text-lg font-bold leading-snug">{line}</span>
-                  <Volume2 className="h-5 w-5 shrink-0 opacity-80" />
-                </button>
-              ))}
+              {qrSheet.l.map((line, idx) => {
+                const isRowActive = scanMode !== 'off' && safeRowIdx === idx;
+                const isCellActive = isRowActive && scanPhase === 'cell';
+                const isJustActivated = activatedItemId === `sentence-${idx}`;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    data-switch-deck="true"
+                    aria-current={isRowActive ? 'true' : undefined}
+                    onClick={() => speak(line)}
+                    className={`w-full rounded-2xl border-2 px-5 py-4 text-left flex items-center justify-between gap-4 transition ${
+                      isHC
+                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-[#FFF04B] hover:text-black'
+                        : 'border-slate-800 bg-slate-900 text-white hover:border-amber-400 hover:bg-slate-800'
+                    } ${
+                      isJustActivated
+                        ? 'ring-4 ring-emerald-400 scale-[1.01]'
+                        : isCellActive
+                          ? isHC
+                            ? 'ring-4 ring-[#FFF04B] bg-[#FFF04B] text-black'
+                            : 'ring-4 ring-emerald-400 border-emerald-400'
+                          : isRowActive
+                            ? isHC
+                              ? 'ring-4 ring-[#FFF04B]'
+                              : 'ring-4 ring-amber-400 border-amber-400'
+                            : ''
+                    }`}
+                  >
+                    <span className="text-base sm:text-lg font-bold leading-snug">{line}</span>
+                    <Volume2 className="h-5 w-5 shrink-0 opacity-80" />
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -433,6 +963,7 @@ export const KioskTalkerView: React.FC = () => {
                 : 'Quick Communication Cards'}
           </p>
           <div
+            ref={cardGridRef}
             className={
               isParamedicBridge
                 ? 'grid grid-cols-2 sm:grid-cols-3 gap-4'
@@ -440,7 +971,26 @@ export const KioskTalkerView: React.FC = () => {
             }
           >
             {isParamedicBridge
-              ? CRITICAL_AE_CARDS.map((card) => {
+              ? CRITICAL_AE_CARDS.map((card, cardIdx) => {
+                  const sentenceRowOffset =
+                    qrSheet && qrSheet.l.length > 0 && !isParamedicBridge ? qrSheet.l.length : 0;
+                  const cols = Math.max(1, gridCols);
+                  const rowIdx = sentenceRowOffset + Math.floor(cardIdx / cols);
+                  const colIdx = cardIdx % cols;
+                  const isRowFocused = scanMode !== 'off' && safeRowIdx === rowIdx;
+                  const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
+                  const isJustActivated = activatedItemId === `ae-${card.id}`;
+                  const scanHighlightClass = isJustActivated
+                    ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                    : isCellFocused
+                      ? isHC
+                        ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
+                        : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                      : isRowFocused
+                        ? isHC
+                          ? 'ring-4 ring-[#FFF04B]/85'
+                          : 'ring-4 ring-amber-400 border-amber-400'
+                        : '';
                   const localized = card.translations[paramedicLang];
                   const bannerLabel =
                     paramedicLang === 'en-GB'
@@ -450,12 +1000,14 @@ export const KioskTalkerView: React.FC = () => {
                     <button
                       key={card.id}
                       type="button"
+                      data-switch-deck="true"
+                      aria-current={isCellFocused ? 'true' : undefined}
                       onClick={() => speak(localized.speakText, paramedicLang, bannerLabel)}
-                      className={`rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[190px] transition active:scale-[0.98] touch-manipulation ${
+                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[190px] transition active:scale-[0.98] touch-manipulation ${
                         isHC
                           ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
                           : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
-                      }`}
+                      } ${scanHighlightClass}`}
                     >
                       <div className="h-20 w-20 flex items-center justify-center">
                         <SparkSymbol src={card.svgPath} alt={card.english} theme={theme} className="h-20 w-20" />
@@ -474,16 +1026,37 @@ export const KioskTalkerView: React.FC = () => {
                   );
                 })
               : qrSheet && qrSheet.c.length > 0
-                ? qrSheet.c.map((card, idx) => (
+                ? qrSheet.c.map((card, idx) => {
+                    const sentenceRowOffset = qrSheet.l.length;
+                    const cols = Math.max(1, gridCols);
+                    const rowIdx = sentenceRowOffset + Math.floor(idx / cols);
+                    const colIdx = idx % cols;
+                    const isRowFocused = scanMode !== 'off' && safeRowIdx === rowIdx;
+                    const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
+                    const isJustActivated = activatedItemId === `qr-${card.w}-${idx}`;
+                    const scanHighlightClass = isJustActivated
+                      ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                      : isCellFocused
+                        ? isHC
+                          ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
+                          : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                        : isRowFocused
+                          ? isHC
+                            ? 'ring-4 ring-[#FFF04B]/85'
+                            : 'ring-4 ring-amber-400 border-amber-400'
+                          : '';
+                    return (
                     <button
                       key={`${card.w}-${idx}`}
                       type="button"
+                      data-switch-deck="true"
+                      aria-current={isCellFocused ? 'true' : undefined}
                       onClick={() => speak(card.w)}
-                      className={`rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[168px] transition active:scale-[0.98] ${
+                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[168px] transition active:scale-[0.98] ${
                         isHC
                           ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
                           : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
-                      }`}
+                      } ${scanHighlightClass}`}
                     >
                       <div className="h-20 w-20 flex items-center justify-center">
                         {card.s ? (
@@ -508,24 +1081,46 @@ export const KioskTalkerView: React.FC = () => {
                       </div>
                       <span className="text-lg font-black text-center leading-tight">{card.w}</span>
                     </button>
-                  ))
-                : DEFAULT_CARDS.map((card) => (
+                  );
+                  })
+                : DEFAULT_CARDS.map((card, idx) => {
+                    const cols = Math.max(1, gridCols);
+                    const rowIdx = Math.floor(idx / cols);
+                    const colIdx = idx % cols;
+                    const isRowFocused = scanMode !== 'off' && safeRowIdx === rowIdx;
+                    const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
+                    const isJustActivated = activatedItemId === `default-${card.label}`;
+                    const scanHighlightClass = isJustActivated
+                      ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                      : isCellFocused
+                        ? isHC
+                          ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
+                          : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                        : isRowFocused
+                          ? isHC
+                            ? 'ring-4 ring-[#FFF04B]/85'
+                            : 'ring-4 ring-amber-400 border-amber-400'
+                          : '';
+                    return (
                     <button
                       key={card.label}
                       type="button"
+                      data-switch-deck="true"
+                      aria-current={isCellFocused ? 'true' : undefined}
                       onClick={() => speak(card.phrase)}
-                      className={`rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[176px] transition active:scale-[0.98] ${
+                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[176px] transition active:scale-[0.98] ${
                         isHC
                           ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
                           : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
-                      }`}
+                      } ${scanHighlightClass}`}
                     >
                       <div className="h-20 w-20 flex items-center justify-center">
                         <SparkSymbol src={card.svgPath} alt={card.label} theme={theme} className="h-20 w-20" />
                       </div>
                       <span className="text-lg font-black text-center leading-tight">{card.label}</span>
                     </button>
-                  ))}
+                  );
+                  })}
           </div>
         </div>
       </div>

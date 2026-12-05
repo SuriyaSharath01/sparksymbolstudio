@@ -1,5 +1,11 @@
 export interface PiiRedactionItem {
-  type: 'NHS Number' | 'UK Postcode' | 'Phone Number' | 'Date / DOB' | 'Email Address';
+  type:
+    | 'NHS Number'
+    | 'UK Postcode'
+    | 'Phone Number'
+    | 'Date / DOB'
+    | 'Email Address'
+    | 'Named Person';
   original: string;
   replacement: string;
 }
@@ -20,19 +26,19 @@ export function scrubClinicalText(input: string): PiiScrubResult {
     replacement: string;
   }[] = [
     {
+      type: 'Phone Number',
+      regex: /\b(?:\+44\s?7\d{3}|\(?07\d{3}\)?|\(?01\d{3}\)?|\(?02\d\)?)\s?\d{3}\s?\d{3,4}\b/g,
+      replacement: '[PHONE_NUMBER]',
+    },
+    {
       type: 'NHS Number',
-      regex: /\b\d{3}[\s-]?\d{3}[\s-]?\d{4}\b/g,
+      regex: /\b(?:\d{3}[\s-]?\d{3}[\s-]?\d{4}|(?:\d[\s-]){9}\d)\b/g,
       replacement: '[NHS_NUMBER]',
     },
     {
       type: 'UK Postcode',
       regex: /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/gi,
       replacement: '[UK_POSTCODE]',
-    },
-    {
-      type: 'Phone Number',
-      regex: /\b(?:\+44\s?7\d{3}|\(?07\d{3}\)?|\(?01\d{3}\)?|\(?02\d\)?)\s?\d{3}\s?\d{3,4}\b/g,
-      replacement: '[PHONE_NUMBER]',
     },
     {
       type: 'Email Address',
@@ -43,6 +49,11 @@ export function scrubClinicalText(input: string): PiiScrubResult {
       type: 'Date / DOB',
       regex: /\b(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})\b/gi,
       replacement: '[DATE]',
+    },
+    {
+      type: 'Named Person',
+      regex: /\b(?:(?:Mr|Mrs|Ms|Miss|Mx|Dr|Prof)\.?|(?:Resident|Patient|Service\s+User|Client))\s+[A-Z][a-z]{1,24}(?:\s+[A-Z][a-z]{1,24})?\b/g,
+      replacement: '[PERSON]',
     },
   ];
 

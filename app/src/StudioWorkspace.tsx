@@ -2564,6 +2564,12 @@ function StudioWorkspace() {
             handleDeletePhoto={handleDeletePhoto}
             addTileToBoard={addTileToBoard}
             setActiveTab={setActiveTab}
+            onPhotoSaved={(saved) =>
+              setPhotos((prev) => [saved, ...prev.filter((p) => p.id !== saved.id)])
+            }
+            onPhotoUpdated={(updated) =>
+              setPhotos((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+            }
           />
         )}
                   </div>

@@ -12,10 +12,16 @@ export interface MulberrySymbol {
   category: string;
 }
 
+import { scrubClinicalText } from '../utils/piiScrubber';
+
+export type FitzgeraldKeyColor = 'yellow' | 'green' | 'orange' | 'blue' | 'pink';
+
 export interface ResidentPhotoItem {
   id: string;
   label: string;
   contextTag: string;
+  fitzgeraldColor?: FitzgeraldKeyColor;
+  exifStripped?: boolean;
   mimeType: string;
   dataUrl: string;
   createdAt: number;
@@ -285,27 +291,100 @@ function openPhotoDB(): Promise<IDBDatabase> {
   });
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
+const PECS_TILE_PX = 420;
+
+function drawSquareCoverToCleanJpeg(
+  source: CanvasImageSource,
+  srcWidth: number,
+  srcHeight: number
+): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = PECS_TILE_PX;
+  canvas.height = PECS_TILE_PX;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, PECS_TILE_PX, PECS_TILE_PX);
+
+  const safeW = Math.max(1, srcWidth);
+  const safeH = Math.max(1, srcHeight);
+  const side = Math.min(safeW, safeH);
+  const sx = Math.floor((safeW - side) / 2);
+  const sy = Math.floor((safeH - side) / 2);
+
+  // Re-encoding raw pixels onto a fresh canvas strips all EXIF, GPS, XMP & camera serials
+  ctx.drawImage(source, sx, sy, side, side, 0, 0, PECS_TILE_PX, PECS_TILE_PX);
+  return canvas.toDataURL('image/jpeg', 0.86);
+}
+
+async function stripExifAndEncodePecsDataUrl(file: File): Promise<string> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      try {
+        return drawSquareCoverToCleanJpeg(bitmap, bitmap.width, bitmap.height);
+      } finally {
+        bitmap.close();
+      }
+    } catch {
+      // Fall back to HTMLImageElement decoding below
+    }
+  }
+
+  return new Promise<string>((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cleanDataUrl = drawSquareCoverToCleanJpeg(
+          img,
+          img.naturalWidth || img.width,
+          img.naturalHeight || img.height
+        );
+        resolve(cleanDataUrl);
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not decode image for EXIF stripping'));
+    };
+    img.src = objectUrl;
   });
+}
+
+export function inferFitzgeraldFromContext(contextTag: string): FitzgeraldKeyColor {
+  if (contextTag === 'person') return 'yellow';
+  if (contextTag === 'action') return 'green';
+  if (contextTag === 'feeling') return 'blue';
+  if (contextTag === 'social') return 'pink';
+  return 'orange';
 }
 
 export async function saveResidentPhoto(
   file: File,
   label: string,
-  contextTag = 'home'
+  contextTag = 'home',
+  fitzgeraldColor?: FitzgeraldKeyColor
 ): Promise<ResidentPhotoItem> {
-  const dataUrl = await fileToDataUrl(file);
+  const cleanDataUrl = await stripExifAndEncodePecsDataUrl(file);
+  const rawLabel = label.trim() || file.name.replace(/\.[^/.]+$/, '') || 'PECS Photo Tile';
+  const scrubbedLabel = scrubClinicalText(rawLabel).scrubbedText.trim() || 'PECS Photo Tile';
+  const resolvedContext = contextTag.trim() || 'home';
+  const resolvedFitzgerald = fitzgeraldColor ?? inferFitzgeraldFromContext(resolvedContext);
+
   const item: ResidentPhotoItem = {
     id: `photo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    label: label.trim() || file.name.replace(/\.[^/.]+$/, ''),
-    contextTag: contextTag.trim() || 'home',
-    mimeType: file.type || 'image/jpeg',
-    dataUrl,
+    label: scrubbedLabel,
+    contextTag: resolvedContext,
+    fitzgeraldColor: resolvedFitzgerald,
+    exifStripped: true,
+    mimeType: 'image/jpeg',
+    dataUrl: cleanDataUrl,
     createdAt: Date.now(),
   };
 
@@ -314,6 +393,30 @@ export async function saveResidentPhoto(
     const tx = db.transaction(PHOTO_STORE, 'readwrite');
     tx.objectStore(PHOTO_STORE).put(item);
     tx.oncomplete = () => resolve(item);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function updateResidentPhotoFitzgerald(
+  id: string,
+  fitzgeraldColor: FitzgeraldKeyColor
+): Promise<ResidentPhotoItem | null> {
+  const db = await openPhotoDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(PHOTO_STORE, 'readwrite');
+    const store = tx.objectStore(PHOTO_STORE);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const existing = getReq.result as ResidentPhotoItem | undefined;
+      if (!existing) {
+        resolve(null);
+        return;
+      }
+      const updated: ResidentPhotoItem = { ...existing, fitzgeraldColor };
+      store.put(updated);
+      tx.oncomplete = () => resolve(updated);
+    };
+    getReq.onerror = () => reject(getReq.error);
     tx.onerror = () => reject(tx.error);
   });
 }

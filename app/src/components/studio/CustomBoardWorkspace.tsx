@@ -4,6 +4,7 @@ import { TemplateGrid, type TemplatePillAction } from '../TemplateGrid';
 import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from '../../utils/remoteSymbolSearch';
 import type { SymbolAsset } from '../../types/symbols';
 import type { CellCompositeConfig } from '../../types/studio';
+import type { FitzgeraldKeyColor } from '../../data/symbols';
 
 export interface BoardTileItem<TCoreId extends string = string> {
   id: string;
@@ -13,6 +14,7 @@ export interface BoardTileItem<TCoreId extends string = string> {
   imageSrc?: string;
   coreCardId?: TCoreId;
   composite?: CellCompositeConfig;
+  fitzgeraldColor?: FitzgeraldKeyColor;
 }
 
 export interface SymbolCatalogItem {
@@ -107,22 +109,38 @@ const SOCIAL_WORDS = new Set([
   'excuse me', 'what', 'where', 'when', 'who', 'why', 'how',
 ]);
 
+function getFitzgeraldColorClass(color: FitzgeraldKeyColor): string {
+  switch (color) {
+    case 'pink':
+      return 'border-[3px] border-pink-500 bg-pink-50/35';
+    case 'yellow':
+      return 'border-[3px] border-amber-400 bg-amber-50/45';
+    case 'blue':
+      return 'border-[3px] border-blue-500 bg-blue-50/35';
+    case 'green':
+      return 'border-[3px] border-emerald-500 bg-emerald-50/35';
+    case 'orange':
+    default:
+      return 'border-[3px] border-orange-500 bg-orange-50/30';
+  }
+}
+
 function getFitzgeraldCardStyle(label: string): string {
   const normalized = label.trim().toLowerCase();
   const tokens = normalized.split(/\s+/);
   if (SOCIAL_WORDS.has(normalized) || tokens.some((t) => SOCIAL_WORDS.has(t))) {
-    return 'border-[3px] border-pink-500 bg-pink-50/35';
+    return getFitzgeraldColorClass('pink');
   }
   if (PEOPLE_WORDS.has(normalized) || tokens.some((t) => PEOPLE_WORDS.has(t))) {
-    return 'border-[3px] border-amber-400 bg-amber-50/45';
+    return getFitzgeraldColorClass('yellow');
   }
   if (FEELING_WORDS.has(normalized) || tokens.some((t) => FEELING_WORDS.has(t))) {
-    return 'border-[3px] border-blue-500 bg-blue-50/35';
+    return getFitzgeraldColorClass('blue');
   }
   if (VERB_WORDS.has(normalized) || tokens.some((t) => VERB_WORDS.has(t))) {
-    return 'border-[3px] border-emerald-500 bg-emerald-50/35';
+    return getFitzgeraldColorClass('green');
   }
-  return 'border-[3px] border-orange-500 bg-orange-50/30';
+  return getFitzgeraldColorClass('orange');
 }
 
 export function CustomBoardWorkspace<
@@ -391,9 +409,11 @@ export function CustomBoardWorkspace<
                 <div
                   key={tile.id}
                   className={`group relative flex min-h-[168px] flex-col items-center justify-between rounded-xl p-3.5 text-center transition ${
-                    fitzgeraldKey
-                      ? getFitzgeraldCardStyle(tile.title)
-                      : 'border-2 border-slate-900 bg-white hover:border-[#E36C2B]'
+                    tile.fitzgeraldColor
+                      ? getFitzgeraldColorClass(tile.fitzgeraldColor)
+                      : fitzgeraldKey
+                        ? getFitzgeraldCardStyle(tile.title)
+                        : 'border-2 border-slate-900 bg-white hover:border-[#E36C2B]'
                   }`}
                 >
                   {/* Subtle hover controls — hidden during print */}

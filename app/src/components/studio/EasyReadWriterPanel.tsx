@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -9,6 +9,8 @@ import {
   EyeOff,
   FileText,
   Merge,
+  Mic,
+  MicOff,
   Printer,
   QrCode,
   RotateCcw,
@@ -194,6 +196,61 @@ function limitSentenceWords(sentence: string, wordLimit: number): string {
   return `${words.slice(0, wordLimit).join(' ').replace(/[.,;:!?]+$/, '')}…`;
 }
 
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  readonly isFinal: boolean;
+  readonly length: number;
+  [index: number]: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionResultListLike {
+  readonly length: number;
+  [index: number]: SpeechRecognitionResultLike;
+}
+
+interface SpeechRecognitionEventLike {
+  readonly resultIndex: number;
+  readonly results: SpeechRecognitionResultListLike;
+}
+
+interface SpeechRecognitionErrorEventLike {
+  readonly error: string;
+}
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
+function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionConstructor;
+    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
+
+function formatDictatedSegment(cleanText: string): string {
+  const normalised = cleanText.replace(/\s+/g, ' ').trim();
+  if (!normalised) return '';
+  const capitalised = normalised.charAt(0).toUpperCase() + normalised.slice(1);
+  return /[.!?]$/.test(capitalised) ? capitalised : `${capitalised}.`;
+}
+
 export const EasyReadWriterPanel: React.FC<Props> = ({
   symbols,
   careInitials,
@@ -256,6 +313,144 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     }
     setSelectedTokenKey(null);
   };
+
+  const speechSupported = useMemo(() => getSpeechRecognitionConstructor() !== null, []);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const [isDictating, setIsDictating] = useState<boolean>(false);
+  const [interimDictation, setInterimDictation] = useState<string>('');
+  const [dictationError, setDictationError] = useState<string | null>(null);
+
+  const stopDictation = useCallback(() => {
+    const active = recognitionRef.current;
+    recognitionRef.current = null;
+    if (active) {
+      try {
+        active.stop();
+      } catch {
+        // ignore already-stopped recognition instance
+      }
+    }
+    setIsDictating(false);
+    setInterimDictation('');
+  }, []);
+
+  const startDictation = useCallback(() => {
+    const SpeechRec = getSpeechRecognitionConstructor();
+    if (!SpeechRec) {
+      setDictationError('Browser speech recognition unavailable — type or paste text below.');
+      return;
+    }
+
+    stopDictation();
+    setDictationError(null);
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'en-GB';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event: SpeechRecognitionEventLike) => {
+      let interimRaw = '';
+      const finalChunks: string[] = [];
+      let batchRedactions = 0;
+
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = result?.[0]?.transcript ?? '';
+        if (!transcript.trim()) continue;
+
+        // Zero-PII boundary: scrub immediately before any React state update
+        const scrubbed = scrubClinicalText(transcript);
+        if (result.isFinal) {
+          batchRedactions += scrubbed.redactionCount;
+          const formatted = formatDictatedSegment(scrubbed.scrubbedText);
+          if (formatted) finalChunks.push(formatted);
+        } else {
+          interimRaw += `${scrubbed.scrubbedText} `;
+        }
+      }
+
+      setInterimDictation(interimRaw.trim());
+
+      if (batchRedactions > 0) {
+        setRedactionCount((count) => count + batchRedactions);
+      }
+
+      if (finalChunks.length > 0) {
+        const spokenAddition = finalChunks.join('\n');
+        setRawInput((prev) => {
+          const base = prev.trimEnd();
+          const combined = base ? `${base}\n${spokenAddition}` : spokenAddition;
+          return scrubClinicalText(combined).scrubbedText;
+        });
+        setSelectedTokenKey(null);
+      }
+    };
+
+    recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+      if (event.error === 'aborted') return;
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        setDictationError('Microphone permission blocked — allow mic access or type below.');
+      } else if (event.error === 'no-speech') {
+        setDictationError('No speech heard — tap Dictate Shift Note to try again.');
+      } else if (event.error === 'audio-capture') {
+        setDictationError('No microphone detected on this device.');
+      } else {
+        setDictationError('Speech capture unavailable offline — type or paste shift notes below.');
+      }
+      setIsDictating(false);
+      setInterimDictation('');
+      recognitionRef.current = null;
+    };
+
+    recognition.onend = () => {
+      setIsDictating(false);
+      setInterimDictation('');
+      recognitionRef.current = null;
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setIsDictating(true);
+    } catch {
+      recognitionRef.current = null;
+      setIsDictating(false);
+      setDictationError('Unable to start microphone — check browser permissions.');
+    }
+  }, [stopDictation]);
+
+  useEffect(() => {
+    if (lowArousal && isDictating) {
+      stopDictation();
+    }
+  }, [lowArousal, isDictating, stopDictation]);
+
+  useEffect(() => {
+    if (!isDictating) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        stopDictation();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDictating, stopDictation]);
+
+  useEffect(() => {
+    return () => {
+      const active = recognitionRef.current;
+      recognitionRef.current = null;
+      if (active) {
+        try {
+          active.abort();
+        } catch {
+          // ignore cleanup errors
+        }
+      }
+    };
+  }, []);
 
   const effectiveText = rawInput;
 
@@ -1168,17 +1363,97 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                  Write or Paste Plain English
+                  Write, Paste, or Dictate
                 </label>
-                <span className="text-[10px] font-bold text-slate-400">Live sync → A4 + QR</span>
+                <span className="text-[10px] font-bold text-slate-400">Live sync → 4 Artefacts</span>
               </div>
+
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!speechSupported}
+                  aria-pressed={isDictating}
+                  onClick={isDictating ? stopDictation : startDictation}
+                  title={
+                    speechSupported
+                      ? 'Dictate UK English shift notes — scrubbed locally before symbolising into A4, Lanyard, QR & .obf'
+                      : 'Web Speech API is not supported in this browser'
+                  }
+                  className={`min-h-12 flex-1 inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 ${
+                    !speechSupported
+                      ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                      : isDictating
+                        ? lowArousal
+                          ? 'border-slate-700 bg-slate-800 text-white'
+                          : 'border-rose-700 bg-rose-700 text-white shadow-xs'
+                        : lowArousal
+                          ? 'border-slate-300 bg-[#FAF8F0] text-slate-800 hover:bg-slate-100'
+                          : 'border-emerald-700/30 bg-emerald-50 text-emerald-950 hover:bg-emerald-100'
+                  }`}
+                >
+                  {isDictating ? (
+                    <>
+                      <MicOff className="h-4 w-4 shrink-0" />
+                      <span>Stop Shift Dictation</span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 rounded-full bg-white ${lowArousal ? '' : 'animate-pulse'}`}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="h-4 w-4 shrink-0 text-emerald-700" />
+                      <span>{speechSupported ? 'Dictate Shift Note (en-GB)' : 'Dictation Unavailable'}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {isDictating && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-2 rounded-xl border border-emerald-300 bg-emerald-50/90 px-3 py-2 text-[11px] text-emerald-950"
+                >
+                  <div className="flex items-center justify-between gap-2 font-extrabold">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                      Listening (en-GB) · Zero-PII live scrub active
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-800">Esc to stop</span>
+                  </div>
+                  <p className="mt-1 italic text-emerald-900">
+                    {interimDictation
+                      ? `Scrubbed preview: “${interimDictation}”`
+                      : 'Speak short care steps clearly — NHS numbers, postcodes, dates & names strip locally.'}
+                  </p>
+                </div>
+              )}
+
+              {dictationError && (
+                <div
+                  role="alert"
+                  className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-950"
+                >
+                  <span>{dictationError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDictationError(null)}
+                    aria-label="Dismiss dictation notice"
+                    className="rounded p-0.5 text-amber-800 hover:bg-amber-200/60"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
               <textarea
                 rows={7}
                 value={rawInput}
                 onChange={(e) => handleRawInputChange(e.target.value)}
-                placeholder="Type sentences here. Put each step or idea on a new line..."
+                placeholder="Type or dictate shift steps here. Put each step or idea on a new line..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-900 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
               />
               <div className="mt-3 space-y-1.5">
@@ -1701,7 +1976,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         }`}
       >
         <p className="mb-2 px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-          Export active symbolised lines
+          4-Artefact Clinical Pipeline (Live from Typed or Dictated Text)
         </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
           <button
