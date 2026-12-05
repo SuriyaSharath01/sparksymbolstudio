@@ -179,7 +179,8 @@ body.low-arousal .bg-\[\#D45A1A\] {
   footer,
   .sanctuary-drawer,
   .floating-calm-btn,
-  body:has(.spark-quote-modal) .spark-landing-body {
+  body:has(.spark-quote-modal) .spark-landing-body,
+  body:has(.spark-quote-modal) .spark-sector-body {
     display: none !important;
   }
 

@@ -16,6 +16,7 @@ import {
   Compass,
   Heart,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { PublicLayout } from './PublicLayout';
 import { RESOURCE_REGISTRY_LIST, type SupportPack } from '../../data/resource-registry';
@@ -60,7 +61,99 @@ export const AboutSymbolsPage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-5xl px-6 py-14 space-y-16">
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* 6-Card Visual Hub (Widgit-style plain-English orientation) */}
+        <section aria-label="Explore symbol topics" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A]">
+                Start Here
+              </p>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-950">
+                Everything you need to know about symbols
+              </h2>
+            </div>
+            <span className="text-xs font-semibold text-slate-500">
+              Plain-English guides for care teams, schools &amp; families
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                title: 'Introduction to Symbols',
+                desc: 'What symbols are, why they stay permanent unlike spoken words, and how they reduce overload.',
+                src: '/symbols/spark-core/listen.svg',
+                href: '#clinical-rules',
+              },
+              {
+                title: 'The Spark Symbol System',
+                desc: 'Four graded levels of support — from single doorway prompts to full Easy Read care plans.',
+                src: '/symbols/spark-core/choice.webp',
+                href: '#symbol-levels',
+              },
+              {
+                title: 'Who Uses Symbols',
+                desc: 'Supporting autism, learning disabilities, aphasia, dyslexia, and English as an Additional Language.',
+                src: '/symbols/spark-core/we.svg',
+                href: '#who-uses',
+              },
+              {
+                title: "What's It Like to Be a Non-Reader?",
+                desc: 'Try our 10-second interactive empathy check to experience unfamiliar text without symbols.',
+                src: '/symbols/spark-core/ask.svg',
+                href: '#non-reader-test',
+              },
+              {
+                title: 'How Symbols Are Used',
+                desc: 'Five practical steps to embed visual boards, lanyards, and QR talkers across your service.',
+                src: '/symbols/spark-core/home.svg',
+                href: '#organisation-pathway',
+              },
+              {
+                title: 'Free Printable Packs & Guides',
+                desc: 'Download ready-made UK hospital passports, routine boards, and CQC/AIS practice guides.',
+                src: '/symbols/spark-core/clinic.svg',
+                to: '/resources',
+              },
+            ].map((card) =>
+              card.to ? (
+                <Link
+                  key={card.title}
+                  to={card.to}
+                  className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#D45A1A]"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F7F7F5] p-2">
+                    <img src={card.src} alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{card.desc}</p>
+                  </div>
+                </Link>
+              ) : (
+                <a
+                  key={card.title}
+                  href={card.href}
+                  className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-[#D45A1A]"
+                >
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-[#F7F7F5] p-2">
+                    <img src={card.src} alt="" aria-hidden="true" className="h-10 w-10 object-contain" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{card.desc}</p>
+                  </div>
+                </a>
+              ),
+            )}
+          </div>
+        </section>
+
+        <section id="who-uses" className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[
             {
               title: 'Adults & Children with Learning Disabilities or Autism',
@@ -471,96 +564,278 @@ const SECTOR_CONTENT: Record<
   },
 };
 
+const SECTOR_QUOTE_PLANS = [
+  {
+    id: 'single-site',
+    name: 'Single Site Licence (Care Home / School / Clinic)',
+    billing: 'Annual Site Licence (Unlimited Staff on Site)',
+    priceLabel: '£348.00 / year (£29/month equivalent)',
+    includes:
+      'Unlimited Spark Online + Spark Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol caps.',
+  },
+  {
+    id: 'multi-site',
+    name: 'Multi-Site Organisation Pack (Up to 5 Sites)',
+    billing: 'Annual Group Licence',
+    priceLabel: '£1,068.00 / year (£89/month equivalent)',
+    includes:
+      'Everything in Single Site across up to 5 locations, shared sector packs, Symbol-Friendly badge kit, and priority onboarding.',
+  },
+];
+
 export const SectorPage: React.FC<SectorPageProps> = ({ sectorKey }) => {
   const data = SECTOR_CONTENT[sectorKey];
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteOrgName, setQuoteOrgName] = useState('Meadowview Care Service');
+  const [quoteManagerRole, setQuoteManagerRole] = useState('Registered Manager / Lead');
+  const [quotePoRef, setQuotePoRef] = useState('');
+  const [quotePlanId, setQuotePlanId] = useState(SECTOR_QUOTE_PLANS[0].id);
+
+  const selectedPlan =
+    SECTOR_QUOTE_PLANS.find((p) => p.id === quotePlanId) || SECTOR_QUOTE_PLANS[0];
+  const todayUk = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(227,108,43,0.22)_0%,transparent_72%)] blur-2xl"
-        />
-        <div className="relative mx-auto max-w-5xl">
-          <div className="flex flex-wrap gap-2 mb-7">
-            {SECTOR_NAV_TABS.map((tab) => {
-              const active = tab.key === sectorKey;
-              return (
-                <Link
-                  key={tab.key}
-                  to={tab.to}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
-                    active
-                      ? 'bg-[#E36C2B] text-white shadow-sm'
-                      : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </Link>
-              );
-            })}
-          </div>
+      <div className="spark-sector-body">
+        <section className="border-b border-slate-200 bg-white py-14 px-6">
+          <div className="mx-auto max-w-5xl">
+            <div className="flex flex-wrap gap-2 mb-6">
+              {SECTOR_NAV_TABS.map((tab) => {
+                const active = tab.key === sectorKey;
+                return (
+                  <Link
+                    key={tab.key}
+                    to={tab.to}
+                    className={`min-h-10 inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
+                      active
+                        ? 'bg-slate-900 text-white'
+                        : 'border border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A] hover:text-slate-950'
+                    }`}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </div>
 
-          <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-2">
-            {data.badge}
+            <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-3">
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
+              <span>{data.badge} · NHS AIS 6-Step &amp; CQC 2026 KLOE Ready</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.06] text-slate-950 mb-4">
+              {data.title}
+            </h1>
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mb-7">
+              {data.lead}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to={data.studioSeedTo}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#D45A1A] px-6 py-3.5 text-sm font-extrabold text-white shadow-xs hover:bg-[#b84710] transition"
+              >
+                <span>{data.ctaLabel}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setQuoteModalOpen(true)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+              >
+                <Printer className="h-4 w-4 text-[#D45A1A]" />
+                <span>Download Manager Quote (PDF)</span>
+              </button>
+              <Link
+                to={data.secondaryTo}
+                className="inline-flex min-h-12 items-center rounded-xl border border-slate-200 bg-[#F7F7F5] px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
+              >
+                {data.secondaryLabel}
+              </Link>
+            </div>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
-            {data.title}
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
-            {data.lead}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to={data.studioSeedTo}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-6 py-3.5 text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition"
-            >
-              <span>{data.ctaLabel}</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to={data.secondaryTo}
-              className="rounded-xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-bold text-white hover:bg-white/10 transition"
-            >
-              {data.secondaryLabel}
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-14 space-y-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {data.useCases.map((uc) => (
-            <Link
-              key={uc.title}
-              to={uc.launchTo}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 transition hover:-translate-y-0.5 hover:border-[#E36C2B] hover:bg-white hover:shadow-md"
-            >
-              <div>
-                <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition mb-2">
-                  {uc.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{uc.detail}</p>
-              </div>
-              <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D45A1A]">
-                <span>Open template</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 space-y-4">
-          <h2 className="text-xl font-black text-slate-950">Key Operational &amp; Clinical Benefits</h2>
-          <ul className="space-y-3 text-sm text-slate-700">
-            {data.bullets.map((b) => (
-              <li key={b} className="flex items-start gap-2.5">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                <span>{b}</span>
-              </li>
+        <section className="mx-auto max-w-5xl px-6 py-14 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {data.useCases.map((uc) => (
+              <Link
+                key={uc.title}
+                to={uc.launchTo}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#D45A1A] hover:shadow-md"
+              >
+                <div>
+                  <h3 className="text-base font-black text-slate-950 group-hover:text-[#D45A1A] transition mb-2">
+                    {uc.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{uc.detail}</p>
+                </div>
+                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#D45A1A]">
+                  <span>Open template</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </div>
+              </Link>
             ))}
-          </ul>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-8 space-y-4">
+            <h2 className="text-xl font-black text-slate-950">Key Operational &amp; Clinical Benefits</h2>
+            <ul className="space-y-3 text-sm text-slate-700">
+              {data.bullets.map((b) => (
+                <li key={b} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      {quoteModalOpen && (
+        <div
+          className="spark-quote-modal fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs print:static print:bg-white print:p-0"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Generate Manager Quote PDF"
+          onClick={() => setQuoteModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 text-slate-900 shadow-2xl space-y-5 print:max-w-none print:rounded-none print:border-0 print:shadow-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
+                  Spark Symbol Studio · UK Official Quote
+                </p>
+                <h2 className="mt-1 text-xl font-black text-slate-950">
+                  Formal Site Licence Quotation
+                </h2>
+                <p className="text-xs text-slate-500">Date: {todayUk} · Valid for 30 days</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuoteModalOpen(false)}
+                aria-label="Close quote modal"
+                className="min-h-11 min-w-11 rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 print:hidden"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 print:hidden">
+              <div>
+                <label htmlFor="sector-quote-org" className="block text-xs font-bold text-slate-700 mb-1">
+                  Service / School / Trust Name
+                </label>
+                <input
+                  id="sector-quote-org"
+                  type="text"
+                  value={quoteOrgName}
+                  onChange={(e) => setQuoteOrgName(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900"
+                />
+              </div>
+              <div>
+                <label htmlFor="sector-quote-role" className="block text-xs font-bold text-slate-700 mb-1">
+                  Prepared For (Role)
+                </label>
+                <input
+                  id="sector-quote-role"
+                  type="text"
+                  value={quoteManagerRole}
+                  onChange={(e) => setQuoteManagerRole(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900"
+                />
+              </div>
+              <div>
+                <label htmlFor="sector-quote-plan" className="block text-xs font-bold text-slate-700 mb-1">
+                  Licence Tier
+                </label>
+                <select
+                  id="sector-quote-plan"
+                  value={quotePlanId}
+                  onChange={(e) => setQuotePlanId(e.target.value)}
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"
+                >
+                  {SECTOR_QUOTE_PLANS.map((plan) => (
+                    <option key={plan.id} value={plan.id}>
+                      {plan.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="sector-quote-po" className="block text-xs font-bold text-slate-700 mb-1">
+                  Purchase Order Ref (Optional)
+                </label>
+                <input
+                  id="sector-quote-po"
+                  type="text"
+                  value={quotePoRef}
+                  onChange={(e) => setQuotePoRef(e.target.value)}
+                  placeholder="e.g. PO-2026-104"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-900"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4 space-y-2.5 text-xs">
+              <div className="flex justify-between">
+                <span className="font-bold text-slate-500">Prepared For:</span>
+                <span className="font-extrabold text-slate-950">
+                  {quoteManagerRole || 'Service Manager'} · {quoteOrgName || 'UK Care / School Site'}
+                </span>
+              </div>
+              {quotePoRef.trim() && (
+                <div className="flex justify-between">
+                  <span className="font-bold text-slate-500">PO Reference:</span>
+                  <span className="font-mono font-bold text-slate-900">{quotePoRef.trim()}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="font-bold text-slate-500">Selected Licence:</span>
+                <span className="font-extrabold text-slate-950">{selectedPlan.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="font-bold text-slate-500">Billing Terms:</span>
+                <span className="font-semibold text-slate-800">{selectedPlan.billing}</span>
+              </div>
+              <p className="pt-1 text-slate-600 leading-relaxed">{selectedPlan.includes}</p>
+              <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-sm">
+                <span className="font-black text-slate-950">Total Payable:</span>
+                <span className="font-black text-[#D45A1A]">{selectedPlan.priceLabel}</span>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Tax status: Supplier is not UK VAT-registered (no VAT charged). Zero-PII browser-first
+                software; Open Board Format (.obf) data portability included.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
+              <button
+                type="button"
+                onClick={() => setQuoteModalOpen(false)}
+                className="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-50"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#D45A1A] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#b84710]"
+              >
+                <Printer className="h-4 w-4" />
+                <span>Print / Save Quote PDF</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </section>
+      )}
     </PublicLayout>
   );
 };
@@ -587,22 +862,22 @@ export const ResourcesPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-14 px-6">
+      <section className="border-b border-slate-200 bg-white text-slate-900 py-14 px-6">
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-400 mb-2">
+            <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-2">
               Ready-Made Care &amp; Routine Library
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               Symbol Resource Packs
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
               Explore structured communication routines and open any pack directly inside Spark Studio to customise, print A4/Pocket sheets, or run in Kiosk mode.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 to="/studio?tab=packs"
-                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl bg-[#E36C2B] px-4 py-3 text-xs font-extrabold text-white hover:bg-[#c85a1e] transition"
+                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl bg-[#D45A1A] px-5 py-3 text-xs font-extrabold text-white hover:bg-[#b84710] transition"
               >
                 <span>Open Resource Packs</span>
                 <ArrowRight className="h-4 w-4" />
@@ -769,20 +1044,16 @@ export const TrustPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      <section className="relative overflow-hidden bg-[#0B0D11] text-white border-b border-white/10 py-16 px-6">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18)_0%,rgba(227,108,43,0.12)_45%,transparent_72%)] blur-2xl"
-        />
-        <div className="relative mx-auto max-w-5xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-emerald-300 mb-4">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Procurement, Information Governance &amp; CQC Compliance</span>
+      <section className="border-b border-slate-200 bg-white text-slate-900 py-14 px-6">
+        <div className="mx-auto max-w-5xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-4">
+            <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
+            <span>Procurement, Information Governance &amp; CQC 2026 Compliance</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.04] mb-4">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.06] text-slate-950 mb-4">
             Zero-PII Architecture, DPIA Readiness &amp; CQC / AIS Support
           </h1>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-3xl mb-7">
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mb-7">
             Built for UK care directors, NHS clinical leads, and IT governance officers who need
             zero-risk UK GDPR compliance, offline ward resilience, and inspection-ready audit proof.
           </p>
@@ -791,7 +1062,7 @@ export const TrustPage: React.FC = () => {
             <button
               type="button"
               onClick={handleDownloadManagerBrief}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E36C2B] to-[#D45A1A] px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-lg hover:brightness-110 transition"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#D45A1A] px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:bg-[#b84710] transition"
             >
               <Download className="h-4 w-4" />
               <span>{briefExported ? 'Manager Brief Opened' : 'Print / Save 1-Page Manager DPIA Brief'}</span>
@@ -799,23 +1070,23 @@ export const TrustPage: React.FC = () => {
             <button
               type="button"
               onClick={handleSampleCsvExport}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 hover:border-[#D45A1A] transition"
             >
-              <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
+              <FileSpreadsheet className="h-4 w-4 text-teal-700" />
               <span>{sampleExported ? 'Sample AIS CSV Downloaded' : 'Download Sample CQC / AIS CSV'}</span>
             </button>
             <Link
               to="/studio?tab=packs"
-              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-slate-200 bg-[#F7F7F5] px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
             >
-              <Sparkles className="h-4 w-4 text-amber-300" />
+              <Sparkles className="h-4 w-4 text-[#D45A1A]" />
               <span>Open Resource Packs</span>
             </Link>
             <Link
               to="/studio?tab=easyread"
-              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-xs sm:text-sm font-bold text-white hover:bg-white/10 transition"
+              className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-slate-200 bg-[#F7F7F5] px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-100 transition"
             >
-              <FileCheck2 className="h-4 w-4 text-amber-300" />
+              <FileCheck2 className="h-4 w-4 text-[#D45A1A]" />
               <span>Create Easy Read</span>
             </Link>
           </div>
