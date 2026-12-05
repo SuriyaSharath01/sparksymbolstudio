@@ -22,6 +22,24 @@ const SectorPage = lazy(() =>
 const TrustPage = lazy(() =>
   import("./components/public/PublicPages").then((m) => ({ default: m.TrustPage })),
 );
+const ServicesPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.ServicesPage })),
+);
+const SymbolFriendlyPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.SymbolFriendlyPage })),
+);
+const CharitiesPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.CharitiesPage })),
+);
+const TrainingPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.TrainingPage })),
+);
+const ReaderPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.ReaderPage })),
+);
+const ExtendedSectorPage = lazy(() =>
+  import("./components/public/EcosystemPages").then((m) => ({ default: m.ExtendedSectorPage })),
+);
 
 export type { QuickCard, AppTab } from "./StudioWorkspace";
 
@@ -64,10 +82,20 @@ export default function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/about-symbols" element={<AboutSymbolsPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/symbol-friendly" element={<SymbolFriendlyPage />} />
+              <Route path="/charities" element={<CharitiesPage />} />
+              <Route path="/training" element={<TrainingPage />} />
+              <Route path="/read" element={<ReaderPage />} />
+              <Route path="/international" element={<ExtendedSectorPage sectorKey="international" />} />
               <Route path="/sectors/adult-social-care" element={<SectorPage sectorKey="adult-social-care" />} />
               <Route path="/sectors/nhs-health" element={<SectorPage sectorKey="nhs-health" />} />
               <Route path="/sectors/send-education" element={<SectorPage sectorKey="send-education" />} />
               <Route path="/sectors/families-carers" element={<SectorPage sectorKey="families-carers" />} />
+              <Route path="/sectors/local-authorities" element={<ExtendedSectorPage sectorKey="local-authorities" />} />
+              <Route path="/sectors/charities-community" element={<ExtendedSectorPage sectorKey="charities-community" />} />
+              <Route path="/sectors/venues-transport" element={<ExtendedSectorPage sectorKey="venues-transport" />} />
+              <Route path="/sectors/architects-signage" element={<ExtendedSectorPage sectorKey="architects-signage" />} />
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/kiosk" element={<KioskPage />} />
