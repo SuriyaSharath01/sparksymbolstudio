@@ -10,6 +10,10 @@ export type ClinicalPrintFormat =
   | 'lanyard'
   | 'pecs-5cm'
   | 'hospital-passport'
+  | 'environmental-signage'
+  | 'accessible-survey'
+  | 'gotalk-9'
+  | 'gotalk-20'
   | 'topic-vocabulary'
   | 'topic-glossary'
   | 'topic-feelings'
@@ -53,6 +57,26 @@ const PRINT_FORMATS: {
     id: 'hospital-passport',
     title: 'Hospital Passport (A4 Grab Sheet)',
     description: '1-page NHS AIS emergency handover for Communication, Sensory, Pain & Diet.',
+  },
+  {
+    id: 'environmental-signage',
+    title: 'Environmental Door / Room Signage (A4 Plaque)',
+    description: 'High-contrast NHS AIS wayfinding and room identification sheet with bold headers.',
+  },
+  {
+    id: 'accessible-survey',
+    title: 'Accessible 5-Point Feedback Survey (A4)',
+    description: 'Symbolised CQC / service-user feedback sheet with 5-point response strip.',
+  },
+  {
+    id: 'gotalk-9',
+    title: 'GoTalk 9+ Overlay (155mm × 145mm Die-Cut)',
+    description: 'True-scale 3×3 hardware overlay with trim guides and top pull-tab notch.',
+  },
+  {
+    id: 'gotalk-20',
+    title: 'GoTalk 20+ Overlay (210mm × 148mm Die-Cut)',
+    description: 'True-scale 5×4 hardware overlay calibrated for GoTalk 20+ devices.',
   },
   {
     id: 'topic-vocabulary',

@@ -44,8 +44,18 @@ export interface StudioCell {
   negated?: boolean;
   symbolTintColor?: string;
   composite?: CellCompositeConfig;
+  baseDisplayMode?: CellDisplayMode;
   style: CellStyle;
 }
+
+export type SymbolisationTier = 'all' | 'key-concepts' | 'nouns-verbs' | 'text-only';
+
+export type StudioAuthoringMode =
+  | 'board'
+  | 'signage'
+  | 'survey'
+  | 'gotalk-9'
+  | 'gotalk-20';
 
 export interface StudioPage {
   id: string;
@@ -55,5 +65,8 @@ export interface StudioPage {
   columns: 2 | 3 | 4 | 5;
   gapPx: number;
   templateBadge?: string;
+  authoringMode?: StudioAuthoringMode;
+  symbolisationTier?: SymbolisationTier;
+  signageSubtitle?: string;
   cells: StudioCell[];
 }

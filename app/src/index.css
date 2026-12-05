@@ -642,6 +642,127 @@ body.low-arousal .bg-\[\#D45A1A\] {
     line-height: 1.2 !important;
     text-align: center !important;
   }
+
+  .clinical-print-container .print-header.signage-banner {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border: 2.5pt solid #0f172a !important;
+    border-radius: 6px !important;
+    padding: 5mm 6mm !important;
+  }
+
+  .clinical-print-container .print-header.signage-banner h1 {
+    color: #ffffff !important;
+    font-size: 26pt !important;
+  }
+
+  .clinical-print-container .print-header.signage-banner p {
+    color: #fef08a !important;
+    font-weight: 700 !important;
+  }
+
+  .clinical-print-container .print-grid.environmental-signage {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8mm !important;
+  }
+
+  .clinical-print-container .signage-card {
+    border: 3pt solid #0f172a !important;
+    background: #fef9c3 !important;
+    min-height: 85mm !important;
+  }
+
+  .clinical-print-container .signage-card h3 {
+    font-size: 21pt !important;
+  }
+
+  .clinical-print-container .print-grid.accessible-survey {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 3.5mm !important;
+  }
+
+  .clinical-print-container .survey-card {
+    min-height: 58mm !important;
+    padding: 3.5mm !important;
+    border: 2pt solid #0f766e !important;
+  }
+
+  .clinical-print-container .survey-card h3 {
+    font-size: 11pt !important;
+  }
+
+  .clinical-print-container .gotalk-overlay-frame {
+    position: relative !important;
+    margin: 6mm auto !important;
+    border: 1.5pt dashed #0f172a !important;
+    border-radius: 4mm !important;
+    padding: 3mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  .clinical-print-container .gotalk-overlay-frame.gotalk-9 {
+    width: 155mm !important;
+    height: 145mm !important;
+  }
+
+  .clinical-print-container .gotalk-overlay-frame.gotalk-20 {
+    width: 186mm !important;
+    height: 136mm !important;
+  }
+
+  .clinical-print-container .gotalk-pull-tab {
+    position: absolute !important;
+    top: -6mm !important;
+    right: 12mm !important;
+    border: 1.2pt dashed #0f172a !important;
+    border-bottom: none !important;
+    border-radius: 3mm 3mm 0 0 !important;
+    padding: 0.5mm 4mm !important;
+    font-size: 7pt !important;
+    font-weight: 800 !important;
+    background: #f8fafc !important;
+  }
+
+  .clinical-print-container .print-grid.gotalk-9 {
+    grid-template-columns: repeat(3, 1fr) !important;
+    grid-template-rows: repeat(3, 1fr) !important;
+    gap: 2.5mm !important;
+    height: 100% !important;
+  }
+
+  .clinical-print-container .print-grid.gotalk-20 {
+    grid-template-columns: repeat(5, 1fr) !important;
+    grid-template-rows: repeat(4, 1fr) !important;
+    gap: 2mm !important;
+    height: 100% !important;
+  }
+
+  .clinical-print-container .gotalk-cell {
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 1.5mm !important;
+    border: 1pt solid #334155 !important;
+    border-radius: 2mm !important;
+  }
+
+  .clinical-print-container .gotalk-cell .print-card-visual {
+    width: 16mm !important;
+    height: 16mm !important;
+    margin-bottom: 1mm !important;
+  }
+
+  .clinical-print-container .gotalk-cell img,
+  .clinical-print-container .gotalk-cell svg {
+    max-width: 15mm !important;
+    max-height: 15mm !important;
+    margin: 0 !important;
+  }
+
+  .clinical-print-container .gotalk-cell h3 {
+    font-size: 8.5pt !important;
+    line-height: 1.05 !important;
+  }
 }
 
 

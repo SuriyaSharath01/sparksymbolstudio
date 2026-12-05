@@ -1351,7 +1351,13 @@ function StudioWorkspace() {
           ? 'lanyard-card'
           : printFormat === 'pecs-5cm'
             ? 'pecs-card'
-            : '';
+            : printFormat === 'gotalk-9' || printFormat === 'gotalk-20'
+              ? 'gotalk-cell'
+              : printFormat === 'environmental-signage'
+                ? 'signage-card'
+                : printFormat === 'accessible-survey'
+                  ? 'survey-card'
+                  : '';
       return (
         <div key={`print_${card.id}`} className={`print-card ${cardFormatClass}`}>
           {printFormat === 'lanyard' && (
@@ -2635,14 +2641,39 @@ function StudioWorkspace() {
               {renderClinicalReviewFooter()}
             </div>
           ))
-        ) : (
+        ) : printFormat === 'gotalk-9' || printFormat === 'gotalk-20' ? (
           <div className="clinical-print-page">
             <div className="print-header">
               <h1>{printHeaderTitle ?? defaultPrintTitle}</h1>
               <p>
+                {printFormat === 'gotalk-9'
+                  ? 'GoTalk 9+ True-Scale Overlay (155mm × 145mm · 3×3)'
+                  : 'GoTalk 20+ True-Scale Overlay (210mm × 148mm · 5×4)'}{' '}
+                · Cut along dashed outer border · {clinicalPrintCreatedDate}
+              </p>
+            </div>
+            <div className={`gotalk-overlay-frame ${printFormat}`}>
+              <div className="gotalk-pull-tab" aria-hidden="true">PULL TAB</div>
+              <div className={`print-grid ${printFormat}`}>
+                {renderPrintCards(
+                  printCards.slice(0, printFormat === 'gotalk-9' ? 9 : 20)
+                )}
+              </div>
+            </div>
+            {renderClinicalReviewFooter()}
+          </div>
+        ) : (
+          <div className="clinical-print-page">
+            <div className={`print-header ${printFormat === 'environmental-signage' ? 'signage-banner' : ''}`}>
+              <h1>{printHeaderTitle ?? defaultPrintTitle}</h1>
+              <p>
                 {printFormat === 'pecs-5cm'
                   ? '5cm × 5cm PECS / Velcro Squares'
-                  : 'A4 Wall Sheet'}{' '}
+                  : printFormat === 'environmental-signage'
+                    ? 'Environmental Wayfinding & Room Signage · NHS AIS'
+                    : printFormat === 'accessible-survey'
+                      ? 'Accessible Easy-Read Feedback Survey · Point or Circle Your Answer'
+                      : 'A4 Wall Sheet'}{' '}
                 · {clinicalPrintCreatedDate}
               </p>
             </div>
@@ -2650,7 +2681,11 @@ function StudioWorkspace() {
               className={
                 printFormat === 'pecs-5cm'
                   ? 'print-grid pecs-5cm'
-                  : 'print-grid a4'
+                  : printFormat === 'environmental-signage'
+                    ? 'print-grid environmental-signage'
+                    : printFormat === 'accessible-survey'
+                      ? 'print-grid accessible-survey'
+                      : 'print-grid a4'
               }
             >
               {renderPrintCards(printCards)}

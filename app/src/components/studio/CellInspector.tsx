@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Trash2, Copy, X, Layers, RotateCcw } from 'lucide-react';
+import { Trash2, Copy, X, Layers, RotateCcw, Shuffle } from 'lucide-react';
 import { searchMulberrySymbols, type MulberrySymbol } from '../../data/symbols';
 import type {
   CellBorderStyle,
@@ -162,29 +162,54 @@ export const CellInspector: React.FC<Props> = ({
       </div>
 
       <div>
-        <button
-          type="button"
-          onClick={() => {
-            const nextNegated = !cell.negated;
-            const currentOverlay = cell.composite?.overlay ?? 'none';
-            onUpdate({
-              negated: nextNegated,
-              composite: {
-                layout: cell.composite?.layout ?? 'single',
-                secondarySrc: cell.composite?.secondarySrc,
-                secondaryLabel: cell.composite?.secondaryLabel,
-                overlay: nextNegated
+        <span className="block text-[11px] font-bold text-slate-600">
+          1-Click Negative, Tense &amp; Plural Qualifiers
+        </span>
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          {(
+            [
+              { id: 'negation', badge: '⊘', label: 'Not / No', activeClass: 'border-red-600 bg-red-600 text-white' },
+              { id: 'past', badge: '←', label: 'Past Tense', activeClass: 'border-slate-900 bg-slate-900 text-white' },
+              { id: 'future', badge: '→', label: 'Future', activeClass: 'border-indigo-700 bg-indigo-700 text-white' },
+              { id: 'plural', badge: '++', label: 'Plural (+s)', activeClass: 'border-amber-700 bg-amber-700 text-white' },
+            ] as const
+          ).map((q) => {
+            const currentOverlay: SymbolOverlay =
+              cell.composite?.overlay && cell.composite.overlay !== 'none'
+                ? cell.composite.overlay
+                : cell.negated
                   ? 'negation'
-                  : currentOverlay === 'negation'
-                    ? 'none'
-                    : currentOverlay,
-              },
-            });
-          }}
-          className={`min-h-[48px] w-full rounded-xl border px-3 py-2 text-xs font-extrabold transition ${cell.negated ? 'border-red-600 bg-red-600 text-white' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
-        >
-          {cell.negated ? 'Negation Overlay Active (No / Not)' : 'Mark as Negative (No / Not)'}
-        </button>
+                  : 'none';
+            const isActive = currentOverlay === q.id;
+            const nextOverlay: SymbolOverlay = isActive ? 'none' : q.id;
+            return (
+              <button
+                key={q.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() =>
+                  onUpdate({
+                    negated: nextOverlay === 'negation',
+                    composite: {
+                      layout: cell.composite?.layout ?? 'single',
+                      secondarySrc: cell.composite?.secondarySrc,
+                      secondaryLabel: cell.composite?.secondaryLabel,
+                      overlay: nextOverlay,
+                    },
+                  })
+                }
+                className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-extrabold transition ${
+                  isActive
+                    ? q.activeClass
+                    : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                }`}
+              >
+                <span>{q.badge}</span>
+                <span>{q.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Parametric SVG Compositor */}
@@ -431,9 +456,26 @@ export const CellInspector: React.FC<Props> = ({
       </div>
 
       <div>
-        <span className="block text-[11px] font-bold text-slate-600">
-          SVG Skin Tone &amp; Object Recolour
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="block text-[11px] font-bold text-slate-600">
+            SVG Skin Tone &amp; Object Recolour
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const humanTones = SKIN_TONE_SWATCHES.filter((t) =>
+                ['#FDE2D2', '#E8B89A', '#C68642', '#8D5524', '#5C3824'].includes(t.color)
+              );
+              const candidates = humanTones.filter((t) => t.color !== cell.symbolTintColor);
+              const pick = candidates[Math.floor(Math.random() * candidates.length)] || humanTones[0];
+              onUpdate({ symbolTintColor: pick.color });
+            }}
+            className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-extrabold text-slate-700 hover:bg-slate-100"
+          >
+            <Shuffle className="h-3 w-3 text-[#D45A1A]" />
+            <span>Shuffle Tone</span>
+          </button>
+        </div>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {SKIN_TONE_SWATCHES.map((tone) => (
             <button

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Copy, FilePlus2, LayoutGrid, Plus, Printer, Search, Sparkles, Trash2 } from 'lucide-react';
+import { ClipboardCheck, Copy, FilePlus2, Grid3X3, Layers, LayoutGrid, Plus, Printer, Search, Shuffle, Signpost, Sparkles, Trash2 } from 'lucide-react';
 import { searchMulberrySymbols, type MulberrySymbol } from '../../data/symbols';
 import {
   STUDIO_CLINICAL_TEMPLATES,
@@ -7,7 +7,7 @@ import {
   type StudioTemplateSpec,
 } from '../../data/studioTemplates';
 import type { CommunicationPassport } from '../../types/passport';
-import type { StudioCell, StudioPage } from '../../types/studio';
+import type { StudioAuthoringMode, StudioCell, StudioPage, SymbolisationTier } from '../../types/studio';
 import { loadStudioPages, saveStudioPages } from '../../utils/boardStorage';
 import { StudioCellCard } from './StudioCellCard';
 import { CellInspector } from './CellInspector';
@@ -25,7 +25,38 @@ const PAGE_TINTS = [
   { label: 'Crisp White', value: '#FFFFFF' },
   { label: 'Warm Cream (Visual Stress)', value: '#FAFAF5' },
   { label: 'Soft Buff (Low-Arousal)', value: '#F5F0E6' },
+  { label: 'High-Contrast Signage Yellow', value: '#FEF08A' },
 ];
+
+const HUMAN_SKIN_TONES = ['#FDE2D2', '#E8B89A', '#C68642', '#8D5524', '#5C3824'];
+
+const FUNCTION_WORDS = new Set([
+  'a', 'an', 'the', 'to', 'in', 'on', 'at', 'for', 'of', 'with', 'and', 'or', 'but', 'is', 'am', 'are', 'was', 'were', 'be', 'my', 'your', 'please', 'thank you',
+]);
+
+const SYMBOLISATION_TIERS: { id: SymbolisationTier; label: string; desc: string }[] = [
+  { id: 'all', label: 'Tier 1: Full Symbols', desc: 'Show symbols on every cell' },
+  { id: 'key-concepts', label: 'Tier 2: Key Concepts', desc: 'Hide glue/function words' },
+  { id: 'nouns-verbs', label: 'Tier 3: Nouns & Verbs', desc: 'Core people, actions & objects only' },
+  { id: 'text-only', label: 'Tier 4: Text Only', desc: 'Fade symbols for reading transition' },
+];
+
+const AUTHORING_MODES: { id: StudioAuthoringMode; label: string; badge: string }[] = [
+  { id: 'board', label: 'AAC Board', badge: 'A4 Grid' },
+  { id: 'signage', label: 'Environmental Signage', badge: 'Door / Wayfinding' },
+  { id: 'survey', label: 'Accessible Survey', badge: '5-Point CQC' },
+  { id: 'gotalk-9', label: 'GoTalk 9+ Overlay', badge: '3×3 Hardware' },
+  { id: 'gotalk-20', label: 'GoTalk 20+ Overlay', badge: '5×4 Hardware' },
+];
+
+function isCoreNounOrVerbCell(cell: StudioCell): boolean {
+  const border = cell.style.borderColor.toUpperCase();
+  // Fitzgerald Key: Person (#D97706), Verb (#059669), Noun (#E36C2B)
+  if (['#D97706', '#059669', '#E36C2B'].includes(border)) return true;
+  const clean = cell.caption.trim().toLowerCase();
+  if (!clean || FUNCTION_WORDS.has(clean)) return false;
+  return !['#0284C7', '#E11D48', '#2563EB'].includes(border);
+}
 
 export const StudioCanvasWorkspace: React.FC<Props> = ({
   symbols,
@@ -151,6 +182,127 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     updateActivePage((prev) => ({
       ...prev,
       cells: prev.cells.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+    }));
+  };
+
+  const handleSetSymbolisationTier = (tier: SymbolisationTier) => {
+    updateActivePage((prev) => ({
+      ...prev,
+      symbolisationTier: tier,
+      cells: prev.cells.map((cell) => {
+        const baseMode =
+          cell.baseDisplayMode ??
+          (cell.displayMode !== 'text-only' ? cell.displayMode : 'symbol-text-below');
+        let nextMode = baseMode;
+        if (tier === 'text-only') {
+          nextMode = 'text-only';
+        } else if (tier === 'key-concepts') {
+          const clean = cell.caption.trim().toLowerCase();
+          nextMode = FUNCTION_WORDS.has(clean) ? 'text-only' : baseMode;
+        } else if (tier === 'nouns-verbs') {
+          nextMode = isCoreNounOrVerbCell(cell) ? baseMode : 'text-only';
+        }
+        return {
+          ...cell,
+          baseDisplayMode: baseMode,
+          displayMode: nextMode,
+        };
+      }),
+    }));
+  };
+
+  const handleShuffleBoardSkinTones = () => {
+    const offset = Math.floor(Math.random() * HUMAN_SKIN_TONES.length);
+    updateActivePage((prev) => ({
+      ...prev,
+      cells: prev.cells.map((cell, idx) => ({
+        ...cell,
+        symbolTintColor: HUMAN_SKIN_TONES[(idx + offset) % HUMAN_SKIN_TONES.length],
+      })),
+    }));
+  };
+
+  const handleSwitchAuthoringMode = (mode: StudioAuthoringMode) => {
+    if (mode === 'signage') {
+      const tpl = STUDIO_CLINICAL_TEMPLATES.find((t) => t.id === 'environmental_signage');
+      if (tpl && (page.authoringMode ?? 'board') !== 'signage') {
+        const built = instantiateStudioTemplate(tpl, symbols);
+        updateActivePage(() => ({
+          ...built,
+          authoringMode: 'signage',
+          signageSubtitle: 'Wayfinding & Accessible Room Identification · NHS AIS / Equality Act 2010',
+        }));
+        setSelectedCellId(built.cells[0]?.id || null);
+        return;
+      }
+      updateActivePage((p) => ({
+        ...p,
+        authoringMode: 'signage',
+        columns: 2,
+        templateBadge: 'Environmental Signage',
+        signageSubtitle: p.signageSubtitle || 'Wayfinding & Accessible Room Identification · NHS AIS',
+      }));
+      return;
+    }
+    if (mode === 'survey') {
+      const tpl = STUDIO_CLINICAL_TEMPLATES.find((t) => t.id === 'accessible_survey');
+      if (tpl && (page.authoringMode ?? 'board') !== 'survey') {
+        const built = instantiateStudioTemplate(tpl, symbols);
+        updateActivePage(() => ({
+          ...built,
+          authoringMode: 'survey',
+          signageSubtitle: 'Circle or point to show how you feel about your care & support today.',
+        }));
+        setSelectedCellId(built.cells[0]?.id || null);
+        return;
+      }
+      updateActivePage((p) => ({
+        ...p,
+        authoringMode: 'survey',
+        columns: 5,
+        templateBadge: 'Accessible Survey',
+        signageSubtitle: p.signageSubtitle || 'Circle or point to show how you feel today.',
+      }));
+      return;
+    }
+    if (mode === 'gotalk-9') {
+      const tpl = STUDIO_CLINICAL_TEMPLATES.find((t) => t.id === 'gotalk_9_overlay');
+      if (tpl && (page.authoringMode ?? 'board') !== 'gotalk-9') {
+        const built = instantiateStudioTemplate(tpl, symbols);
+        updateActivePage(() => ({ ...built, authoringMode: 'gotalk-9' }));
+        setSelectedCellId(built.cells[0]?.id || null);
+        return;
+      }
+      updateActivePage((p) => ({
+        ...p,
+        authoringMode: 'gotalk-9',
+        columns: 3,
+        orientation: 'portrait',
+        templateBadge: 'GoTalk 9+ (3×3)',
+      }));
+      return;
+    }
+    if (mode === 'gotalk-20') {
+      const tpl = STUDIO_CLINICAL_TEMPLATES.find((t) => t.id === 'gotalk_20_overlay');
+      if (tpl && (page.authoringMode ?? 'board') !== 'gotalk-20') {
+        const built = instantiateStudioTemplate(tpl, symbols);
+        updateActivePage(() => ({ ...built, authoringMode: 'gotalk-20' }));
+        setSelectedCellId(built.cells[0]?.id || null);
+        return;
+      }
+      updateActivePage((p) => ({
+        ...p,
+        authoringMode: 'gotalk-20',
+        columns: 5,
+        orientation: 'landscape',
+        templateBadge: 'GoTalk 20+ (5×4)',
+      }));
+      return;
+    }
+    updateActivePage((p) => ({
+      ...p,
+      authoringMode: 'board',
+      templateBadge: undefined,
     }));
   };
 
@@ -412,7 +564,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
             ))}
           </select>
 
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100">
+          <label className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100">
             <input
               type="checkbox"
               checked={dyslexicFont}
@@ -421,6 +573,72 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
             />
             OpenDyslexic (Offline)
           </label>
+
+          <button
+            type="button"
+            onClick={handleShuffleBoardSkinTones}
+            title="Assign diverse human skin tones across all symbols on this page"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50/70 px-3 py-1.5 text-xs font-extrabold text-slate-900 transition hover:bg-amber-100"
+          >
+            <Shuffle className="h-3.5 w-3.5 text-[#D45A1A]" />
+            <span>Shuffle Skin Tones</span>
+          </button>
+        </div>
+
+        {/* Phase 2 Authoring Mode & 4-Tier Symbolisation Strip */}
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Studio authoring mode">
+            <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              <Signpost className="h-3 w-3 text-[#D45A1A]" />
+              Mode:
+            </span>
+            {AUTHORING_MODES.map((m) => {
+              const active = (page.authoringMode ?? 'board') === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleSwitchAuthoringMode(m.id)}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition ${
+                    active
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {m.id === 'survey' && <ClipboardCheck className="h-3 w-3" />}
+                  {(m.id === 'gotalk-9' || m.id === 'gotalk-20') && <Grid3X3 className="h-3 w-3" />}
+                  <span>{m.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="4-Tier Symbolisation">
+            <span className="mr-1 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              <Layers className="h-3 w-3 text-teal-700" />
+              Symbol Density:
+            </span>
+            {SYMBOLISATION_TIERS.map((tier) => {
+              const active = (page.symbolisationTier ?? 'all') === tier.id;
+              return (
+                <button
+                  key={tier.id}
+                  type="button"
+                  title={tier.desc}
+                  aria-pressed={active}
+                  onClick={() => handleSetSymbolisationTier(tier.id)}
+                  className={`min-h-10 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                    active
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {tier.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -588,24 +806,66 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
               style={{ backgroundColor: page.background }}
               className="mx-auto min-h-[65vh] w-full max-w-[920px] rounded-2xl border border-slate-300 p-6 shadow-sm print:border-0 print:p-2 print:shadow-none"
             >
-            <div className="mb-4 flex items-baseline justify-between border-b border-slate-200 pb-2">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+            {page.authoringMode === 'signage' ? (
+              <div className="mb-5 rounded-xl border-4 border-slate-950 bg-slate-950 px-5 py-4 text-white">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded bg-[#FEF08A] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-slate-950">
+                    Environmental Wayfinding Signage · NHS AIS
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-300">
+                    High-Contrast Door &amp; Room Plaque
+                  </span>
+                </div>
+                <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
                   {page.title}
                 </h2>
-                {page.templateBadge && (
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 print:hidden">
-                    {page.templateBadge}
+                <input
+                  type="text"
+                  value={page.signageSubtitle ?? ''}
+                  onChange={(e) => updateActivePage((p) => ({ ...p, signageSubtitle: e.target.value }))}
+                  placeholder="Add directional arrow or room guidance (e.g. Ground Floor · Follow Blue Line →)"
+                  aria-label="Signage subtitle"
+                  className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-amber-200 placeholder:text-slate-400 focus:border-amber-300 focus:outline-none print:border-0 print:bg-transparent print:px-0"
+                />
+              </div>
+            ) : page.authoringMode === 'survey' ? (
+              <div className="mb-5 rounded-xl border-2 border-teal-700 bg-teal-50/70 px-5 py-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-teal-800 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                    Accessible Easy-Read Survey · CQC Reg 9
+                  </span>
+                  <span className="text-[11px] font-bold text-teal-900">Zero-PII Feedback Sheet</span>
+                </div>
+                <h2 className="mt-2 text-xl font-black text-slate-950 sm:text-2xl">{page.title}</h2>
+                <input
+                  type="text"
+                  value={page.signageSubtitle ?? ''}
+                  onChange={(e) => updateActivePage((p) => ({ ...p, signageSubtitle: e.target.value }))}
+                  placeholder="Survey question prompt (e.g. How happy are you with your support today?)"
+                  aria-label="Survey prompt question"
+                  className="mt-2 w-full rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:border-teal-700 focus:outline-none print:border-0 print:bg-transparent print:px-0"
+                />
+              </div>
+            ) : (
+              <div className="mb-4 flex items-baseline justify-between border-b border-slate-200 pb-2">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                    {page.title}
+                  </h2>
+                  {page.templateBadge && (
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 print:hidden">
+                      {page.templateBadge}
+                    </span>
+                  )}
+                </div>
+                {(careInitials || careReviewNote) && (
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {careInitials ? `${careInitials} · ` : ''}
+                    {careReviewNote}
                   </span>
                 )}
               </div>
-              {(careInitials || careReviewNote) && (
-                <span className="text-[11px] font-semibold text-slate-500">
-                  {careInitials ? `${careInitials} · ` : ''}
-                  {careReviewNote}
-                </span>
-              )}
-            </div>
+            )}
 
             <div
               style={{
