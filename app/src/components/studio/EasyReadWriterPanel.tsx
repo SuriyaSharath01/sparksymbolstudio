@@ -42,6 +42,10 @@ import {
   getConceptGraphStats,
   subscribeConceptGraph,
 } from '../../utils/conceptGraph';
+import {
+  getHybridFactoryStats,
+  subscribeHybridFactory,
+} from '../../utils/hybridSymbolFactory';
 import { type SymbolTheme } from '../common/SparkSymbol';
 import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
 import {
@@ -533,7 +537,18 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
         }
 
         const finalCaption = override?.caption ?? seg.raw;
-        const finalOverlay: SymbolOverlay = override?.overlay ?? autoOverlay;
+        const finalSecondarySrc =
+          override && 'secondarySrc' in override ? override.secondarySrc : autoDetail?.secondarySrc;
+        const finalSecondaryLabel =
+          override && 'secondaryLabel' in override
+            ? override.secondaryLabel
+            : autoDetail?.secondaryLabel;
+        const finalCompositeLayout: CompositeLayout =
+          override?.compositeLayout ??
+          autoDetail?.compositeLayout ??
+          (finalSecondarySrc ? 'badge-br' : 'single');
+        const finalOverlay: SymbolOverlay =
+          override?.overlay ?? autoDetail?.overlay ?? autoOverlay;
         const isCustomMerged = seg.isPhrase && mergedPhrases.includes(seg.lower);
 
         return {
@@ -547,9 +562,9 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
           isCustomMerged,
           isRedactedToken: seg.isRedactedToken,
           svgPath: finalSvg,
-          secondarySrc: override?.secondarySrc,
-          secondaryLabel: override?.secondaryLabel,
-          compositeLayout: override?.compositeLayout ?? (override?.secondarySrc ? 'badge-br' : 'single'),
+          secondarySrc: finalSecondarySrc,
+          secondaryLabel: finalSecondaryLabel,
+          compositeLayout: finalCompositeLayout,
           symbolLabel: override?.label ?? autoDetail?.label ?? seg.clean,
           caption: finalCaption,
           overlay: finalOverlay,
@@ -748,11 +763,18 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     setSelectedTokenKey(null);
   };
 
+  const [hybridVersion, setHybridVersion] = useState(0);
+  useEffect(() => {
+    return subscribeHybridFactory(() => setHybridVersion((v) => v + 1));
+  }, []);
+  const hybridStats = getHybridFactoryStats();
+
   const pickerResults = useMemo(() => {
+    void hybridVersion;
     if (!selectedTokenKey) return [];
     const q = pickerQuery.trim() || selectedToken?.cleanWord || '';
     return searchRankedSymbols(symbols, q, lens, 28);
-  }, [symbols, pickerQuery, selectedTokenKey, selectedToken, lens]);
+  }, [symbols, pickerQuery, selectedTokenKey, selectedToken, lens, hybridVersion]);
 
   const activePaper = PAPER_TINTS.find((t) => t.id === paperTint) || PAPER_TINTS[0];
   const activeLensMeta = AUDIENCE_LENSES.find((l) => l.id === lens) || AUDIENCE_LENSES[2];
@@ -1685,7 +1707,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
-                  Swap Symbol ({symbols.length.toLocaleString('en-GB')} available)
+                  Swap Symbol ({(symbols.length + (hybridStats?.totalHybrid ?? 0)).toLocaleString('en-GB')} available)
                 </p>
                 <div className="relative mb-2">
                   <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-slate-400" />
@@ -1706,17 +1728,27 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                         updateSelectedOverride({
                           svgPath: sym.svgPath,
                           label: sym.label,
+                          secondarySrc: sym.secondarySrc,
+                          secondaryLabel: sym.secondaryLabel,
+                          compositeLayout:
+                            sym.compositeLayout ?? (sym.secondarySrc ? 'badge-br' : 'single'),
+                          overlay: sym.overlay ?? 'none',
                           hideSymbol: false,
                         })
                       }
                       className="flex flex-col items-center rounded-lg border border-slate-200 bg-white p-1.5 hover:border-[#D45A1A] hover:bg-amber-50/40 transition"
                     >
-                      <img
-                        src={sym.svgPath}
-                        alt={sym.label}
-                        className="h-9 w-9 object-contain"
-                        loading="lazy"
-                      />
+                      <span className="h-9 w-9 flex items-center justify-center">
+                        <SparkCompositeSymbol
+                          primarySrc={sym.svgPath}
+                          alt={sym.label}
+                          secondarySrc={sym.secondarySrc}
+                          secondaryAlt={sym.secondaryLabel}
+                          layout={sym.compositeLayout ?? (sym.secondarySrc ? 'badge-br' : 'single')}
+                          overlay={sym.overlay ?? 'none'}
+                          className="h-full w-full"
+                        />
+                      </span>
                       <span className="mt-1 w-full truncate text-center text-[10px] font-bold text-slate-700">
                         {sym.label}
                       </span>

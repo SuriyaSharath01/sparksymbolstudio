@@ -8,6 +8,12 @@ import {
   lookupConceptWord,
   type ConceptSenseOption,
 } from './conceptGraph';
+import {
+  hasHybridPhrase,
+  lookupHybridConcept,
+  searchHybridSymbols,
+} from './hybridSymbolFactory';
+import type { CompositeLayout, SymbolOverlay } from './symbolComposite';
 
 export type GrammarOverlay = 'none' | 'negation' | 'question' | 'past' | 'future' | 'plural';
 export type SemanticTone = 'who' | 'doing' | 'what' | 'where' | 'describing' | 'social';
@@ -183,7 +189,8 @@ export function tokeniseLineWithPhrases(
       if (
         customSet.has(lowered) ||
         Boolean(LOCKED_PHRASES[lowered]) ||
-        hasConceptPhrase(lowered)
+        hasConceptPhrase(lowered) ||
+        hasHybridPhrase(lowered)
       ) {
         matchedSpan = win;
         matchedClean = cleaned;
@@ -701,10 +708,14 @@ export interface ResolvedSymbolDetail {
   svgPath: string;
   label: string;
   pos: string;
-  sourceBadge: 'Core' | 'Phrase' | 'Lexicon' | 'Semantic';
+  sourceBadge: 'Core' | 'Phrase' | 'Lexicon' | 'Semantic' | 'Hybrid';
   confidence: number;
   matchReason: string;
   alternates: ConceptSenseOption[];
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  compositeLayout?: CompositeLayout;
+  overlay?: SymbolOverlay;
 }
 
 function attachGraphAlternates(
@@ -769,6 +780,23 @@ export function resolveTokenSymbolDetailed(
       alternates: [],
     };
   }
+  const hybridHit = lookupHybridConcept(clean);
+  if (hybridHit && (clean.includes(' ') || !CORE_VERIFIED_WORDS[clean])) {
+    return {
+      svgPath: hybridHit.primarySrc,
+      label: hybridHit.label,
+      pos: hybridHit.pos,
+      sourceBadge: 'Hybrid',
+      confidence: 96,
+      matchReason: `Hybrid Factory (${hybridHit.category})`,
+      alternates: attachGraphAlternates(clean, hybridHit.primarySrc, stems),
+      secondarySrc: hybridHit.secondarySrc,
+      secondaryLabel: hybridHit.secondaryLabel,
+      compositeLayout: hybridHit.layout,
+      overlay: hybridHit.overlay,
+    };
+  }
+
   const graphPhrase = lookupConceptPhrase(clean);
   if (graphPhrase) {
     return {
@@ -902,6 +930,29 @@ export function searchRankedSymbols(
 
   const scored: { sym: MulberrySymbol; score: number }[] = [];
   const injectedPaths = new Set<string>();
+
+  const hybridHits = searchHybridSymbols(q, 10);
+  for (let idx = 0; idx < hybridHits.length; idx += 1) {
+    const h = hybridHits[idx];
+    const sig = `${h.primarySrc}|${h.secondarySrc || ''}|${h.layout}|${h.overlay}`;
+    if (injectedPaths.has(sig)) continue;
+    injectedPaths.add(sig);
+    scored.push({
+      sym: {
+        id: h.id,
+        label: h.label,
+        filename: h.primarySrc.split('/').pop() || h.label,
+        svgPath: h.primarySrc,
+        tags: [q, h.key, h.category.toLowerCase()],
+        category: h.category,
+        secondarySrc: h.secondarySrc,
+        secondaryLabel: h.secondaryLabel,
+        compositeLayout: h.layout,
+        overlay: h.overlay,
+      },
+      score: 340 - idx * 8,
+    });
+  }
 
   const cgHit = lookupConceptPhrase(q) || lookupConceptWord(q);
   if (cgHit) {

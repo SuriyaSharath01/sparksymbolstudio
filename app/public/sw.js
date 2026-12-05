@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spark-offline-v5';
+const CACHE_NAME = 'spark-offline-v6';
 
 const FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
   <rect x="6" y="6" width="108" height="108" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="3" stroke-dasharray="6 4"/>
@@ -17,6 +17,7 @@ self.addEventListener('install', (event) => {
         '/icons.svg',
         '/openmoji-index.json',
         '/concept-graph.json',
+        '/hybrid-symbols.json',
         '/symbol-info.csv',
         '/fonts/OpenDyslexic-Regular.woff2',
         '/fonts/OpenDyslexic-Bold.woff2',

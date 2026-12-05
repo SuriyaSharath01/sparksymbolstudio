@@ -10,6 +10,20 @@ export interface MulberrySymbol {
   svgPath: string;
   tags: string[];
   category: string;
+  secondarySrc?: string;
+  secondaryLabel?: string;
+  compositeLayout?: 'single' | 'badge-br' | 'badge-tr' | 'split-horizontal';
+  overlay?:
+    | 'none'
+    | 'negation'
+    | 'question'
+    | 'past'
+    | 'future'
+    | 'plural'
+    | 'urgent'
+    | 'more'
+    | 'less'
+    | 'pain';
 }
 
 import { scrubClinicalText } from '../utils/piiScrubber';
