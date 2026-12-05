@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Trash2, Copy, X, Layers, RotateCcw, Shuffle } from 'lucide-react';
 import { searchMulberrySymbols, type MulberrySymbol } from '../../data/symbols';
+import { searchHybridSymbols } from '../../utils/hybridSymbolFactory';
 import type {
   CellBorderStyle,
   CellCompositeConfig,
@@ -64,6 +65,13 @@ export const CellInspector: React.FC<Props> = ({
   onClose,
 }) => {
   const [qualifierQuery, setQualifierQuery] = useState('');
+  const hybridCompoundResults = useMemo(() => {
+    const query = qualifierQuery.trim();
+    if (!query) return [];
+    return searchHybridSymbols(query, 6).filter(
+      (h) => Boolean(h.secondarySrc) || h.overlay !== 'none'
+    );
+  }, [qualifierQuery]);
   const qualifierResults = useMemo(() => {
     const query = qualifierQuery.trim();
     if (!query) return [];
@@ -364,6 +372,45 @@ export const CellInspector: React.FC<Props> = ({
             placeholder="Search subject, action, or modifier"
             className="mt-1.5 min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-900 focus:border-slate-600 focus:outline-none"
           />
+          {hybridCompoundResults.length > 0 && (
+            <div className="mt-2">
+              <span className="block text-[9px] font-extrabold uppercase tracking-wider text-teal-800">
+                Hybrid Factory Compound Matches
+              </span>
+              <div className="mt-1 grid grid-cols-2 gap-1.5">
+                {hybridCompoundResults.map((match) => (
+                  <button
+                    key={match.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdate({
+                        negated: match.overlay === 'negation',
+                        composite: {
+                          layout: match.layout,
+                          secondarySrc: match.secondarySrc,
+                          secondaryLabel: match.secondaryLabel,
+                          overlay: match.overlay,
+                        },
+                      })
+                    }
+                    className="flex min-h-12 items-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 p-1.5 text-left text-[10px] font-bold text-slate-900 hover:border-teal-500 hover:bg-teal-50"
+                  >
+                    <div className="h-8 w-8 shrink-0">
+                      <SparkCompositeSymbol
+                        primarySrc={match.primarySrc}
+                        alt={match.label}
+                        secondarySrc={match.secondarySrc}
+                        secondaryAlt={match.secondaryLabel}
+                        layout={match.layout}
+                        overlay={match.overlay}
+                      />
+                    </div>
+                    <span className="line-clamp-2">{match.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {qualifierResults.length > 0 && (
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               {qualifierResults.map((symbol) => {

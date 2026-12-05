@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardCheck, Copy, FilePlus2, Grid3X3, Layers, LayoutGrid, Plus, Printer, Search, Shuffle, Signpost, Sparkles, Trash2 } from 'lucide-react';
 import { searchMulberrySymbols, type MulberrySymbol } from '../../data/symbols';
+import { lookupHybridConcept, searchHybridSymbols, type HybridSymbolMatch } from '../../utils/hybridSymbolFactory';
 import {
   STUDIO_CLINICAL_TEMPLATES,
   instantiateStudioTemplate,
@@ -172,10 +173,40 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     [page.cells, selectedCellId]
   );
 
-  const quickSymbolHits = useMemo(() => {
+  const { quickSymbolHits, hybridQuickMap } = useMemo(() => {
     const q = symbolQuery.trim();
-    if (!q) return symbols.slice(0, 12);
-    return searchMulberrySymbols(symbols, q, 'All', 12);
+    if (!q) {
+      return {
+        quickSymbolHits: symbols.slice(0, 12),
+        hybridQuickMap: new Map<string, HybridSymbolMatch>(),
+      };
+    }
+    const hybridMap = new Map<string, HybridSymbolMatch>();
+    const hybridAsMulberry: MulberrySymbol[] = searchHybridSymbols(q, 8).map((h) => {
+      hybridMap.set(h.id, h);
+      return {
+        id: h.id,
+        label: h.label,
+        filename: h.primarySrc.split('/').pop() || h.key,
+        svgPath: h.primarySrc,
+        tags: [h.key, ...h.key.split(' ')],
+        category: h.category,
+        secondarySrc: h.secondarySrc,
+        secondaryLabel: h.secondaryLabel,
+        compositeLayout: h.layout,
+        overlay: h.overlay,
+      };
+    });
+    const baseHits = searchMulberrySymbols(symbols, q, 'All', 12);
+    const merged: MulberrySymbol[] = [];
+    const seen = new Set<string>();
+    for (const item of [...hybridAsMulberry, ...baseHits]) {
+      const k = `${item.label.toLowerCase()}::${item.svgPath}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      merged.push(item);
+    }
+    return { quickSymbolHits: merged.slice(0, 14), hybridQuickMap: hybridMap };
   }, [symbols, symbolQuery]);
 
   const updateCell = (id: string, patch: Partial<StudioCell>) => {
@@ -308,6 +339,10 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
 
   const addSymbolCell = (sym: MulberrySymbol) => {
     const saved = wordMappings[sym.label.trim().toLowerCase()];
+    const hybridMatch = hybridQuickMap.get(sym.id);
+    const hasHybridComposite =
+      !saved &&
+      Boolean(hybridMatch && (hybridMatch.secondarySrc || hybridMatch.overlay !== 'none'));
     const newCell: StudioCell = {
       id: `cell-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       symbolId: saved?.symbolId || sym.id,
@@ -315,6 +350,15 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
       caption: saved?.caption || sym.label,
       symbolTintColor: saved?.tintColor,
       displayMode: 'symbol-text-below',
+      negated: hybridMatch?.overlay === 'negation',
+      composite: hasHybridComposite && hybridMatch
+        ? {
+            layout: hybridMatch.layout,
+            secondarySrc: hybridMatch.secondarySrc,
+            secondaryLabel: hybridMatch.secondaryLabel,
+            overlay: hybridMatch.overlay,
+          }
+        : undefined,
       style: {
         borderColor: '#334155',
         borderWidth: 2,
@@ -352,15 +396,31 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
       .filter(Boolean);
     if (lines.length === 0) return;
     const generated: StudioCell[] = lines.map((line, i) => {
-      const saved = wordMappings[line.toLowerCase()];
-      const hit = saved ? undefined : searchMulberrySymbols(symbols, line, 'All', 1)[0];
+      const lower = line.toLowerCase();
+      const saved = wordMappings[lower];
+      const hybridHit = saved
+        ? undefined
+        : lookupHybridConcept(lower) || searchHybridSymbols(line, 1)[0];
+      const hit = saved || hybridHit ? undefined : searchMulberrySymbols(symbols, line, 'All', 1)[0];
+      const hasHybridComposite = Boolean(
+        hybridHit && (hybridHit.secondarySrc || hybridHit.overlay !== 'none')
+      );
       return {
         id: `bulk-${Date.now()}-${i}`,
-        symbolId: saved?.symbolId || hit?.id || `bulk-sym-${i}`,
-        symbolSrc: saved?.symbolSrc || hit?.svgPath || '',
+        symbolId: saved?.symbolId || hybridHit?.id || hit?.id || `bulk-sym-${i}`,
+        symbolSrc: saved?.symbolSrc || hybridHit?.primarySrc || hit?.svgPath || '',
         caption: line,
         symbolTintColor: saved?.tintColor,
         displayMode: 'symbol-text-below',
+        negated: hybridHit?.overlay === 'negation',
+        composite: hasHybridComposite && hybridHit
+          ? {
+              layout: hybridHit.layout,
+              secondarySrc: hybridHit.secondarySrc,
+              secondaryLabel: hybridHit.secondaryLabel,
+              overlay: hybridHit.overlay,
+            }
+          : undefined,
         style: {
           borderColor: '#334155',
           borderWidth: 2,

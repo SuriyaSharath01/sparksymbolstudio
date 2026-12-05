@@ -57,6 +57,7 @@ import {
   type MulberrySymbol,
   type ResidentPhotoItem,
 } from './data/symbols';
+import { searchHybridSymbols } from './utils/hybridSymbolFactory';
 import { downloadOpenBoardFile, parseOpenBoardFile, type ObfExportTileInput } from './utils/obf-export';
 import {
   deleteCurrentDraft,
@@ -72,7 +73,7 @@ import {
   toggleSavedBoardPin,
   type SavedBoard,
 } from './utils/boardStorage';
-import { searchSymbolsCommercialSafe } from './utils/remoteSymbolSearch';
+import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from './utils/remoteSymbolSearch';
 import type { SymbolAsset } from './types/symbols';
 import './index.css';
 import {
@@ -288,7 +289,6 @@ const ANCHOR_CARD_IDS: CoreCardId[] = [
   'hot_drink',
 ];
 import { getCachedSymbolBlobUrlBySrc } from './utils/symbolCacheDb';
-import { persistRemoteSymbolOffline } from './utils/remoteSymbolSearch';
 
 function SymbolTileVisual({
   src,
@@ -489,7 +489,19 @@ function StudioWorkspace() {
     let cancelled = false;
     setIsSearchingSymbols(true);
     const timer = window.setTimeout(() => {
-      const localHits: SymbolAsset[] = searchMulberrySymbols(symbols, trimmed, 'All', 36).map((s) => ({
+      const hybridHits: SymbolAsset[] = searchHybridSymbols(trimmed, 24).map((h) => ({
+        id: h.id,
+        label: h.label,
+        imagePath: h.primarySrc,
+        source: h.primarySrc.startsWith('/symbols/spark-core/')
+          ? ('ai-generated' as const)
+          : 'mulberry',
+        license: 'CC BY-SA 4.0' as SymbolAsset['license'],
+        commercialSafe: true,
+      }));
+      const localHits: SymbolAsset[] = [
+        ...hybridHits,
+        ...searchMulberrySymbols(symbols, trimmed, 'All', 36).map((s) => ({
         id: s.id,
         label: s.label,
         imagePath: s.svgPath,
@@ -500,7 +512,8 @@ function StudioWorkspace() {
             : 'mulberry',
         license: 'CC BY-SA 4.0' as SymbolAsset['license'],
         commercialSafe: true,
-      }));
+      })),
+      ];
       searchSymbolsCommercialSafe(trimmed, { includeRemote: false, timeoutMs: 500 })
         .then((hits) => {
           if (cancelled) return;

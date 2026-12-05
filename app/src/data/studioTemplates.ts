@@ -1,4 +1,5 @@
 import { searchMulberrySymbols, type MulberrySymbol } from './symbols';
+import { lookupHybridConcept, searchHybridSymbols } from '../utils/hybridSymbolFactory';
 import type { StudioCell, StudioPage } from '../types/studio';
 
 export interface StudioTemplateSpec {
@@ -188,14 +189,29 @@ export function instantiateStudioTemplate(
   overrideBackground?: string
 ): StudioPage {
   const cells: StudioCell[] = spec.items.map((item, idx) => {
-    const hit = searchMulberrySymbols(symbols, item.query, 'All', 1)[0];
+    const cleanQ = item.query.toLowerCase().trim();
+    const hybridHit =
+      lookupHybridConcept(cleanQ) ||
+      (cleanQ.includes(' ') ? searchHybridSymbols(item.query, 1)[0] : undefined);
+    const hit = hybridHit ? undefined : searchMulberrySymbols(symbols, item.query, 'All', 1)[0];
+    const hasHybridComposite = Boolean(
+      hybridHit && (hybridHit.secondarySrc || hybridHit.overlay !== 'none')
+    );
     return {
       id: `tpl-${spec.id}-${Date.now()}-${idx}`,
-      symbolId: hit?.id || `tpl-sym-${idx}`,
-      symbolSrc: hit?.svgPath || '',
+      symbolId: hybridHit?.id || hit?.id || `tpl-sym-${idx}`,
+      symbolSrc: hybridHit?.primarySrc || hit?.svgPath || '',
       caption: item.caption,
       displayMode: item.displayMode || 'symbol-text-below',
-      negated: item.negated,
+      negated: item.negated ?? hybridHit?.overlay === 'negation',
+      composite: hasHybridComposite && hybridHit
+        ? {
+            layout: hybridHit.layout,
+            secondarySrc: hybridHit.secondarySrc,
+            secondaryLabel: hybridHit.secondaryLabel,
+            overlay: hybridHit.overlay,
+          }
+        : undefined,
       style: {
         borderColor: item.borderColor,
         borderWidth: 2,
