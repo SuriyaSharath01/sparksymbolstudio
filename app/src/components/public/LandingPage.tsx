@@ -281,22 +281,40 @@ const PRODUCT_COMPARISON_ROWS = [
 const SECTOR_CARDS = [
   {
     id: 'care',
-    title: 'Adult Social Care',
+    tier: 'Tier 1 · Primary Focus',
+    title: 'Adult Social Care & Supported Living',
     badge: 'CQC 2026 KLOEs',
+    buyers: 'For Registered Managers, Service Managers, PBS Leads & Shift Leads',
     summary:
-      'Person-centred choice boards, shift handover sheets, and dated review footers built for supported living and residential homes.',
+      'Turn Nourish & Datix shift notes into person-centred choice boards, Hospital Grab Sheets, and +3-month review footers on any locked-down work PC.',
     launchLabel: 'Open Care Routine Board',
     launchTo: '/studio?sentence=Wash%20hands%20drink%20tea',
-    guideLabel: 'Care Sector Guide',
+    guideLabel: 'Care & CQC Sector Guide',
     guideTo: '/sectors/adult-social-care',
     icon: Building2,
   },
   {
-    id: 'nhs',
-    title: 'NHS & Acute Health',
-    badge: 'NHS AIS 6-Step',
+    id: 'schools',
+    tier: 'Tier 2 · Schools & SaLT',
+    title: 'SEND Schools, Primary & SaLTs',
+    badge: 'Instant Activation',
+    buyers: 'For SENCOs, Teaching Assistants & Speech and Language Therapists',
     summary:
-      'One-page Hospital Passports with offline paramedic QR codes, ward triage cards, and pain/sensory communication boards.',
+      'Build Now/Next transition boards, visual timetables, 5-point feelings scales, and 5cm Velcro PECS tiles in seconds — no waiting days for licence codes.',
+    launchLabel: 'Open Visual Timetable',
+    launchTo: '/studio?sentence=Wait%20quiet%20listen%20help',
+    guideLabel: 'Schools & SaLT Guide',
+    guideTo: '/sectors/send-education',
+    icon: GraduationCap,
+  },
+  {
+    id: 'nhs',
+    tier: 'Tier 3 · NHS & Public Sector',
+    title: 'NHS Clinics, Wards & Councils',
+    badge: 'NHS AIS 6-Step',
+    buyers: 'For Acute Wards, Outpatient Clinics, Local Authorities & Accessibility Leads',
+    summary:
+      'One-page Hospital Passports with offline paramedic QR codes, Easy Read tenancy/patient letters, and ward triage boards with zero cloud PII.',
     launchLabel: 'Open Hospital Passport',
     launchTo: '/studio?tab=hospital-passport',
     guideLabel: 'NHS & Health Guide',
@@ -304,23 +322,13 @@ const SECTOR_CARDS = [
     icon: Stethoscope,
   },
   {
-    id: 'schools',
-    title: 'Schools & SEND',
-    badge: 'Easy Read & EAL',
-    summary:
-      'Visual timetables, Colourful Semantics grids, 5cm Velcro PECS tiles, and dual-language worksheets with zero IT installation.',
-    launchLabel: 'Open Visual Timetable',
-    launchTo: '/studio?sentence=Wait%20quiet%20listen%20help',
-    guideLabel: 'Education Guide',
-    guideTo: '/sectors/send-education',
-    icon: GraduationCap,
-  },
-  {
     id: 'families',
+    tier: 'Bursary & Community',
     title: 'Families, Charities & Venues',
-    badge: 'Free Charity Bursaries',
+    badge: '£0 Charity & Home Access',
+    buyers: 'For Parents, Unpaid Carers, UK Charities & Public Venues',
     summary:
-      'Home morning routines, calm check-in strips, accessible room signage, and zero-cost bursary access for UK charities and families.',
+      'Consistent home morning routines, calm check-in strips, accessible venue signage, and free bursary access for UK charities and families.',
     launchLabel: 'Open Calm Check-In',
     launchTo: '/calm',
     guideLabel: 'Charities & Bursaries',
@@ -1417,25 +1425,38 @@ export const LandingPage: React.FC = () => {
         {/* 4. 4 INTENT-ROUTED SECTOR CARDS + MANAGER QUOTE PDF */}
         <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-10">
-            <div className="max-w-3xl">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
-                Who Uses Spark
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
-                Choose your setting to open ready-made UK templates
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                Every pathway opens straight into the right board or Easy Read layout for your team.
-              </p>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="max-w-3xl">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
+                  Built for UK Frontline Teams &amp; Families
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+                  Choose your setting to open ready-made UK templates
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Purpose-built for UK Adult Social Care first, with dedicated pathways for SEND
+                  schools, Speech &amp; Language Therapists, NHS teams, and families.
+                </p>
+              </div>
+              <Link
+                to="/symbol-friendly"
+                className="inline-flex min-h-11 items-center gap-1.5 self-start lg:self-auto rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+              >
+                <Award className="h-4 w-4 text-teal-700" />
+                <span>5-Step Symbol-Friendly Pathway →</span>
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {SECTOR_CARDS.map((sector) => {
                 const Icon = sector.icon;
+                const isPrimary = sector.id === 'care';
                 return (
                   <div
                     key={sector.id}
-                    className="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-5 shadow-2xs"
+                    className={`rounded-3xl border bg-white p-6 flex flex-col justify-between space-y-5 shadow-2xs ${
+                      isPrimary ? 'border-[#D45A1A] ring-1 ring-[#D45A1A]/20' : 'border-slate-200'
+                    }`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -1446,14 +1467,22 @@ export const LandingPage: React.FC = () => {
                           {sector.badge}
                         </span>
                       </div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#B84710]">
+                        {sector.tier}
+                      </div>
                       <h3 className="text-lg font-black text-slate-950">{sector.title}</h3>
+                      <p className="text-[11px] font-bold text-slate-700">{sector.buyers}</p>
                       <p className="text-xs leading-relaxed text-slate-600">{sector.summary}</p>
                     </div>
 
                     <div className="space-y-2 pt-2">
                       <Link
                         to={sector.launchTo}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#D45A1A] transition"
+                        className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white transition ${
+                          isPrimary
+                            ? 'bg-[#D45A1A] hover:bg-[#b84710]'
+                            : 'bg-slate-900 hover:bg-[#D45A1A]'
+                        }`}
                       >
                         <span>{sector.launchLabel}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -1478,11 +1507,11 @@ export const LandingPage: React.FC = () => {
                   <span>For Registered Managers, SENCOs &amp; Finance Leads</span>
                 </span>
                 <h3 className="text-xl font-black text-slate-950">
-                  Need a formal quote PDF or CQC / DPIA governance pack for sign-off?
+                  Consolidating separate online, desktop &amp; tablet symbol licences?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600">
-                  Generate an instant, HMRC-compliant A4 quote PDF with annual site pricing and
-                  licence terms in 10 seconds — no waiting on sales emails.
+                  Generate an instant, HMRC-compliant A4 quote PDF with annual site-wide pricing,
+                  Open Board Format (.obf) portability, and CQC / DPIA sign-off in 10 seconds.
                 </p>
               </div>
 

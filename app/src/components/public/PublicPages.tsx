@@ -442,12 +442,12 @@ const SECTOR_CONTENT: Record<
 > = {
   'adult-social-care': {
     badge: 'Adult Social Care & Supported Living',
-    title: 'Person-centred visual supports & CQC / AIS audit readiness',
-    lead: 'Equip shift leads, support workers, and service managers with instant A4 routine boards, Hospital Passports, and 3-month CQC review footers.',
+    title: 'Built for Registered Managers, PBS Leads & frontline support teams',
+    lead: 'Turn daily Nourish and Datix shift notes into person-centred A4 routine boards, Hospital Grab Sheets, and dated CQC 2026 KLOE review evidence in under 60 seconds.',
     bullets: [
-      'Morning routines, meal & drink choices, calm-down strips, and Hospital Grab Sheets ready in under 60 seconds.',
-      'Built-in 3-month review stamps and one-click CQC / AIS Step 6 evidence CSV exports.',
-      'Zero-PII local browser storage with portable Open Board Format (.obf) exports—no per-PC licence lock-in.',
+      'Runs in any browser on locked-down care home and supported-living PCs — zero Windows installs or per-seat licence keys.',
+      'Built-in +3-month review stamps and one-click CQC Regulation 9 / NHS AIS Step 6 evidence CSV exports.',
+      'Zero-PII local browser storage with portable Open Board Format (.obf) exports so resident preferences stay with your service.',
     ],
     ctaLabel: 'Launch Shift Board in Studio',
     studioSeedTo: '/studio?sentence=Wash%20hands%20drink%20tea',
@@ -503,13 +503,13 @@ const SECTOR_CONTENT: Record<
     ],
   },
   'send-education': {
-    badge: 'SEND, Primary & Early Years',
-    title: 'Visual timetables, Colourful Semantics & EAL vocabulary support',
-    lead: 'Build structured classroom timetables, emotion scales, and symbol-supported Easy Read worksheets without per-computer software installs.',
+    badge: 'SEND, Primary, SaLT & Early Years',
+    title: 'Visual timetables, Now/Next boards & SaLT Easy Read authoring',
+    lead: 'Built for SENCOs, Teaching Assistants, and Speech & Language Therapists who need instant UK vocabulary, Colourful Semantics, and printable classroom aids without waiting days for activation codes.',
     bullets: [
-      'Fitzgerald Key grammar borders and live Symbol Writer A4 for plain-English literacy support.',
+      'Fitzgerald Key grammar borders, 5-point feelings scales, and live Symbol Writer A4 with ≤8 symbols/line linting.',
       'OpenDyslexic font toggle and calm cream/pastel paper tints for visual stress reduction.',
-      'Unlimited symbol printing with zero 100-symbol distribution caps or watermarks.',
+      'Unlimited classroom and parent-home printing with zero 100-symbol distribution caps or watermarks.',
     ],
     ctaLabel: 'Open Symbol Writer A4',
     studioSeedTo: '/studio?tab=easyread',
@@ -886,10 +886,10 @@ export const ResourcesPage: React.FC = () => {
               </Link>
               <Link
                 to="/studio?tab=easyread"
-                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white hover:bg-white/10 transition"
+                className="inline-flex min-h-12 min-w-12 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 hover:border-[#D45A1A] hover:bg-white transition"
               >
                 <span>Create Easy Read</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
               </Link>
             </div>
           </div>
@@ -899,7 +899,7 @@ export const ResourcesPage: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter packs (e.g. routine, NHS, Telugu)..."
-              className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-amber-400 focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -909,10 +909,10 @@ export const ResourcesPage: React.FC = () => {
               key={sec}
               type="button"
               onClick={() => setSelectedSector(sec)}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedSector === sec
-                  ? 'bg-[#E36C2B] text-white'
-                  : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#D45A1A] text-white'
+                  : 'border border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A] hover:text-slate-950'
               }`}
             >
               {sec}
