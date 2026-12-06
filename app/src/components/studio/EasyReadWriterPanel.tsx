@@ -943,7 +943,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     <div>
       <div class="hdr">
         <div>
-          <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${isHighContrast ? '#000' : '#d45a1a'};">Spark Symbol Studio • ${escapeHtml(activeLensMeta.shortLabel)}</div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:${isHighContrast ? '#000' : '#d45a1a'};">Rupam • ${escapeHtml(activeLensMeta.shortLabel)}</div>
           <h1 style="margin:4px 0 2px;font-size:24px;font-weight:900;color:#000000;">${escapeHtml(docTitle)}</h1>
           <div style="font-size:12px;font-weight:600;color:#475569;">${escapeHtml(docSubtitle)}</div>
         </div>
@@ -957,7 +957,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     <div class="ftr">
       <div>
         <div>Prepared by: <strong>${escapeHtml(careInitials || 'Spark Studio')}</strong> • ${escapeHtml(careReviewNote || 'Zero-PII Local Session')}</div>
-        <div style="margin-top:3px;font-weight:700;color:#0f172a;">Spark Symbol Studio • 360° Accessible Communication</div>
+        <div style="margin-top:3px;font-weight:700;color:#0f172a;">Rupam • 360° Accessible Communication</div>
       </div>
       ${qrPrintHtml}
     </div>
@@ -1804,7 +1804,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                         isHighContrast ? 'text-black' : 'text-[#D45A1A]'
                       }`}
                     >
-                      Spark Symbol Studio • {activeLensMeta.shortLabel}
+                      Rupam • {activeLensMeta.shortLabel}
                     </p>
                     <h2 className="mt-1 text-2xl font-black tracking-tight text-slate-950">
                       {docTitle || 'Untitled Symbol Document'}
@@ -1979,7 +1979,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                     {careReviewNote || 'Zero-PII Local Session'}
                   </div>
                   <div className="font-semibold text-slate-700">
-                    Spark Symbol Studio • 360° Accessible Communication
+                    Rupam • 360° Accessible Communication
                   </div>
                 </div>
 

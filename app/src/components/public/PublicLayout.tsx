@@ -134,7 +134,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
               }}
-              title="Spark Symbol Studio"
+              title="Rupam"
               className="inline-flex min-h-12 min-w-12 shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition hover:bg-slate-100 group"
             >
               <SparkLogo className="h-8 w-8 lg:h-9 lg:w-9 transition-transform duration-300 group-hover:scale-105" />
@@ -181,7 +181,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <SparkLogo className="h-8 w-8" />
                 <div>
                   <div className="text-base font-black tracking-tight text-slate-950">
-                    Spark Symbol Studio
+                    Rupam
                   </div>
                   <div className="text-[11px] font-semibold text-slate-500">
                     Deterministic Communication OS for UK Care, NHS, Schools &amp; Venues
@@ -273,7 +273,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <Link to="/widgit-online-alternative" className="hover:text-[#D45A1A]">Alternative to Widgit Online</Link>
             </div>
             <div>
-              Spark Symbol Studio · Built in the UK for dignity, clarity, and inclusive communication.
+              Rupam · Built in the UK for dignity, clarity, and inclusive communication.
             </div>
           </div>
         </footer>

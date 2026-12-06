@@ -149,7 +149,7 @@ const PRICING_FAQS = [
 
 export const PricingPage: React.FC = () => {
   usePageMeta(
-    'UK Pricing & Site Licences | Spark Symbol Studio',
+    'UK Pricing & Site Licences | Rupam',
     'Transparent UK pricing for care homes, SEND schools, NHS teams, and families. Free starter tier, £8/mo individual, and £29/mo unlimited site licences with instant Manager Quote PDFs.',
   );
 
@@ -313,7 +313,7 @@ export const PricingPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
-                  Spark Symbol Studio · UK Official Quote
+                  Rupam · UK Official Quote
                 </p>
                 <h2 className="mt-1 text-xl font-black text-slate-950">
                   Formal Site Licence Quotation
@@ -457,7 +457,7 @@ interface SeoPageConfig {
 
 const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
   'easy-read-maker-uk': {
-    metaTitle: 'Easy Read Maker UK | Browser Symbol Writer | Spark Symbol Studio',
+    metaTitle: 'Easy Read Maker UK | Browser Symbol Writer | Rupam',
     metaDescription:
       'Create NHS AIS and Equality Act compliant Easy Read documents in minutes directly in your browser. Zero IT install, UK vocabulary, and built-in Easy Read line linter.',
     badge: 'Easy Read Maker UK · NHS AIS & Equality Act Ready',
@@ -587,7 +587,7 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
   'widgit-online-alternative': {
     metaTitle: 'Modern UK Alternative to Widgit Online & InPrint 4 | Spark',
     metaDescription:
-      'Compare Spark Symbol Studio against split Widgit Online, InPrint 4, and Widgit Go licences. One browser-first UK platform with transparent pricing and Open .obf portability.',
+      'Compare Rupam against split Widgit Online, InPrint 4, and Widgit Go licences. One browser-first UK platform with transparent pricing and Open .obf portability.',
     badge: 'UK Browser-First Alternative · Open .obf Standard',
     h1: 'One modern UK symbol platform — instead of separate online, desktop & tablet licences.',
     lead: 'If your care home, school, or NHS team is tired of juggling separate online templates, Windows desktop installers, per-seat caps, and week-long activation waits, Spark unifies everything in the browser.',

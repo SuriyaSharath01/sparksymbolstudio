@@ -712,7 +712,7 @@ export const SectorPage: React.FC<SectorPageProps> = ({ sectorKey }) => {
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
-                  Spark Symbol Studio · UK Official Quote
+                  Rupam · UK Official Quote
                 </p>
                 <h2 className="mt-1 text-xl font-black text-slate-950">
                   Formal Site Licence Quotation
@@ -1283,7 +1283,7 @@ export const TrustPage: React.FC = () => {
       {/* PRINT-ONLY A4 MANAGER BRIEF */}
       <div className="hidden print:block w-full max-w-4xl mx-auto p-8 bg-white text-slate-950">
         <div className="border-b-4 border-slate-900 pb-4 mb-6">
-          <h1 className="text-3xl font-black uppercase tracking-tight">Spark Symbol Studio</h1>
+          <h1 className="text-3xl font-black uppercase tracking-tight">Rupam</h1>
           <h2 className="text-lg font-bold text-slate-700 mt-1">
             Executive Procurement, DPIA &amp; CQC Governance Brief
           </h2>
@@ -1346,7 +1346,7 @@ export const TrustPage: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-4 border-t border-slate-300 flex justify-between items-center text-[11px] font-bold text-slate-500">
-          <span>Spark Symbol Studio · Clinical Governance Document</span>
+          <span>Rupam · Clinical Governance Document</span>
           <span>Zero-PII · Internal Procurement Review</span>
         </div>
       </div>

@@ -1620,7 +1620,7 @@ export const LandingPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
-                  Spark Symbol Studio · UK Official Quote
+                  Rupam · UK Official Quote
                 </p>
                 <h2 className="mt-1 text-xl font-black text-slate-950">
                   Formal Site Licence Quotation

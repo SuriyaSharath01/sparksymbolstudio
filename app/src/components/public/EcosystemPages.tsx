@@ -355,7 +355,7 @@ export const SymbolFriendlyPage: React.FC = () => {
       <path d="M60 34L65 53L84 58L65 63L60 82L55 63L36 58L55 53Z" fill="#FCD34D"/>
       <text x="112" y="48" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="800" fill="#0F766E" letter-spacing="1.5">ACCREDITED PATHWAY</text>
       <text x="112" y="74" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="900" fill="#0F172A">Symbol-Friendly</text>
-      <text x="112" y="96" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569">Verified with Spark Symbol Studio</text>
+      <text x="112" y="96" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569">Verified with Rupam</text>
     </svg>`;
     const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);

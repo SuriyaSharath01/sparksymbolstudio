@@ -416,8 +416,8 @@ export default async function middleware(request: Request): Promise<Response | u
     });
   }
 
-  // Always allow favicon & robots
-  if (url.pathname === '/favicon.svg' || url.pathname === '/robots.txt') {
+  // Always allow favicons & robots
+  if (url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico' || url.pathname === '/robots.txt') {
     return undefined;
   }
 

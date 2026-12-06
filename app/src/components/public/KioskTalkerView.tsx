@@ -1130,7 +1130,7 @@ export const KioskTalkerView: React.FC = () => {
           isHC ? 'border-neutral-800 text-yellow-200' : 'border-slate-900 text-slate-500'
         }`}
       >
-        <span>Spark Symbol Studio • Offline Zero-PII Kiosk Talker</span>
+        <span>Rupam • Offline Zero-PII Kiosk Talker</span>
         <Link to="/" className="hover:underline">
           Platform Home
         </Link>
