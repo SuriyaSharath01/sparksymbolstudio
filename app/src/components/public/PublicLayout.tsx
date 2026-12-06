@@ -234,6 +234,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <li><Link to="/services" className="hover:text-[#D45A1A] transition">Signage, Surveys &amp; OEM API</Link></li>
                 <li><Link to="/symbol-friendly" className="hover:text-[#D45A1A] transition">Symbol-Friendly Accreditation</Link></li>
                 <li><Link to="/read" className="hover:text-[#D45A1A] transition">Spark Reader (Free Stories)</Link></li>
+                <li><Link to="/pricing" className="hover:text-[#D45A1A] transition">UK Pricing &amp; Manager Quotes</Link></li>
               </ul>
             </div>
 
@@ -263,8 +264,17 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               </ul>
             </div>
           </div>
-          <div className="border-t border-slate-200 bg-slate-50 py-5 px-6 text-center text-[11px] text-slate-500">
-            Spark Symbol Studio · Built in the UK for dignity, clarity, and inclusive communication.
+          <div className="border-t border-slate-200 bg-slate-50 py-5 px-6 text-center text-[11px] text-slate-500 space-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-semibold text-slate-600">
+              <Link to="/easy-read-maker-uk" className="hover:text-[#D45A1A]">Easy Read Maker UK</Link>
+              <Link to="/visual-timetable-generator" className="hover:text-[#D45A1A]">Visual Timetable Generator</Link>
+              <Link to="/cqc-communication-boards" className="hover:text-[#D45A1A]">CQC Communication Boards</Link>
+              <Link to="/hospital-passport-template" className="hover:text-[#D45A1A]">Hospital Passport Template</Link>
+              <Link to="/widgit-online-alternative" className="hover:text-[#D45A1A]">Alternative to Widgit Online</Link>
+            </div>
+            <div>
+              Spark Symbol Studio · Built in the UK for dignity, clarity, and inclusive communication.
+            </div>
           </div>
         </footer>
 

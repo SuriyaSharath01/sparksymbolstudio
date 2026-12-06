@@ -920,6 +920,79 @@ export const ResourcesPage: React.FC = () => {
           ))}
         </div>
       </section>
+      <section className="mx-auto max-w-7xl px-6 pt-10 pb-2">
+        <div className="rounded-3xl border border-orange-200 bg-white p-6 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D45A1A]">
+                Free Lead-Magnet Starter Packs
+              </p>
+              <h2 className="text-xl font-black text-slate-950">
+                Print Free in 60 Seconds — Zero Sign-Up Required
+              </h2>
+            </div>
+            <Link
+              to="/pricing"
+              className="text-xs font-extrabold text-[#D45A1A] hover:underline"
+            >
+              Need site-wide access for your team? View UK Pricing →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              {
+                title: 'Hospital Passport',
+                sub: '1-Page A4 + Offline QR',
+                src: '/symbols/spark-core/hospital.webp',
+                to: '/studio?tab=hospital-passport',
+              },
+              {
+                title: 'Morning Routine',
+                sub: 'Laminate A4 Care Grid',
+                src: '/symbols/spark-core/handwashing.webp',
+                to: '/studio?sentence=Wash%20hands%20drink%20tea',
+              },
+              {
+                title: 'Pain & Feelings Scale',
+                sub: '5-Point Visual Check',
+                src: '/symbols/spark-core/medicine.webp',
+                to: '/studio?tab=packs',
+              },
+              {
+                title: 'Calm Space Check-In',
+                sub: 'Low-Arousal Co-Regulation',
+                src: '/symbols/spark-core/calm.svg',
+                to: '/calm',
+              },
+              {
+                title: 'Non-Reader Test',
+                sub: '10-Sec Team Empathy Tool',
+                src: '/symbols/spark-core/ask.svg',
+                to: '/about-symbols#non-reader-test',
+              },
+            ].map((lead) => (
+              <Link
+                key={lead.title}
+                to={lead.to}
+                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#F7F7F5] p-3.5 transition hover:border-[#D45A1A] hover:bg-white"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-1.5">
+                  <SparkSymbol src={lead.src} alt={lead.title} className="h-8 w-8" />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-black text-slate-950 group-hover:text-[#D45A1A]">
+                    {lead.title}
+                  </div>
+                  <div className="truncate text-[11px] font-semibold text-slate-500">
+                    {lead.sub}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((pack) => {

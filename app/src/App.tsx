@@ -40,6 +40,12 @@ const ReaderPage = lazy(() =>
 const ExtendedSectorPage = lazy(() =>
   import("./components/public/EcosystemPages").then((m) => ({ default: m.ExtendedSectorPage })),
 );
+const PricingPage = lazy(() =>
+  import("./components/public/SeoLandingPages").then((m) => ({ default: m.PricingPage })),
+);
+const SeoLandingPage = lazy(() =>
+  import("./components/public/SeoLandingPages").then((m) => ({ default: m.SeoLandingPage })),
+);
 
 export type { QuickCard, AppTab } from "./StudioWorkspace";
 
@@ -96,6 +102,12 @@ export default function App() {
               <Route path="/sectors/charities-community" element={<ExtendedSectorPage sectorKey="charities-community" />} />
               <Route path="/sectors/venues-transport" element={<ExtendedSectorPage sectorKey="venues-transport" />} />
               <Route path="/sectors/architects-signage" element={<ExtendedSectorPage sectorKey="architects-signage" />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/easy-read-maker-uk" element={<SeoLandingPage pageKey="easy-read-maker-uk" />} />
+              <Route path="/visual-timetable-generator" element={<SeoLandingPage pageKey="visual-timetable-generator" />} />
+              <Route path="/cqc-communication-boards" element={<SeoLandingPage pageKey="cqc-communication-boards" />} />
+              <Route path="/hospital-passport-template" element={<SeoLandingPage pageKey="hospital-passport-template" />} />
+              <Route path="/widgit-online-alternative" element={<SeoLandingPage pageKey="widgit-online-alternative" />} />
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/kiosk" element={<KioskPage />} />

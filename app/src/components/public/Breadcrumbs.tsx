@@ -9,6 +9,12 @@ const PAGE_NAMES: Record<string, string> = {
   '/charities': 'Charities',
   '/training': 'Training',
   '/read': 'Resources',
+  '/pricing': 'UK Pricing',
+  '/easy-read-maker-uk': 'Easy Read Maker UK',
+  '/visual-timetable-generator': 'Visual Timetable Generator',
+  '/cqc-communication-boards': 'CQC Communication Boards',
+  '/hospital-passport-template': 'Hospital Passport Template',
+  '/widgit-online-alternative': 'Alternative to Widgit Online',
   '/resources': 'Resources',
   '/trust': 'Trust',
 };

@@ -32,7 +32,7 @@ export const ServicesPage: React.FC = () => {
   const [surveyQuestion, setSurveyQuestion] = useState('Did staff explain your care clearly today?');
   const [copiedEmbed, setCopiedEmbed] = useState(false);
 
-  const embedSnippet = `<script src="https://sparkcare.live/spark-point.js" data-mode="zero-pii" defer></script>`;
+  const embedSnippet = `<script src="https://rupam.co.uk/spark-point.js" data-mode="zero-pii" defer></script>`;
 
   const copyEmbed = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
