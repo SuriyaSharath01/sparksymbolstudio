@@ -1625,7 +1625,7 @@ export const LandingPage: React.FC = () => {
                 <h2 className="mt-1 text-xl font-black text-slate-950">
                   Formal Site Licence Quotation
                 </h2>
-                <p className="text-xs text-slate-500">Date: {todayUk} · Valid for 30 days</p>
+                <p className="text-xs text-slate-500">Date: {todayUk} · Valid for 30 days · care@rupam.co.uk · accounts@rupam.co.uk</p>
               </div>
               <button
                 type="button"

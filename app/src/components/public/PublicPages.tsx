@@ -717,7 +717,7 @@ export const SectorPage: React.FC<SectorPageProps> = ({ sectorKey }) => {
                 <h2 className="mt-1 text-xl font-black text-slate-950">
                   Formal Site Licence Quotation
                 </h2>
-                <p className="text-xs text-slate-500">Date: {todayUk} · Valid for 30 days</p>
+                <p className="text-xs text-slate-500">Date: {todayUk} · Valid for 30 days · care@rupam.co.uk · accounts@rupam.co.uk</p>
               </div>
               <button
                 type="button"
@@ -1347,7 +1347,7 @@ export const TrustPage: React.FC = () => {
 
         <div className="mt-10 pt-4 border-t border-slate-300 flex justify-between items-center text-[11px] font-bold text-slate-500">
           <span>Rupam · Clinical Governance Document</span>
-          <span>Zero-PII · Internal Procurement Review</span>
+          <span>Zero-PII · IG Desk: ig@rupam.co.uk</span>
         </div>
       </div>
     </PublicLayout>

@@ -272,8 +272,12 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <Link to="/hospital-passport-template" className="hover:text-[#D45A1A]">Hospital Passport Template</Link>
               <Link to="/widgit-online-alternative" className="hover:text-[#D45A1A]">Alternative to Widgit Online</Link>
             </div>
-            <div>
-              Rupam · Built in the UK for dignity, clarity, and inclusive communication.
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>Rupam · Built in the UK for dignity, clarity, and inclusive communication.</span>
+              <span aria-hidden="true">·</span>
+              <a href="mailto:care@rupam.co.uk" className="underline decoration-slate-300 underline-offset-4 hover:text-[#D45A1A]">
+                care@rupam.co.uk
+              </a>
             </div>
           </div>
         </footer>

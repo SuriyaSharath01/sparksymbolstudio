@@ -152,7 +152,7 @@ function renderGateHtml(nextPath: string, errorMsg: string | null, misconfigured
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Spark Symbol Studio — Private Clinical Pilot</title>
+  <title>Rupam — Private Clinical Pilot</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -315,7 +315,7 @@ function renderGateHtml(nextPath: string, errorMsg: string | null, misconfigured
 
     <div class="pill">Zero-PII Offline PWA · UK Clinical Pilot</div>
     <h1>Private Pilot Access</h1>
-    <p>Enter your assigned pilot access code to unlock Spark Symbol Studio and clinical symbol packs.</p>
+    <p>Enter your assigned pilot access code to unlock Rupam and clinical symbol packs.</p>
 
     ${banner}
 
