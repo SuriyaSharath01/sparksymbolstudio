@@ -1266,7 +1266,7 @@ function StudioWorkspace() {
     const exportTitle = customBoard.length > 0 ? boardTitle : activePreset.name;
     downloadOpenBoardFile(
       exportTitle,
-      'Exported from Spark Symbol Support Studio',
+      'Exported from Rupam Communication Studio',
       gridTiles
     );
   };

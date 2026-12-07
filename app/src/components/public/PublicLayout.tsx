@@ -139,30 +139,35 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             >
               <SparkLogo className="h-8 w-8 lg:h-9 lg:w-9 transition-transform duration-300 group-hover:scale-105" />
               <span className="flex flex-col leading-none">
-                <span className="text-sm lg:text-[15px] font-black tracking-[0.16em] text-slate-950 group-hover:text-[#D45A1A] transition">
-                  SPARK
+                <span className="text-base lg:text-[17px] font-black tracking-tight text-slate-950 group-hover:text-[#D45A1A] transition">
+                  Rupam
                 </span>
-                <span className="hidden xl:block mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">
+                <span className="hidden xl:block mt-0.5 text-[10px] font-semibold tracking-wide text-slate-500">
                   Communication OS
                 </span>
               </span>
             </Link>
 
-            <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-3 overflow-x-auto lg:gap-5">
-              <Link to="/about-symbols" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">About Symbols</Link>
-              <Link to="/#products" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Products</Link>
-              <Link to="/symbol-friendly" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Symbol-Friendly</Link>
-              <Link to="/services" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Services</Link>
-              <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">Resources</Link>
-              <Link to="/trust" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-[11px] font-semibold text-slate-700 hover:text-[#D45A1A] lg:text-sm">About Spark</Link>
+            <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-4 overflow-x-auto lg:gap-7">
+              <Link to="/studio" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Studio</Link>
+              <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Care Packs</Link>
+              <Link to="/trust" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Clinical Governance</Link>
+              <Link to="/pricing" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Pricing</Link>
             </nav>
 
-            <div className="flex shrink-0 items-center">
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setStaffModalOpen(true)}
+                className="hidden sm:inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                {staffSession ? staffSession.name : 'Staff Sign In'}
+              </button>
               <Link
                 to="/studio"
-                className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-[#D45A1A] px-5 py-2 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#b84710]"
+                className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-slate-950 px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-xs transition hover:bg-slate-800"
               >
-                Try Free
+                Open Studio
               </Link>
             </div>
           </div>
@@ -233,7 +238,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <li><Link to="/studio?tab=easyread" className="hover:text-[#D45A1A] transition">Symbol Writer A4</Link></li>
                 <li><Link to="/services" className="hover:text-[#D45A1A] transition">Signage, Surveys &amp; OEM API</Link></li>
                 <li><Link to="/symbol-friendly" className="hover:text-[#D45A1A] transition">Symbol-Friendly Accreditation</Link></li>
-                <li><Link to="/read" className="hover:text-[#D45A1A] transition">Spark Reader (Free Stories)</Link></li>
+                <li><Link to="/read" className="hover:text-[#D45A1A] transition">Rupam Reader (Free Stories)</Link></li>
                 <li><Link to="/pricing" className="hover:text-[#D45A1A] transition">UK Pricing &amp; Manager Quotes</Link></li>
               </ul>
             </div>
@@ -299,9 +304,9 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             >
               <div className="flex flex-col items-center border-b border-slate-200 bg-slate-900 px-6 py-3 text-white">
                 <span className="h-2 w-12 rounded-full bg-slate-600 ring-1 ring-white/15" aria-hidden="true" />
-                <div className="mt-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300">
+                <div className="mt-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.22em] text-slate-300">
                   <SparkLogo className="h-4 w-4" />
-                  <span>Spark Staff Lanyard Pass</span>
+                  <span>Rupam Staff Lanyard Pass</span>
                 </div>
               </div>
               <div className="p-6">

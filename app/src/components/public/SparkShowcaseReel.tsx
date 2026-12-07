@@ -164,7 +164,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Spark Interactive Showcase Reel"
+      aria-label="Rupam Interactive Showcase Reel"
     >
       <div
         className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0B0D11] p-5 sm:p-7 text-white shadow-[0_32px_100px_rgba(0,0,0,0.85)] motion-reduce:[&_*]:animate-none motion-reduce:[&_*]:transition-none"
@@ -181,7 +181,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-rose-300">
               <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
-              <span>SPARK REEL</span>
+              <span>RUPAM REEL</span>
             </span>
             <span className="font-mono text-xs font-bold tracking-wider text-amber-300">
               {timecode}
@@ -225,7 +225,7 @@ export const SparkShowcaseReel: React.FC<SparkShowcaseReelProps> = ({ isOpen, on
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Spark Showcase Reel"
+              aria-label="Close Rupam Showcase Reel"
               className="min-h-12 min-w-12 rounded-lg border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" />

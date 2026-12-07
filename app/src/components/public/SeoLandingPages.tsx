@@ -44,7 +44,7 @@ const PRICING_TIERS = [
     name: 'Free Starter',
     price: '£0',
     cadence: 'Forever · No card needed',
-    audience: 'Try Spark immediately in any browser',
+    audience: 'Try Rupam immediately in any browser',
     highlight: false,
     ctaLabel: 'Start Free in Studio',
     ctaTo: '/studio',
@@ -84,7 +84,7 @@ const PRICING_TIERS = [
     ctaTo: '',
     features: [
       'Unlimited staff across one care home or school',
-      'Spark Online + Spark Studio + Kiosk Talker',
+      'Rupam Writer + Rupam Studio + Kiosk Talker',
       'CQC 2026 KLOE +3-month review stamps & CSV',
       'Zero IT installs — runs on locked-down PCs',
       'Zero 100-symbol distribution caps',
@@ -116,7 +116,7 @@ const PRICING_QUOTE_PLANS = [
     billing: 'Annual Site Licence (Unlimited Staff on Site)',
     priceLabel: '£348.00 / year (£29/month equivalent)',
     includes:
-      'Unlimited Spark Online + Spark Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol distribution caps.',
+      'Unlimited Rupam Writer + Rupam Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol distribution caps.',
   },
   {
     id: 'multi-site',
@@ -131,7 +131,7 @@ const PRICING_QUOTE_PLANS = [
 const PRICING_FAQS = [
   {
     q: 'Do we need separate licences for online templates, desktop printing, and tablet talkers?',
-    a: 'No. Every Spark plan combines Spark Online (Easy Read & templates), Spark Studio (custom A4 boards, lanyards, signage & PECS), and the offline Kiosk Talker in one browser subscription.',
+    a: 'No. Every Rupam plan combines Rupam Writer (Easy Read & templates), Rupam Studio (custom A4 boards, lanyards, signage & PECS), and the offline Kiosk Talker in one browser subscription.',
   },
   {
     q: 'How fast can staff start after a manager approves?',
@@ -139,7 +139,7 @@ const PRICING_FAQS = [
   },
   {
     q: 'Is resident or pupil data uploaded to the cloud?',
-    a: 'Never. Spark is strictly Zero-PII and offline-first: names and NHS numbers are scrubbed locally before printing, and boards export as open .obf files on your own device.',
+    a: 'Never. Rupam is strictly Zero-PII and offline-first: names and NHS numbers are scrubbed locally before printing, and boards export as open .obf files on your own device.',
   },
   {
     q: 'Are UK charities and low-income families really free?',
@@ -489,7 +489,7 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
     ],
   },
   'visual-timetable-generator': {
-    metaTitle: 'Visual Timetable Generator UK | SEND, Schools & Home | Spark',
+    metaTitle: 'Visual Timetable Generator UK | SEND, Schools & Home | Rupam',
     metaDescription:
       'Build printable A4 visual timetables, Now/Next boards, and 5cm Velcro PECS tiles in 60 seconds. Designed for UK SEND schools, SENCOs, SaLTs, and families.',
     badge: 'Visual Timetable Generator · SEND, Primary & Home',
@@ -521,7 +521,7 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
     ],
   },
   'cqc-communication-boards': {
-    metaTitle: 'CQC Communication Boards & AIS Step 6 Evidence | Spark UK',
+    metaTitle: 'CQC Communication Boards & AIS Step 6 Evidence | Rupam UK',
     metaDescription:
       'Print CQC Regulation 9 and 2026 KLOE ready communication boards with automatic +3-month review footers and Zero-PII local processing for UK adult social care.',
     badge: 'UK Adult Social Care · CQC Regulation 9 & 2026 KLOEs',
@@ -553,7 +553,7 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
     ],
   },
   'hospital-passport-template': {
-    metaTitle: 'NHS Hospital Passport Template (Free A4 + QR) | Spark UK',
+    metaTitle: 'NHS Hospital Passport Template (Free A4 + QR) | Rupam UK',
     metaDescription:
       'Build and print a 1-page NHS AIS Hospital Communication Passport with an offline Scan-to-Talk paramedic QR code in under 3 minutes. Strict Zero-PII.',
     badge: 'NHS AIS 6-Step · Acute & Ambulance Transfer Ready',
@@ -585,18 +585,18 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
     ],
   },
   'widgit-online-alternative': {
-    metaTitle: 'Modern UK Alternative to Widgit Online & InPrint 4 | Spark',
+    metaTitle: 'Modern UK Alternative to Widgit Online & InPrint 4 | Rupam',
     metaDescription:
       'Compare Rupam against split Widgit Online, InPrint 4, and Widgit Go licences. One browser-first UK platform with transparent pricing and Open .obf portability.',
     badge: 'UK Browser-First Alternative · Open .obf Standard',
     h1: 'One modern UK symbol platform — instead of separate online, desktop & tablet licences.',
-    lead: 'If your care home, school, or NHS team is tired of juggling separate online templates, Windows desktop installers, per-seat caps, and week-long activation waits, Spark unifies everything in the browser.',
-    primaryCtaLabel: 'Try Spark Free (No Install)',
+    lead: 'If your care home, school, or NHS team is tired of juggling separate online templates, Windows desktop installers, per-seat caps, and week-long activation waits, Rupam unifies everything in the browser.',
+    primaryCtaLabel: 'Open Rupam Free (No Install)',
     primaryCtaTo: '/studio',
     highlights: [
       {
         title: 'All 3 Tools in 1 Licence',
-        detail: 'Spark Online + Spark Studio (A4, lanyards, signage, PECS) + offline Kiosk Talker included together.',
+        detail: 'Rupam Writer + Rupam Studio (A4, lanyards, signage, PECS) + offline Kiosk Talker included together.',
         symbolSrc: '/symbols/spark-core/choice.webp',
       },
       {

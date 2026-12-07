@@ -344,7 +344,7 @@ const QUOTE_PLANS = [
     billing: 'Annual Site Licence (Unlimited Staff on Site)',
     priceLabel: '£348.00 / year (£29/month equivalent)',
     includes:
-      'Unlimited Spark Online + Spark Studio + Kiosk Talker, CQC 3-month review stamps, Hospital Passport QR, zero 100-symbol distribution caps.',
+      'Unlimited Rupam Writer + Rupam Studio + Kiosk Talker, CQC 3-month review stamps, Hospital Passport QR, zero 100-symbol distribution caps.',
   },
   {
     id: 'multi-site',
@@ -673,7 +673,7 @@ export const LandingPage: React.FC = () => {
                     onClick={openInStudio}
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D45A1A] px-6 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#b84710]"
                   >
-                    <span>Try Spark Free</span>
+                    <span>Open Rupam Free</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                   <a
@@ -1039,7 +1039,7 @@ export const LandingPage: React.FC = () => {
                   Type a sentence and watch symbols appear
                 </h2>
                 <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-                  Spark understands context automatically — distinguishing <em>&ldquo;drink&rdquo;</em>{' '}
+                  Rupam understands context automatically — distinguishing <em>&ldquo;drink&rdquo;</em>{' '}
                   (an action) from <em>&ldquo;a drink&rdquo;</em> (a cup), and hiding names or NHS
                   numbers before you print.
                 </p>
@@ -1269,8 +1269,8 @@ export const LandingPage: React.FC = () => {
                 Two ways to create — included together in one browser platform
               </h2>
               <p className="mt-2 text-sm sm:text-base text-slate-600">
-                Unlike legacy symbol software that splits online templates, desktop printing, and
-                tablet talkers into separate licences, Spark gives your team everything in one place.
+                Rather than splitting online templates, desktop printing, and
+                tablet talkers into separate licences, Rupam gives your team everything in one place.
               </p>
             </div>
 
@@ -1282,7 +1282,7 @@ export const LandingPage: React.FC = () => {
                     <FileText className="h-3.5 w-3.5 text-[#D45A1A]" />
                     <span>Template-Driven &amp; Easy Read</span>
                   </span>
-                  <h3 className="text-2xl font-black text-slate-950">Spark Online</h3>
+                  <h3 className="text-2xl font-black text-slate-950">Rupam Writer</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Fast, browser-based symbol documents and ready-made templates for support
                     workers, teaching assistants, and families. Type plain English and print clean
@@ -1308,7 +1308,7 @@ export const LandingPage: React.FC = () => {
                   to="/studio?tab=easyread"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
                 >
-                  <span>Open Spark Online Writer</span>
+                  <span>Open Rupam Writer</span>
                   <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
                 </Link>
               </div>
@@ -1324,7 +1324,7 @@ export const LandingPage: React.FC = () => {
                       Most Popular
                     </span>
                   </div>
-                  <h3 className="text-2xl font-black text-slate-950">Spark Studio</h3>
+                  <h3 className="text-2xl font-black text-slate-950">Rupam Studio</h3>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Complete creative control for service managers, SENCOs, and Speech &amp; Language
                     Therapists. Build custom grids, compound symbols, Hospital Passports, lanyards,
@@ -1350,7 +1350,7 @@ export const LandingPage: React.FC = () => {
                   to="/studio"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D45A1A] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#b84710] transition"
                 >
-                  <span>Launch Spark Studio</span>
+                  <span>Launch Rupam Studio</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

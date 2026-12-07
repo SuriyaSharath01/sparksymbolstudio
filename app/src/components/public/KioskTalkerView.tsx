@@ -517,7 +517,7 @@ export const KioskTalkerView: React.FC = () => {
               ) : (
                 <>
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{qrSheet ? 'QR-Bridge Mobile Talker • Zero-PII' : 'Spark Live Kiosk Talker'}</span>
+                  <span>{qrSheet ? 'QR-Bridge Mobile Talker • Zero-PII' : 'Rupam Live Kiosk Talker'}</span>
                 </>
               )}
             </div>

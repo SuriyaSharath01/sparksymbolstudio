@@ -88,7 +88,7 @@ export const AboutSymbolsPage: React.FC = () => {
                 href: '#clinical-rules',
               },
               {
-                title: 'The Spark Symbol System',
+                title: 'The Rupam Symbol System',
                 desc: 'Four graded levels of support — from single doorway prompts to full Easy Read care plans.',
                 src: '/symbols/spark-core/choice.webp',
                 href: '#symbol-levels',
@@ -391,7 +391,7 @@ export const AboutSymbolsPage: React.FC = () => {
           <div>
             <h3 className="text-lg font-black">Ready to build symbol supports in practice?</h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Open Spark Studio or browse ready-made care and routine packs.
+              Open Rupam Studio or browse ready-made care and routine packs.
             </p>
           </div>
           <div className="flex gap-3">
@@ -405,7 +405,7 @@ export const AboutSymbolsPage: React.FC = () => {
               to="/studio"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#E36C2B] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#c85a1e] transition"
             >
-              <span>Open Spark Studio</span>
+              <span>Open Rupam Studio</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -518,7 +518,7 @@ const SECTOR_CONTENT: Record<
     useCases: [
       {
         title: 'Symbol Writer Easy Read Sheets',
-        detail: 'Type stories or instructions and watch Spark symbols attach above every word.',
+        detail: 'Type stories or instructions and watch Rupam symbols attach above every word.',
         launchTo: '/studio?tab=easyread',
       },
       {
@@ -573,7 +573,7 @@ const SECTOR_QUOTE_PLANS = [
     billing: 'Annual Site Licence (Unlimited Staff on Site)',
     priceLabel: '£348.00 / year (£29/month equivalent)',
     includes:
-      'Unlimited Spark Online + Spark Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol caps.',
+      'Unlimited Rupam Writer + Rupam Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol caps.',
   },
   {
     id: 'multi-site',
@@ -874,7 +874,7 @@ export const ResourcesPage: React.FC = () => {
               Symbol Resource Packs
             </h1>
             <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl">
-              Explore structured communication routines and open any pack directly inside Spark Studio to customise, print A4/Pocket sheets, or run in Kiosk mode.
+              Explore structured communication routines and open any pack directly inside Rupam Studio to customise, print A4/Pocket sheets, or run in Kiosk mode.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -1048,7 +1048,7 @@ export const ResourcesPage: React.FC = () => {
                   to="/studio?tab=packs"
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#E36C2B] transition"
                 >
-                  <span>Open in Spark Studio</span>
+                  <span>Open in Rupam Studio</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -1211,7 +1211,7 @@ export const TrustPage: React.FC = () => {
               Inspection &amp; Clinical Governance Matrix
             </div>
             <h2 className="mt-1 text-xl font-black text-slate-950">
-              How Spark Maps to NHS AIS (DCB1605) &amp; CQC Regulation 9
+              How Rupam Maps to NHS AIS (DCB1605) &amp; CQC Regulation 9
             </h2>
           </div>
           <div className="overflow-x-auto">
@@ -1220,7 +1220,7 @@ export const TrustPage: React.FC = () => {
                 <tr className="border-b border-slate-200 bg-slate-50/60 text-slate-700">
                   <th className="py-3.5 px-6 font-extrabold">Standard Requirement</th>
                   <th className="py-3.5 px-6 font-extrabold">What Inspectors Look For</th>
-                  <th className="py-3.5 px-6 font-extrabold text-emerald-800">How Spark Delivers It</th>
+                  <th className="py-3.5 px-6 font-extrabold text-slate-950">How Rupam Delivers It</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1230,7 +1230,7 @@ export const TrustPage: React.FC = () => {
                       {row.step}
                     </td>
                     <td className="py-4 px-6 text-slate-600">{row.requirement}</td>
-                    <td className="py-4 px-6 font-semibold text-emerald-900">{row.sparkEvidence}</td>
+                    <td className="py-4 px-6 font-semibold text-slate-900">{row.sparkEvidence}</td>
                   </tr>
                 ))}
               </tbody>

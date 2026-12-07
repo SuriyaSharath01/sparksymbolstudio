@@ -46,18 +46,28 @@ export default function SparkLogo({
           strokeWidth="1.75"
         />
 
-        {/* Primary 4-Point Spark Star */}
-        <path
-          d="M32 13C33.4 25.2 35.8 27.6 48 29C35.8 30.4 33.4 32.8 32 45C30.6 32.8 28.2 30.4 16 29C28.2 27.6 30.6 25.2 32 13Z"
+        {/* Rupam Geometric Dual-Tile & Voice Monogram */}
+        <rect
+          x="16"
+          y="16"
+          width="14"
+          height="14"
+          rx="4"
           fill={`url(#spark-${uid})`}
         />
-
-        {/* Subtle Speech / Connection Arc */}
+        <rect
+          x="34"
+          y="16"
+          width="14"
+          height="14"
+          rx="7"
+          stroke={lowArousal ? '#6EE7B7' : '#FDE68A'}
+          strokeWidth="2.5"
+        />
         <path
-          d="M21 49.5C24.5 51.5 28.2 52.5 32 52.5C35.8 52.5 39.5 51.5 43 49.5"
+          d="M18 39.5C22.2 43.2 27 45 32 45C37 45 41.8 43.2 46 39.5"
           stroke={lowArousal ? '#6EE7B7' : '#FBBF24'}
-          strokeOpacity="0.75"
-          strokeWidth="2.25"
+          strokeWidth="3"
           strokeLinecap="round"
         />
       </svg>

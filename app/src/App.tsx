@@ -53,7 +53,7 @@ const CalmLoader: React.FC = () => (
   <div className="min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 p-6">
     <div className="w-12 h-12 rounded-full bg-teal-200/80 animate-pulse mb-3" />
     <p className="text-xs font-bold text-slate-500 tracking-widest uppercase">
-      Loading Spark…
+      Loading Rupam…
     </p>
   </div>
 );

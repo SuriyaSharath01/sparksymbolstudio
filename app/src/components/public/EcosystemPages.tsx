@@ -56,8 +56,8 @@ export const ServicesPage: React.FC = () => {
               More than boards: an end-to-end Symbol Services, Signage &amp; OEM Ecosystem.
             </h1>
             <p className="text-base text-slate-600 max-w-3xl leading-relaxed">
-              Legacy providers force councils, NHS trusts, charities, and venues to pay manual
-              consultancy fees and restrictive 100-symbol copyright caps. Spark automates signage,
+              Public bodies, NHS trusts, charities, and venues often face manual
+              consultancy fees and restrictive 100-symbol copyright caps. Rupam automates signage,
               accessible surveys, policy adaptation, and web symbolisation out of the box — backed
               by bespoke 48-hour design and commercial OEM licensing.
             </p>
@@ -88,7 +88,7 @@ export const ServicesPage: React.FC = () => {
                 Automated Self-Serve Generators
               </p>
               <h2 className="mt-1 text-2xl sm:text-3xl font-black text-slate-950">
-                Try Spark&apos;s Signage, Survey &amp; Web Accessibility tools live
+                Try Rupam&apos;s Signage, Survey &amp; Web Accessibility tools live
               </h2>
             </div>
 
@@ -203,7 +203,7 @@ export const ServicesPage: React.FC = () => {
                 <div className="space-y-2">
                   <span className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 px-2.5 py-1 text-[10px] font-extrabold uppercase text-sky-900">
                     <Code2 className="h-3.5 w-3.5" />
-                    SparkPoint Web Accessibility
+                    Rupam Point Web Accessibility
                   </span>
                   <h3 className="text-lg font-black text-slate-950">Embed Symbols on Any Website</h3>
                   <p className="text-xs text-slate-600">
@@ -227,7 +227,7 @@ export const ServicesPage: React.FC = () => {
                     type="button"
                     onClick={() =>
                       void speakWithNeuralVoice(
-                        'SparkPoint adds instant symbol support and British neural voice to any public website.',
+                        'Rupam Point adds instant symbol support and British neural voice to any public website.',
                       )
                     }
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#D45A1A] py-2.5 text-xs font-extrabold text-white hover:bg-[#b84710]"
@@ -266,7 +266,7 @@ export const ServicesPage: React.FC = () => {
                 },
                 {
                   title: '4. 48-Hour Bespoke Symbol Design',
-                  desc: 'Need custom equipment, local landmarks, or specialist clinical procedures? Commission style-locked Spark vector SVGs in 48 hours.',
+                  desc: 'Need custom equipment, local landmarks, or specialist clinical procedures? Commission style-locked Rupam vector SVGs in 48 hours.',
                   icon: Sparkles,
                 },
                 {
@@ -276,7 +276,7 @@ export const ServicesPage: React.FC = () => {
                 },
                 {
                   title: '6. OEM & EHR Software Licensing',
-                  desc: 'Embed Spark’s vector symbol library and .obf engine inside care-management platforms, NHS apps, and EdTech tools.',
+                  desc: 'Embed Rupam’s vector symbol library and .obf engine inside care-management platforms, NHS apps, and EdTech tools.',
                   icon: Code2,
                 },
               ].map((srv) => {
@@ -307,21 +307,21 @@ const ACCREDITATION_STEPS = [
     step: '01 Define',
     title: 'Establish Communication Needs',
     rec: 'Audit service-user communication profiles across wards, homes, classrooms, or public venues.',
-    how: 'Use Spark Hospital Passports & AIS Step 1–2 intake checklists with zero cloud PII.',
+    how: 'Use Rupam Hospital Passports & AIS Step 1–2 intake checklists with zero cloud PII.',
     impact: '1 in 5 people in the UK face literacy or communication barriers; teams identify needs immediately.',
   },
   {
     step: '02 Create',
     title: 'Adopt Consistent Symbol Language',
     rec: 'Standardise on one canonical symbol vocabulary across signage, letters, menus, and digital screens.',
-    how: 'Lock approved vocabulary in Spark Studio with ≤8 symbols/line and Hide-Text QA checks.',
+    how: 'Lock approved vocabulary in Rupam Studio with ≤8 symbols/line and Hide-Text QA checks.',
     impact: 'Eliminates confusing clipart drift and builds instant visual recognition.',
   },
   {
     step: '03 Onboard',
     title: 'Train & Equip Frontline Staff',
     rec: 'Ensure every support worker, nurse, receptionist, and teacher knows how to use symbol aids.',
-    how: 'Deploy Spark’s 10-minute shift induction cards and printable 6-up staff lanyard keyrings.',
+    how: 'Deploy Rupam’s 10-minute shift induction cards and printable 6-up staff lanyard keyrings.',
     impact: 'Staff de-escalate anxiety faster without waiting on specialist referrals.',
   },
   {
@@ -335,7 +335,7 @@ const ACCREDITATION_STEPS = [
     step: '05 Embrace',
     title: 'Display Badge & 3-Month AIS Review',
     rec: 'Publicly commit to inclusive communication and review aids every 3 months for NHS AIS Step 6.',
-    how: 'Display the Spark Symbol-Friendly Organisation mark and export CQC Reg 9 audit stamps.',
+    how: 'Display the Rupam Symbol-Friendly Organisation mark and export CQC Reg 9 audit stamps.',
     impact: 'Demonstrates Equality Act 2010, CQC Regulation 9, and NHS AIS compliance during inspections.',
   },
 ];
@@ -361,7 +361,7 @@ export const SymbolFriendlyPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'spark-symbol-friendly-badge.svg';
+    a.download = 'rupam-symbol-friendly-badge.svg';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -382,7 +382,7 @@ export const SymbolFriendlyPage: React.FC = () => {
               <p className="text-base text-slate-600 leading-relaxed">
                 57% of consumers and families stay loyal to organisations committed to accessibility,
                 yet 75% of disabled people have had to leave a service due to poor communication
-                support. Follow Spark&apos;s 5-stage pathway to embed visible, CQC-ready symbol
+                support. Follow Rupam&apos;s 5-stage pathway to embed visible, CQC-ready symbol
                 accessibility across your entire setting.
               </p>
             </div>
@@ -459,7 +459,7 @@ export const SymbolFriendlyPage: React.FC = () => {
 
                     <div className="lg:col-span-3 text-xs text-slate-700">
                       <strong className="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">
-                        How Spark Meets It
+                        How Rupam Meets It
                       </strong>
                       {item.how}
                     </div>
@@ -498,7 +498,7 @@ export const CharitiesPage: React.FC = () => {
               Communication is a human right — never gated behind per-seat software fees.
             </h1>
             <p className="text-base text-slate-600 max-w-3xl leading-relaxed">
-              Spark provides full-featured offline authoring, unlimited printing, and multilingual
+              Rupam provides full-featured offline authoring, unlimited printing, and multilingual
               crisis packs at £0 for UK registered charities, hospices, foodbanks, community
               advocacy groups, and families supporting non-verbal loved ones.
             </p>
@@ -647,7 +647,7 @@ export const ReaderPage: React.FC = () => {
           <div className="mx-auto max-w-5xl space-y-4">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900">
               <BookOpen className="h-3.5 w-3.5 text-teal-700" />
-              <span>Spark Reader · Free Symbol-Supported Guides for Everyone</span>
+              <span>Rupam Reader · Free Symbol-Supported Guides for Everyone</span>
             </span>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               Read, listen, and adapt everyday UK guides in symbols.
@@ -735,7 +735,7 @@ export const TrainingPage: React.FC = () => {
               Train an entire care home, ward, or school team in 15 minutes.
             </h1>
             <p className="text-base text-slate-600 max-w-3xl">
-              Because Spark runs in any browser with zero software keys, new support workers, bank
+              Because Rupam runs in any browser with zero software keys, new support workers, bank
               staff, and teaching assistants master board building and Easy Read QA in a single
               short induction.
             </p>
@@ -943,7 +943,7 @@ export const ExtendedSectorPage: React.FC<{ sectorKey: ExtendedSectorKey }> = ({
         <section className="px-6 py-12">
           <div className="mx-auto max-w-5xl">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
-              Explore All 8 Spark Sectors:
+              Explore All 8 Rupam Sectors:
             </div>
             <div className="flex flex-wrap gap-2">
               {[
