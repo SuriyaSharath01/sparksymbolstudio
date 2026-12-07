@@ -72,7 +72,7 @@ export function buildKioskQrUrl(payload: QrBridgePayload, origin?: string): stri
 
   const baseOrigin =
     origin ||
-    (typeof window !== 'undefined' ? window.location.origin : 'https://spark-symbol-studio.vercel.app');
+    (typeof window !== 'undefined' ? window.location.origin : 'https://rupam.co.uk');
   const encoded = encodeBase64Url(JSON.stringify(safePayload));
   return `${baseOrigin}/kiosk#v1=${encoded}`;
 }
