@@ -23,7 +23,7 @@ interface SidebarSymbolItem extends SymbolResult {
 const SOURCE_TABS: { key: SidebarFilter; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'hybrid', label: 'Compounds' },
-  { key: 'spark_core', label: 'Spark Core' },
+  { key: 'spark_core', label: 'Rupam Core' },
   { key: 'mulberry', label: 'Mulberry' },
   { key: 'open_food_facts', label: 'UK Foods' },
 ];

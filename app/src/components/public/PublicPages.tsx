@@ -443,7 +443,7 @@ const SECTOR_CONTENT: Record<
   'adult-social-care': {
     badge: 'Adult Social Care & Supported Living',
     title: 'Built for Registered Managers, PBS Leads & frontline support teams',
-    lead: 'Turn daily Nourish and Datix shift notes into person-centred A4 routine boards, Hospital Grab Sheets, and dated CQC 2026 KLOE review evidence in under 60 seconds.',
+    lead: 'Turn daily Nourish and Datix shift notes into person-centred A4 routine boards, Hospital Grab Sheets, and dated CQC Reg 9 review evidence in under 60 seconds.',
     bullets: [
       'Runs in any browser on locked-down care home and supported-living PCs — zero Windows installs or per-seat licence keys.',
       'Built-in +3-month review stamps and one-click CQC Regulation 9 / NHS AIS Step 6 evidence CSV exports.',
@@ -573,7 +573,7 @@ const SECTOR_QUOTE_PLANS = [
     billing: 'Annual Site Licence (Unlimited Staff on Site)',
     priceLabel: '£348.00 / year (£29/month equivalent)',
     includes:
-      'Unlimited Rupam Writer + Rupam Studio + Kiosk Talker, CQC 2026 KLOE 3-month review stamps, Hospital Passport QR, zero 100-symbol caps.',
+      'Unlimited Rupam Writer + Rupam Studio + Kiosk Talker, CQC Reg 9 3-month review stamps, Hospital Passport QR, zero 100-symbol caps.',
   },
   {
     id: 'multi-site',
@@ -627,7 +627,7 @@ export const SectorPage: React.FC<SectorPageProps> = ({ sectorKey }) => {
 
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-3">
               <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
-              <span>{data.badge} · NHS AIS 6-Step &amp; CQC 2026 KLOE Ready</span>
+              <span>{data.badge} · NHS AIS 6-Step &amp; CQC Reg 9 Ready</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.06] text-slate-950 mb-4">
               {data.title}
@@ -925,7 +925,7 @@ export const ResourcesPage: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#D45A1A]">
-                Free Lead-Magnet Starter Packs
+                Instant Printable Starter Packs
               </p>
               <h2 className="text-xl font-black text-slate-950">
                 Print Free in 60 Seconds — Zero Sign-Up Required
@@ -938,7 +938,7 @@ export const ResourcesPage: React.FC = () => {
               Need site-wide access for your team? View UK Pricing →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {[
               {
                 title: 'Hospital Passport',
@@ -980,7 +980,7 @@ export const ResourcesPage: React.FC = () => {
                   <SparkSymbol src={lead.src} alt={lead.title} className="h-8 w-8" />
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-black text-slate-950 group-hover:text-[#D45A1A]">
+                  <div className="text-xs font-black leading-snug text-slate-950 group-hover:text-[#D45A1A]">
                     {lead.title}
                   </div>
                   <div className="truncate text-[11px] font-semibold text-slate-500">
@@ -1134,7 +1134,7 @@ export const TrustPage: React.FC = () => {
         <div className="mx-auto max-w-5xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-teal-900 mb-4">
             <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
-            <span>Procurement, Information Governance &amp; CQC 2026 Compliance</span>
+            <span>Procurement, Information Governance &amp; CQC Reg 9 Compliance</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.06] text-slate-950 mb-4">
             Zero-PII Architecture, DPIA Readiness &amp; CQC / AIS Support

@@ -109,7 +109,61 @@ import { FocusModeTab } from './components/studio/FocusModeTab';
 import { SocialStoriesTab } from './components/studio/SocialStoriesTab';
 export type { QuickCard } from './data/studio-presets';
 export type AppTab = 'templates' | 'studio' | 'easyread' | 'hospital-passport' | 'packs' | 'wants' | 'community' | 'anchors' | 'focus' | 'stories' | 'media';
-const DEFAULT_BOARD_TITLE = 'Now / Next / Then Strip';
+const DEFAULT_BOARD_TITLE = 'Morning Care & Choice Board';
+
+const INITIAL_DEFAULT_CARDS: QuickCard[] = [
+  {
+    id: 'init_wash_hands',
+    title: 'Wash Hands',
+    actionText: 'Wash hands with soap and warm water',
+    keywords: ['wash', 'hands'],
+    imageSrc: '/symbols/spark-core/handwashing.webp',
+  },
+  {
+    id: 'init_cup_of_tea',
+    title: 'Cup of Tea',
+    actionText: 'Have a warm cup of tea',
+    keywords: ['tea', 'drink'],
+    imageSrc: '/symbols/spark-core/cup_of_tea.svg',
+  },
+  {
+    id: 'init_breakfast',
+    title: 'Breakfast',
+    actionText: 'Eat breakfast calmly',
+    keywords: ['breakfast', 'eat'],
+    imageSrc: '/symbols/spark-core/breakfast.webp',
+  },
+  {
+    id: 'init_medication',
+    title: 'Medication',
+    actionText: 'Take morning medication with water',
+    keywords: ['medicine', 'medication'],
+    imageSrc: '/symbols/spark-core/medicine.webp',
+  },
+  {
+    id: 'init_quiet_break',
+    title: 'Quiet Break',
+    actionText: 'Take a quiet sensory break',
+    keywords: ['quiet', 'break', 'calm'],
+    imageSrc: '/symbols/spark-core/quiet_break.svg',
+  },
+  {
+    id: 'init_help',
+    title: 'Help',
+    actionText: 'Ask staff for help',
+    keywords: ['help', 'support'],
+    imageSrc: '/symbols/spark-core/help.svg',
+  },
+];
+
+function isDefaultBoardState(title: string, cards: QuickCard[]): boolean {
+  if (title.trim() !== DEFAULT_BOARD_TITLE) return false;
+  if (cards.length === 0) return true;
+  return (
+    cards.length === INITIAL_DEFAULT_CARDS.length &&
+    cards.every((c, idx) => c.title === INITIAL_DEFAULT_CARDS[idx].title)
+  );
+}
 
 function getStaffPrintIdentity(): string {
   try {
@@ -707,9 +761,10 @@ function StudioWorkspace() {
   const [customBoard, setCustomBoard] = useState<QuickCard[]>(() => {
     try {
       const saved = localStorage.getItem('carecomm_widgit_board');
-      return saved ? (JSON.parse(saved) as QuickCard[]) : [];
+      if (saved === null) return INITIAL_DEFAULT_CARDS;
+      return JSON.parse(saved) as QuickCard[];
     } catch {
-      return [];
+      return INITIAL_DEFAULT_CARDS;
     }
   });
   const [savedBoards, setSavedBoards] = useState<SavedBoard[]>([]);
@@ -773,9 +828,8 @@ function StudioWorkspace() {
     if (!sharedBoardLoaded) {
       try {
         const draft = loadCurrentDraft();
-        const hasDraftContent = draft !== null && (
-          draft.cards.length > 0 || draft.title.trim() !== DEFAULT_BOARD_TITLE
-        );
+        const hasDraftContent =
+          draft !== null && !isDefaultBoardState(draft.title, draft.cards);
         if (draft && hasDraftContent) {
           const lastSavedBoard = boards[0];
           setBoardTitle(draft.title);
@@ -796,10 +850,7 @@ function StudioWorkspace() {
     if (!isDraftReady) return;
     const timer = window.setTimeout(() => {
       try {
-        if (
-          customBoard.length === 0 &&
-          boardTitle.trim() === DEFAULT_BOARD_TITLE
-        ) {
+        if (isDefaultBoardState(boardTitle, customBoard)) {
           deleteCurrentDraft();
         } else {
           saveCurrentDraft(boardTitle, customBoard);
@@ -2199,7 +2250,7 @@ function StudioWorkspace() {
                   {
                     title: 'Studio Canvas',
                     desc: 'Per-cell display modes, independent captions, Fitzgerald borders & offline OpenDyslexic.',
-                    badge: 'Widgit Studio',
+                    badge: 'Pro Layout',
                     onClick: () => {
                       setActiveTab('studio');
                       setShowLaunchpad(false);
@@ -2336,7 +2387,7 @@ function StudioWorkspace() {
                           : 'mt-1 rounded bg-white px-2 py-0.5 text-[10px] font-bold text-[#D45A1A] ring-1 ring-slate-200'
                       }
                     >
-                      + Add ({item.imagePath.startsWith('/symbols/spark-core/') ? 'Spark Core' : item.source === 'mulberry' ? 'Mulberry' : (item.source as string) === 'openmoji' ? 'OpenMoji' : 'Safe Web'})
+                      + Add ({item.imagePath.startsWith('/symbols/spark-core/') ? 'Rupam Core' : item.source === 'mulberry' ? 'Mulberry' : (item.source as string) === 'openmoji' ? 'OpenMoji' : 'Safe Web'})
                     </span>
                   </button>
                 ))}

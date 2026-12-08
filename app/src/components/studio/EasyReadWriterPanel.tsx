@@ -623,7 +623,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
   }, [paragraphs]);
 
   const qrBridgePayload = useMemo<QrBridgePayload>(() => ({
-    t: docTitle || 'Spark Communication Sheet',
+    t: docTitle || 'Rupam Communication Sheet',
     sub: docSubtitle || undefined,
     th: symbolTheme,
     l: paragraphs.map((p) => p.line),
@@ -924,7 +924,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
 <html lang="en-GB">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(docTitle || 'Spark Symbol Document')}</title>
+  <title>${escapeHtml(docTitle || 'Rupam Symbol Document')}</title>
   <style>
     @page { size: A4 portrait; margin: 14mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -956,7 +956,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
     </div>
     <div class="ftr">
       <div>
-        <div>Prepared by: <strong>${escapeHtml(careInitials || 'Spark Studio')}</strong> • ${escapeHtml(careReviewNote || 'Zero-PII Local Session')}</div>
+        <div>Prepared by: <strong>${escapeHtml(careInitials || 'Rupam Studio')}</strong> • ${escapeHtml(careReviewNote || 'Zero-PII Local Session')}</div>
         <div style="margin-top:3px;font-weight:700;color:#0f172a;">Rupam • 360° Accessible Communication</div>
       </div>
       ${qrPrintHtml}
@@ -1096,10 +1096,10 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-base font-black tracking-tight text-slate-900">
-                  Spark Symbol Writer (A4)
+                  Rupam Symbol Writer (A4)
                 </h1>
                 <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-extrabold text-slate-700 uppercase">
-                  Living SVG + QR-Bridge
+                  Live Symbols + Scan-to-Talk QR
                 </span>
                 <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 uppercase">
                   Zero-PII Local
@@ -1975,7 +1975,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
               <footer className="mt-10 flex flex-wrap items-end justify-between gap-4 border-t border-slate-300/80 pt-4 text-[11px] text-slate-500">
                 <div className="space-y-1">
                   <div>
-                    Prepared by <strong className="text-slate-800">{careInitials || 'Spark Studio'}</strong> •{' '}
+                    Prepared by <strong className="text-slate-800">{careInitials || 'Rupam Studio'}</strong> •{' '}
                     {careReviewNote || 'Zero-PII Local Session'}
                   </div>
                   <div className="font-semibold text-slate-700">

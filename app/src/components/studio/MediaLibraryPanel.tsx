@@ -365,15 +365,15 @@ export function MediaLibraryPanel(props: MediaLibraryPanelProps) {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold text-slate-900">
-                  Camera-to-PECS Local Tile Capture
+                  Photo Communication Cards
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Snap real mugs, rooms, or trusted staff on-device. Automatic canvas re-encoding strips all EXIF &amp; GPS metadata before saving locally to IndexedDB.
+                  Use real photos of familiar mugs, rooms, or trusted staff. Location data is removed automatically, and photos stay privately on this device.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                <span>EXIF/GPS Stripped · Zero-Cloud</span>
+                <span>Private On-Device · No Location Data</span>
               </span>
             </div>
 
@@ -462,7 +462,7 @@ export function MediaLibraryPanel(props: MediaLibraryPanelProps) {
 
               <label className="min-h-12 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800">
                 <ImagePlus className="h-4 w-4" />
-                <span>{savingPhoto || capturingFrame ? 'Stripping EXIF & Saving…' : 'Take / Upload Photo'}</span>
+                <span>{savingPhoto || capturingFrame ? 'Saving Privately…' : 'Take / Upload Photo'}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -518,7 +518,7 @@ export function MediaLibraryPanel(props: MediaLibraryPanelProps) {
                     className="min-h-12 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-black text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
                   >
                     <Camera className="h-4 w-4" />
-                    <span>{capturingFrame ? 'Stripping EXIF…' : 'Snap PECS Tile (Auto-Strip EXIF)'}</span>
+                    <span>{capturingFrame ? 'Saving…' : 'Take Photo Card'}</span>
                   </button>
                   <button
                     type="button"
@@ -645,11 +645,11 @@ export function MediaLibraryPanel(props: MediaLibraryPanelProps) {
             <div>
               <h3 className="text-sm font-extrabold text-slate-900">Create Custom Care Picture</h3>
               <p className="text-xs text-slate-600">
-                Build a calm, age-appropriate card locally on this device or generate via your n8n webhook without storing keys in the browser.
+                Build a clean, age-appropriate custom card directly on this device for your boards and printouts.
               </p>
             </div>
             <span className="rounded bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 ring-1 ring-slate-200">
-              Saved locally in IndexedDB
+              Stored privately on this device
             </span>
           </div>
 

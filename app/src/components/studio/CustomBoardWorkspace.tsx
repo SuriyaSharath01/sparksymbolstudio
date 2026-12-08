@@ -176,7 +176,7 @@ export function CustomBoardWorkspace<
   } = props;
 
   const [gridPreset, setGridPreset] = useState<GridPreset>('3x2');
-  const [fitzgeraldKey, setFitzgeraldKey] = useState<boolean>(false);
+  const [fitzgeraldKey, setFitzgeraldKey] = useState<boolean>(true);
   const [uppercaseLabels, setUppercaseLabels] = useState<boolean>(false);
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
@@ -224,12 +224,31 @@ export function CustomBoardWorkspace<
     const combined: (SymbolCatalogItem & { asset?: SymbolAsset })[] = [
       ...filteredSymbols,
       ...extendedSymbols,
+    ].filter((s) => {
+      const p = s.svgPath.toLowerCase();
+      if (p.includes('_labelled')) return false;
+      if (!symbolSearch.trim() && p.includes('/healthicons/symbols/')) return false;
+      return true;
+    });
+
+    const PRIORITY_SLUGS = [
+      'cup_of_tea', 'water', 'eat', 'breakfast', 'wash', 'handwashing',
+      'toilet', 'medicine', 'help', 'quiet_break', 'calm', 'yes', 'no',
+      'wait', 'stop', 'go', 'home', 'hospital', 'doctor', 'nurse',
+      'safe', 'listen', 'ask', 'choice', 'i_me', 'you', 'we', 'time',
+      'toothbrushing', 'clothes', 'bag', 'ear_defenders',
     ];
-    return [
-      ...combined.filter((s) => s.svgPath.includes('/symbols/spark-core/')),
-      ...combined.filter((s) => !s.svgPath.includes('/symbols/spark-core/')),
-    ];
-  }, [filteredSymbols, extendedSymbols]);
+
+    const priorityRank = (src: string) => {
+      const lower = src.toLowerCase();
+      const idx = PRIORITY_SLUGS.findIndex((slug) => lower.includes(`/spark-core/${slug}.`));
+      if (idx !== -1) return idx;
+      if (lower.includes('/symbols/spark-core/')) return 100;
+      return 200;
+    };
+
+    return [...combined].sort((a, b) => priorityRank(a.svgPath) - priorityRank(b.svgPath));
+  }, [filteredSymbols, extendedSymbols, symbolSearch]);
 
   const handleSelectGridPreset = (preset: GridPreset) => {
     setGridPreset(preset);

@@ -238,7 +238,7 @@ export const CalmRoutineComposer: React.FC = () => {
         <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-teal-800">
-              Spark Care · Calm Space
+              Rupam · Calm Space
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-1">
               Check-In, Routines &amp; Co-Regulation

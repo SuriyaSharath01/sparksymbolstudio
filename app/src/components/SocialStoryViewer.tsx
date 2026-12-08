@@ -208,10 +208,10 @@ export const SocialStoryViewer: React.FC<SocialStoryViewerProps> = ({
           <BookOpen className="text-[#E36C2B]" />
           <div>
             <h2 className="text-base font-extrabold text-slate-900">
-              JSON Social Story Viewer &amp; Editor
+              Social Story Viewer &amp; Editor
             </h2>
             <p className="text-xs text-slate-500">
-              Multi-page stories using local Mulberry symbols, core cards, and browser localStorage.
+              Step-by-step visual stories saved privately on this device for routines, outings, and calm transitions.
             </p>
           </div>
         </div>
@@ -282,7 +282,7 @@ export const SocialStoryViewer: React.FC<SocialStoryViewerProps> = ({
           className="space-y-3 rounded-xl border border-slate-300 bg-white p-4"
         >
           <h3 className="text-sm font-extrabold text-slate-900">
-            Save a New Story to Local Storage
+            Create a New Social Story
           </h3>
 
           <div className="grid gap-3 sm:grid-cols-2">
