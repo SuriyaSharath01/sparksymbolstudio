@@ -484,6 +484,8 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
   const addSymbolCell = (sym: MulberrySymbol) => {
     const saved = wordMappings[sym.label.trim().toLowerCase()];
     const hybridMatch = hybridQuickMap.get(sym.id);
+    const activeTheme = SHEET_THEMES.find((t) => t.id === currentPageThemeId) ?? SHEET_THEMES[0];
+    const nextIdx = page.cells.length;
     const hasHybridComposite =
       !saved &&
       Boolean(hybridMatch && (hybridMatch.secondarySrc || hybridMatch.overlay !== 'none'));
@@ -504,11 +506,11 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
           }
         : undefined,
       style: {
-        borderColor: '#334155',
-        borderWidth: 2,
+        borderColor: activeTheme.borders[nextIdx % activeTheme.borders.length],
+        borderWidth: activeTheme.borderWidth,
         borderStyle: 'solid',
-        borderRadius: 14,
-        backgroundColor: '#FFFFFF',
+        borderRadius: activeTheme.borderRadius,
+        backgroundColor: activeTheme.cardBgs[nextIdx % activeTheme.cardBgs.length],
       },
     };
     updateActivePage((prev) => ({ ...prev, cells: [...prev.cells, newCell] }));
@@ -644,12 +646,12 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     setActivePageIndex((prevIdx) => Math.max(0, prevIdx >= idx ? prevIdx - 1 : prevIdx));
   };
 
-  const [activeThemeId, setActiveThemeId] = useState<string>('crisp');
+  const currentPageThemeId = page.themeId ?? 'crisp';
 
   const handleApplySheetTheme = (theme: SheetThemeSpec) => {
-    setActiveThemeId(theme.id);
     updateActivePage((prev) => ({
       ...prev,
+      themeId: theme.id,
       background: activePassport?.profile.requiresLowArousal ? '#FAFAF5' : theme.pageBg,
       cells: prev.cells.map((cell, idx) => ({
         ...cell,
@@ -811,7 +813,7 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
                 onClick={() => handleApplySheetTheme(theme)}
                 title={`Apply ${theme.name} theme`}
                 className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-extrabold transition ${
-                  activeThemeId === theme.id
+                  currentPageThemeId === theme.id
                     ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
                 }`}

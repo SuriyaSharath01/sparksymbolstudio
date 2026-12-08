@@ -65,6 +65,7 @@ export interface StudioPage {
   columns: 2 | 3 | 4 | 5;
   gapPx: number;
   templateBadge?: string;
+  themeId?: string;
   authoringMode?: StudioAuthoringMode;
   symbolisationTier?: SymbolisationTier;
   signageSubtitle?: string;
