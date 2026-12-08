@@ -237,6 +237,14 @@ export function CustomBoardWorkspace<
       'wait', 'stop', 'go', 'home', 'hospital', 'doctor', 'nurse',
       'safe', 'listen', 'ask', 'choice', 'i_me', 'you', 'we', 'time',
       'toothbrushing', 'clothes', 'bag', 'ear_defenders',
+      'christmas_tree', 'christmas_dinner', 'christmas_cracker', 'fireworks',
+      'bubble_tube', 'fibre_optics', 'weighted_blanket', 'sensory_projector',
+      'local_park', 'pub_cafe', 'garden_centre', 'barber_hairdresser',
+      'guitar', 'piano_keys', 'baking_bowl', 'painting_palette',
+      'mandir', 'gurdwara', 'mosque', 'church_cross', 'synagogue',
+      'ganesh', 'krishna', 'shiva', 'lakshmi', 'hanuman',
+      'puja_diya', 'diwali', 'khanda', 'langar', 'dastar',
+      'prayer_mat', 'wudu', 'halal_meal', 'eid', 'menorah', 'shabbat_candles',
     ];
 
     const priorityRank = (src: string) => {

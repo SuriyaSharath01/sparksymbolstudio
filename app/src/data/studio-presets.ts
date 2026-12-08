@@ -615,6 +615,121 @@ export const SUPPORT_PACKS: SupportPackItem[] = [
       { term: 'Pacing', plainDefinition: 'Taking enough time between bites and sips.', symbolSrc: '/symbols/spark-core/quiet_break.svg' },
     ],
   }),
+  {
+    id: 'uk_christmas_newyear_sensory',
+    area: 'Routines & Transitions',
+    title: 'Christmas & New Year Sensory Support Pack',
+    summary:
+      'Support festive trees, Christmas dinner, party crackers, and New Year fireworks with calm quiet-break choices.',
+    formatLabel: 'Festive & Sensory • 6 Cells',
+    cards: [
+      { slotLabel: 'FESTIVE 1', label: 'Christmas Tree & Lights', subtext: 'Decorations and twinkling lights', imageSrc: '/symbols/spark-core/christmas_tree.webp' },
+      { slotLabel: 'FESTIVE 2', label: 'Christmas Dinner', subtext: 'Festive meal & familiar food choices', imageSrc: '/symbols/spark-core/christmas_dinner.webp' },
+      { slotLabel: 'SENSORY 3', label: 'Party Crackers', subtext: 'Sudden snap noise — ear defenders ready', imageSrc: '/symbols/spark-core/christmas_cracker.webp' },
+      { slotLabel: 'SENSORY 4', label: 'New Year Fireworks', subtext: 'Bright flashes and loud bangs outside', imageSrc: '/symbols/spark-core/fireworks.webp' },
+      { slotLabel: 'PROTECT 5', label: 'Ear Defenders', subtext: 'Lower loud festive noise comfortably', imageSrc: '/symbols/spark-core/ear_defenders.webp' },
+      { slotLabel: 'CALM 6', label: 'Quiet Room Break', subtext: 'Step away to rest at any time', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  },
+  {
+    id: 'uk_hinduism_mandir_pack',
+    area: 'Everyday Living & Care',
+    title: 'Hinduism & Mandir Devotional Pack (CQC Reg 9)',
+    summary:
+      'Dignified devotional symbols for daily puja, Mandir visits, Diwali lamps, and Hindu deities in care and schools.',
+    formatLabel: 'Hindu Faith & Care • 8 Cells',
+    cards: [
+      { slotLabel: 'DEITY 1', label: 'Lord Ganesh', subtext: 'Prayer & auspicious beginnings', imageSrc: '/symbols/spark-core/ganesh.webp' },
+      { slotLabel: 'DEITY 2', label: 'Lord Krishna', subtext: 'Devotional prayer & music', imageSrc: '/symbols/spark-core/krishna.webp' },
+      { slotLabel: 'DEITY 3', label: 'Lord Shiva', subtext: 'Meditation & sacred prayer', imageSrc: '/symbols/spark-core/shiva.webp' },
+      { slotLabel: 'DEITY 4', label: 'Goddess Lakshmi', subtext: 'Blessings, light & prosperity', imageSrc: '/symbols/spark-core/lakshmi.webp' },
+      { slotLabel: 'DEITY 5', label: 'Lord Hanuman', subtext: 'Strength, devotion & prayer', imageSrc: '/symbols/spark-core/hanuman.webp' },
+      { slotLabel: 'WORSHIP 6', label: 'Hindu Mandir', subtext: 'Visiting the temple respectfully', imageSrc: '/symbols/spark-core/mandir.webp' },
+      { slotLabel: 'RITUAL 7', label: 'Puja Diya Lamp', subtext: 'Lighting oil lamp & offering flowers', imageSrc: '/symbols/spark-core/puja_diya.webp' },
+      { slotLabel: 'FESTIVAL 8', label: 'Diwali Festival', subtext: 'Festival of lights celebration', imageSrc: '/symbols/spark-core/diwali.webp' },
+    ],
+  },
+  {
+    id: 'uk_sikh_islamic_care_pack',
+    area: 'Everyday Living & Care',
+    title: 'Sikh & Islamic Daily Care & Worship Pack (CQC Reg 9)',
+    summary:
+      'Person-centred visual support for Gurdwara, Langar, Dastar, Mosque, Wudu washing, Prayer Mat, Halal meals, and Eid.',
+    formatLabel: 'Sikh & Islam Care • 9 Cells',
+    cards: [
+      { slotLabel: 'SIKH 1', label: 'Sikh Gurdwara', subtext: 'Visiting the Gurdwara', imageSrc: '/symbols/spark-core/gurdwara.webp' },
+      { slotLabel: 'SIKH 2', label: 'Khanda Emblem', subtext: 'Sikh faith & identity', imageSrc: '/symbols/spark-core/khanda.webp' },
+      { slotLabel: 'SIKH 3', label: 'Langar Community Meal', subtext: 'Vegetarian shared meal', imageSrc: '/symbols/spark-core/langar.webp' },
+      { slotLabel: 'SIKH 4', label: 'Dastar (Turban)', subtext: 'Respectful care & dressing', imageSrc: '/symbols/spark-core/dastar.webp' },
+      { slotLabel: 'ISLAM 5', label: 'Mosque', subtext: 'Visiting the Mosque for prayer', imageSrc: '/symbols/spark-core/mosque.webp' },
+      { slotLabel: 'ISLAM 6', label: 'Wudu (Wash Before Prayer)', subtext: 'Clean hands and face before Salah', imageSrc: '/symbols/spark-core/wudu.webp' },
+      { slotLabel: 'ISLAM 7', label: 'Prayer Mat', subtext: 'Quiet space for daily prayer', imageSrc: '/symbols/spark-core/prayer_mat.webp' },
+      { slotLabel: 'ISLAM 8', label: 'Halal Meal', subtext: 'Halal dietary requirement', imageSrc: '/symbols/spark-core/halal_meal.webp' },
+      { slotLabel: 'ISLAM 9', label: 'Eid Celebration', subtext: 'Eid festival & family greeting', imageSrc: '/symbols/spark-core/eid.webp' },
+    ],
+  },
+  {
+    id: 'uk_christian_jewish_worship_pack',
+    area: 'Everyday Living & Care',
+    title: 'Christian & Jewish Worship & Festivals Pack (CQC Reg 9)',
+    summary:
+      'Visual prompts for parish church services, synagogue visits, Shabbat candles, and Hanukkah menorah.',
+    formatLabel: 'Christian & Jewish • 4 Cells',
+    cards: [
+      { slotLabel: 'CHRISTIAN 1', label: 'Parish Church', subtext: 'Sunday service, hymns & prayer', imageSrc: '/symbols/spark-core/church_cross.webp' },
+      { slotLabel: 'JEWISH 2', label: 'Synagogue', subtext: 'Visiting the Synagogue', imageSrc: '/symbols/spark-core/synagogue.webp' },
+      { slotLabel: 'JEWISH 3', label: 'Shabbat Candles', subtext: 'Friday evening Shabbat & challah', imageSrc: '/symbols/spark-core/shabbat_candles.webp' },
+      { slotLabel: 'JEWISH 4', label: 'Hanukkah Menorah', subtext: 'Lighting the Hanukkah candles', imageSrc: '/symbols/spark-core/menorah.webp' },
+    ],
+  },
+  {
+    id: 'uk_sensory_room_regulation',
+    area: 'Sensory & Calm Support',
+    title: 'Sensory Room & Co-Regulation Board',
+    summary:
+      'Visual choice grid for sensory rooms — bubble tube, fibre optics, weighted blanket, light projector, and ear defenders.',
+    formatLabel: 'Sensory Room • 6 Cells',
+    cards: [
+      { slotLabel: 'SENSORY 1', label: 'Bubble Tube', subtext: 'Watch calm rising bubbles & soft light', imageSrc: '/symbols/spark-core/bubble_tube.webp' },
+      { slotLabel: 'SENSORY 2', label: 'Fibre Optics', subtext: 'Hold soft glowing sensory strands', imageSrc: '/symbols/spark-core/fibre_optics.webp' },
+      { slotLabel: 'SENSORY 3', label: 'Weighted Blanket', subtext: 'Deep pressure comfort & grounding', imageSrc: '/symbols/spark-core/weighted_blanket.webp' },
+      { slotLabel: 'SENSORY 4', label: 'Sensory Light Projector', subtext: 'Gentle ceiling stars & waves', imageSrc: '/symbols/spark-core/sensory_projector.webp' },
+      { slotLabel: 'SENSORY 5', label: 'Ear Defenders', subtext: 'Reduce sharp or loud background sounds', imageSrc: '/symbols/spark-core/ear_defenders.webp' },
+      { slotLabel: 'SENSORY 6', label: 'Quiet Break', subtext: 'Unhurried low-demand rest', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  },
+  {
+    id: 'uk_local_park_pub_outings',
+    area: 'Routines & Transitions',
+    title: 'UK Local Park, Pub & Community Outings Pack',
+    summary:
+      'Everyday British community outings — local park walks, pub or café lunch, garden centre, and barber/hairdresser.',
+    formatLabel: 'UK Outings • 6 Cells',
+    cards: [
+      { slotLabel: 'OUTING 1', label: 'Local Park Walk', subtext: 'Fresh air, oak trees & bench rest', imageSrc: '/symbols/spark-core/local_park.webp' },
+      { slotLabel: 'OUTING 2', label: 'Local Pub / Café Lunch', subtext: 'Choose a meal or drink at the table', imageSrc: '/symbols/spark-core/pub_cafe.webp' },
+      { slotLabel: 'OUTING 3', label: 'Garden Centre', subtext: 'Plants, flowers & café visit', imageSrc: '/symbols/spark-core/garden_centre.webp' },
+      { slotLabel: 'OUTING 4', label: 'Barber / Hairdresser', subtext: 'Haircut & grooming preparation', imageSrc: '/symbols/spark-core/barber_hairdresser.webp' },
+      { slotLabel: 'OUTING 5', label: 'Cup of Tea', subtext: 'Warm drink break during outing', imageSrc: '/symbols/spark-core/cup_of_tea.svg' },
+      { slotLabel: 'OUTING 6', label: 'Travel Back Home', subtext: 'Head back home when ready', imageSrc: '/symbols/spark-core/home.svg' },
+    ],
+  },
+  {
+    id: 'uk_weekend_party_music_pack',
+    area: 'Communication & Choice',
+    title: 'Weekend Party, Music & Creative Activities Pack',
+    summary:
+      'Support weekend socials, acoustic guitar & piano music sessions, baking, and painting with clear break signals.',
+    formatLabel: 'Activities & Music • 6 Cells',
+    cards: [
+      { slotLabel: 'ACTIVITY 1', label: 'Acoustic Guitar', subtext: 'Live music & singalong session', imageSrc: '/symbols/spark-core/guitar.webp' },
+      { slotLabel: 'ACTIVITY 2', label: 'Piano & Keyboard', subtext: 'Play keys or listen to melodies', imageSrc: '/symbols/spark-core/piano_keys.webp' },
+      { slotLabel: 'ACTIVITY 3', label: 'Baking Session', subtext: 'Mix ingredients & bake together', imageSrc: '/symbols/spark-core/baking_bowl.webp' },
+      { slotLabel: 'ACTIVITY 4', label: 'Painting & Art', subtext: 'Creative brushwork & colour choice', imageSrc: '/symbols/spark-core/painting_palette.webp' },
+      { slotLabel: 'ACTIVITY 5', label: 'Ear Defenders', subtext: 'Protect ears if music gets loud', imageSrc: '/symbols/spark-core/ear_defenders.webp' },
+      { slotLabel: 'ACTIVITY 6', label: 'Quiet Break', subtext: 'Step out for a calm 5-minute pause', imageSrc: '/symbols/spark-core/quiet_break.svg' },
+    ],
+  },
 ];
 
 export const COMMUNITY_PRESETS: Record<string, CommunityPreset> = {
@@ -788,6 +903,70 @@ export const COMMUNITY_PRESETS: Record<string, CommunityPreset> = {
         imageSrc: CORE_CARDS.hot_drink.imageSrc,
         imageAlt: CORE_CARDS.hot_drink.label,
         coreCardId: 'hot_drink',
+      },
+    ],
+  },
+  local_pub_cafe: {
+    name: 'Local Park & Pub / Café Outing',
+    locationHint: 'Walk in the local park, choose a quiet pub/café table, order lunch & tea, head home',
+    steps: [
+      {
+        id: 'pub_1',
+        label: 'Walk in Local Park',
+        actionInstruction: 'Enjoy fresh air in the local park and rest on a bench if needed.',
+        imageSrc: '/symbols/spark-core/local_park.webp',
+      },
+      {
+        id: 'pub_2',
+        label: 'Pub / Café Lunch',
+        actionInstruction: 'Choose a comfortable table and point to your meal or drink choice.',
+        imageSrc: '/symbols/spark-core/pub_cafe.webp',
+      },
+      {
+        id: 'pub_3',
+        label: 'Cup of Tea Pause',
+        actionInstruction: 'Enjoy your meal and warm drink at an unhurried pace.',
+        imageSrc: '/symbols/spark-core/cup_of_tea.svg',
+        waitSeconds: 60,
+      },
+      {
+        id: 'pub_4',
+        label: CORE_CARDS.home.label,
+        actionInstruction: 'Head back home comfortably when finished.',
+        imageSrc: CORE_CARDS.home.imageSrc,
+        coreCardId: 'home',
+      },
+    ],
+  },
+  christmas_festive: {
+    name: 'Christmas & Festive Celebration',
+    locationHint: 'Tree & lights, festive dinner, ear defenders for crackers/fireworks, quiet break',
+    steps: [
+      {
+        id: 'xmas_0',
+        label: 'Christmas Tree & Lights',
+        actionInstruction: 'Look at the Christmas tree and festive decorations calmly.',
+        imageSrc: '/symbols/spark-core/christmas_tree.webp',
+      },
+      {
+        id: 'xmas_1',
+        label: 'Christmas Dinner',
+        actionInstruction: 'Enjoy Christmas dinner or favourite familiar foods at your own pace.',
+        imageSrc: '/symbols/spark-core/christmas_dinner.webp',
+      },
+      {
+        id: 'xmas_2',
+        label: 'Crackers & Fireworks',
+        actionInstruction: 'Put on ear defenders before party crackers or New Year fireworks.',
+        imageSrc: '/symbols/spark-core/fireworks.webp',
+      },
+      {
+        id: 'xmas_3',
+        label: CORE_CARDS.quiet.label,
+        actionInstruction: 'Step into a quiet bedroom or lounge whenever you need a break.',
+        imageSrc: CORE_CARDS.quiet.imageSrc,
+        coreCardId: 'quiet',
+        waitSeconds: 60,
       },
     ],
   },

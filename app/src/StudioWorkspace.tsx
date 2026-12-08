@@ -1634,6 +1634,19 @@ function StudioWorkspace() {
 
             <button
               type="button"
+              onClick={() => setShowPersonaBar((v) => !v)}
+              aria-pressed={showPersonaBar}
+              className={`hidden md:inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold transition ${
+                showPersonaBar
+                  ? 'border-slate-900 bg-slate-900 text-white'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>Persona</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsSanctuaryOpen(true)}
               title="Open Co-Regulation & Sensory Sanctuary"
               className="hidden lg:inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 text-xs font-extrabold text-teal-900 transition hover:bg-teal-100"
@@ -2300,15 +2313,7 @@ function StudioWorkspace() {
                   </div>
                 </div>
               )}
-              <div className="no-print mb-3 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPersonaBar((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
-                >
-                  <span>{showPersonaBar ? 'Hide Persona' : 'Persona'}</span>
-                </button>
-              </div>
+
               {showPersonaBar && (
                 <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-xs">
                   <span className="text-[11px] font-extrabold tracking-wide text-slate-600 uppercase">

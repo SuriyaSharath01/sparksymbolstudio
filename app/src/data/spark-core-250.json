@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
-  "total": 456,
-  "done": 456,
+  "total": 492,
+  "done": 492,
   "todo": 0,
-  "generatedAt": "2026-12-02T10:04:05.000Z",
+  "generatedAt": "2026-12-08T20:23:20.000Z",
   "symbols": [
     {
       "id": 1,
@@ -7551,6 +7551,546 @@
         "woodland walk",
         "woodland",
         "walk"
+      ]
+    },
+    {
+      "id": 457,
+      "slug": "baking_bowl",
+      "label": "Baking Bowl",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/baking_bowl.webp",
+      "aliases": [
+        "baking bowl",
+        "baking",
+        "bowl"
+      ]
+    },
+    {
+      "id": 458,
+      "slug": "bubble_tube",
+      "label": "Bubble Tube",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/bubble_tube.webp",
+      "aliases": [
+        "bubble tube",
+        "bubble",
+        "tube"
+      ]
+    },
+    {
+      "id": 459,
+      "slug": "christmas_cracker",
+      "label": "Christmas Cracker",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/christmas_cracker.webp",
+      "aliases": [
+        "christmas cracker",
+        "christmas",
+        "cracker"
+      ]
+    },
+    {
+      "id": 460,
+      "slug": "christmas_dinner",
+      "label": "Christmas Dinner",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/christmas_dinner.webp",
+      "aliases": [
+        "christmas dinner",
+        "christmas",
+        "dinner"
+      ]
+    },
+    {
+      "id": 461,
+      "slug": "christmas_tree",
+      "label": "Christmas Tree",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/christmas_tree.webp",
+      "aliases": [
+        "christmas tree",
+        "christmas",
+        "tree"
+      ]
+    },
+    {
+      "id": 462,
+      "slug": "church_cross",
+      "label": "Church Cross",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/church_cross.webp",
+      "aliases": [
+        "church cross",
+        "church",
+        "cross"
+      ]
+    },
+    {
+      "id": 463,
+      "slug": "dastar",
+      "label": "Dastar",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/dastar.webp",
+      "aliases": [
+        "dastar"
+      ]
+    },
+    {
+      "id": 464,
+      "slug": "diwali",
+      "label": "Diwali",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/diwali.webp",
+      "aliases": [
+        "diwali"
+      ]
+    },
+    {
+      "id": 465,
+      "slug": "eid",
+      "label": "Eid",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/eid.webp",
+      "aliases": [
+        "eid"
+      ]
+    },
+    {
+      "id": 466,
+      "slug": "fibre_optics",
+      "label": "Fibre Optics",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/fibre_optics.webp",
+      "aliases": [
+        "fibre optics",
+        "fibre",
+        "optics"
+      ]
+    },
+    {
+      "id": 467,
+      "slug": "fireworks",
+      "label": "Fireworks",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/fireworks.webp",
+      "aliases": [
+        "fireworks"
+      ]
+    },
+    {
+      "id": 468,
+      "slug": "ganesh",
+      "label": "Ganesh",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/ganesh.webp",
+      "aliases": [
+        "ganesh"
+      ]
+    },
+    {
+      "id": 469,
+      "slug": "garden_centre",
+      "label": "Garden Centre",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/garden_centre.webp",
+      "aliases": [
+        "garden centre",
+        "garden",
+        "centre"
+      ]
+    },
+    {
+      "id": 470,
+      "slug": "guitar",
+      "label": "Guitar",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/guitar.webp",
+      "aliases": [
+        "guitar"
+      ]
+    },
+    {
+      "id": 471,
+      "slug": "gurdwara",
+      "label": "Gurdwara",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/gurdwara.webp",
+      "aliases": [
+        "gurdwara"
+      ]
+    },
+    {
+      "id": 472,
+      "slug": "halal_meal",
+      "label": "Halal Meal",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/halal_meal.webp",
+      "aliases": [
+        "halal meal",
+        "halal",
+        "meal"
+      ]
+    },
+    {
+      "id": 473,
+      "slug": "hanuman",
+      "label": "Hanuman",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/hanuman.webp",
+      "aliases": [
+        "hanuman"
+      ]
+    },
+    {
+      "id": 474,
+      "slug": "khanda",
+      "label": "Khanda",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/khanda.webp",
+      "aliases": [
+        "khanda"
+      ]
+    },
+    {
+      "id": 475,
+      "slug": "krishna",
+      "label": "Krishna",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/krishna.webp",
+      "aliases": [
+        "krishna"
+      ]
+    },
+    {
+      "id": 476,
+      "slug": "lakshmi",
+      "label": "Lakshmi",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/lakshmi.webp",
+      "aliases": [
+        "lakshmi"
+      ]
+    },
+    {
+      "id": 477,
+      "slug": "langar",
+      "label": "Langar",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/langar.webp",
+      "aliases": [
+        "langar"
+      ]
+    },
+    {
+      "id": 478,
+      "slug": "local_park",
+      "label": "Local Park",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/local_park.webp",
+      "aliases": [
+        "local park",
+        "local",
+        "park"
+      ]
+    },
+    {
+      "id": 479,
+      "slug": "mandir",
+      "label": "Mandir",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/mandir.webp",
+      "aliases": [
+        "mandir"
+      ]
+    },
+    {
+      "id": 480,
+      "slug": "menorah",
+      "label": "Menorah",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/menorah.webp",
+      "aliases": [
+        "menorah"
+      ]
+    },
+    {
+      "id": 481,
+      "slug": "mosque",
+      "label": "Mosque",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/mosque.webp",
+      "aliases": [
+        "mosque"
+      ]
+    },
+    {
+      "id": 482,
+      "slug": "painting_palette",
+      "label": "Painting Palette",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/painting_palette.webp",
+      "aliases": [
+        "painting palette",
+        "painting",
+        "palette"
+      ]
+    },
+    {
+      "id": 483,
+      "slug": "piano_keys",
+      "label": "Piano Keys",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/piano_keys.webp",
+      "aliases": [
+        "piano keys",
+        "piano",
+        "keys"
+      ]
+    },
+    {
+      "id": 484,
+      "slug": "prayer_mat",
+      "label": "Prayer Mat",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/prayer_mat.webp",
+      "aliases": [
+        "prayer mat",
+        "prayer",
+        "mat"
+      ]
+    },
+    {
+      "id": 485,
+      "slug": "pub_cafe",
+      "label": "Pub Cafe",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/pub_cafe.webp",
+      "aliases": [
+        "pub cafe",
+        "pub",
+        "cafe"
+      ]
+    },
+    {
+      "id": 486,
+      "slug": "puja_diya",
+      "label": "Puja Diya",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/puja_diya.webp",
+      "aliases": [
+        "puja diya",
+        "puja",
+        "diya"
+      ]
+    },
+    {
+      "id": 487,
+      "slug": "sensory_projector",
+      "label": "Sensory Projector",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/sensory_projector.webp",
+      "aliases": [
+        "sensory projector",
+        "sensory",
+        "projector"
+      ]
+    },
+    {
+      "id": 488,
+      "slug": "shabbat_candles",
+      "label": "Shabbat Candles",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shabbat_candles.webp",
+      "aliases": [
+        "shabbat candles",
+        "shabbat",
+        "candles"
+      ]
+    },
+    {
+      "id": 489,
+      "slug": "shiva",
+      "label": "Shiva",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/shiva.webp",
+      "aliases": [
+        "shiva"
+      ]
+    },
+    {
+      "id": 490,
+      "slug": "synagogue",
+      "label": "Synagogue",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/synagogue.webp",
+      "aliases": [
+        "synagogue"
+      ]
+    },
+    {
+      "id": 491,
+      "slug": "weighted_blanket",
+      "label": "Weighted Blanket",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/weighted_blanket.webp",
+      "aliases": [
+        "weighted blanket",
+        "weighted",
+        "blanket"
+      ]
+    },
+    {
+      "id": 492,
+      "slug": "wudu",
+      "label": "Wudu",
+      "category": "Spark Core",
+      "fitzgerald": "orange",
+      "personaEligible": false,
+      "batch": 99,
+      "status": "done",
+      "svgPath": "/symbols/spark-core/wudu.webp",
+      "aliases": [
+        "wudu"
       ]
     }
   ]

@@ -22,11 +22,155 @@ interface Props {
   careReviewNote: string;
 }
 
-const PAGE_TINTS = [
-  { label: 'Crisp White', value: '#FFFFFF' },
-  { label: 'Warm Cream (Visual Stress)', value: '#FAFAF5' },
-  { label: 'Soft Buff (Low-Arousal)', value: '#F5F0E6' },
-  { label: 'High-Contrast Signage Yellow', value: '#FEF08A' },
+interface SheetThemeSpec {
+  id: string;
+  name: string;
+  swatch: string;
+  pageBg: string;
+  cardBgs: string[];
+  borders: string[];
+  borderWidth: number;
+  borderRadius: number;
+}
+
+const SHEET_THEMES: SheetThemeSpec[] = [
+  {
+    id: 'crisp',
+    name: 'Crisp White',
+    swatch: 'bg-white border-slate-400',
+    pageBg: '#FFFFFF',
+    cardBgs: ['#FFFFFF'],
+    borders: ['#1E293B'],
+    borderWidth: 2,
+    borderRadius: 14,
+  },
+  {
+    id: 'vibrant',
+    name: 'Vibrant Classroom',
+    swatch: 'bg-gradient-to-tr from-amber-300 via-emerald-300 to-sky-300 border-amber-500',
+    pageBg: '#FFFBEB',
+    cardBgs: ['#FEF3C7', '#DCFCE7', '#E0F2FE', '#FCE7F3', '#FFEDD5', '#EDE9FE'],
+    borders: ['#D97706', '#059669', '#0284C7', '#DB2777', '#EA580C', '#7C3AED'],
+    borderWidth: 3,
+    borderRadius: 18,
+  },
+  {
+    id: 'pastel',
+    name: 'Pastel Calm',
+    swatch: 'bg-gradient-to-tr from-stone-200 via-teal-100 to-amber-100 border-teal-400',
+    pageBg: '#FAF8F5',
+    cardBgs: ['#F5F5F4', '#ECFDF5', '#F0F9FF', '#FEFCE8'],
+    borders: ['#78716C', '#0D9488', '#0369A1', '#CA8A04'],
+    borderWidth: 2,
+    borderRadius: 16,
+  },
+  {
+    id: 'nhs',
+    name: 'NHS Clinical',
+    swatch: 'bg-teal-600 border-teal-800',
+    pageBg: '#F0FDFA',
+    cardBgs: ['#FFFFFF'],
+    borders: ['#0F766E'],
+    borderWidth: 2,
+    borderRadius: 12,
+  },
+  {
+    id: 'contrast',
+    name: 'High-Contrast',
+    swatch: 'bg-[#FFF04B] border-black',
+    pageBg: '#FFFFFF',
+    cardBgs: ['#FFF04B'],
+    borders: ['#000000'],
+    borderWidth: 3,
+    borderRadius: 10,
+  },
+];
+
+interface CreativeLayoutPreset {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  columns: 2 | 3 | 4 | 5;
+  pageBg: string;
+  previewAccent: string;
+  cells: {
+    caption: string;
+    src: string;
+    bg: string;
+    border: string;
+    borderStyle?: 'solid' | 'dashed';
+  }[];
+}
+
+const CREATIVE_VISUAL_PRESETS: CreativeLayoutPreset[] = [
+  {
+    id: 'five-point-scale',
+    badge: 'Regulation Scale',
+    title: '5-Point Feelings & Check-In Scale',
+    description: 'Colour-graded 1–5 emotional check-in and co-regulation ladder for care & classrooms.',
+    columns: 5,
+    pageBg: '#FFFFFF',
+    previewAccent: 'from-emerald-400 via-amber-300 to-rose-500',
+    cells: [
+      { caption: '1 · Settled & Calm', src: '/symbols/spark-core/calm.svg', bg: '#DCFCE7', border: '#15803D' },
+      { caption: '2 · Doing Okay', src: '/symbols/spark-core/yes.svg', bg: '#E0F2FE', border: '#0284C7' },
+      { caption: '3 · Need Quiet Break', src: '/symbols/spark-core/quiet_break.svg', bg: '#FEF9C3', border: '#CA8A04' },
+      { caption: '4 · Too Loud / Too Much', src: '/symbols/spark-core/ear_defenders.webp', bg: '#FFEDD5', border: '#EA580C' },
+      { caption: '5 · Need Help Now', src: '/symbols/spark-core/help.svg', bg: '#FEE2E2', border: '#DC2626' },
+    ],
+  },
+  {
+    id: 'golden-rules',
+    badge: 'Wall Poster',
+    title: 'Our Golden Rules & Dignity Charter',
+    description: 'Bold rounded visual rule cards for shared living rooms, classrooms, and corridors.',
+    columns: 2,
+    pageBg: '#FFFBEB',
+    previewAccent: 'from-amber-400 to-orange-500',
+    cells: [
+      { caption: 'Listen & Take Time', src: '/symbols/spark-core/listen.svg', bg: '#FEF3C7', border: '#D97706' },
+      { caption: 'Respect My Choice', src: '/symbols/spark-core/choice.webp', bg: '#DCFCE7', border: '#059669' },
+      { caption: 'Calm & Safe Space', src: '/symbols/spark-core/safe.svg', bg: '#E0F2FE', border: '#0284C7' },
+      { caption: 'Ask for Help Anytime', src: '/symbols/spark-core/help.svg', bg: '#FCE7F3', border: '#DB2777' },
+    ],
+  },
+  {
+    id: 'topic-word-mat',
+    badge: 'Word Mat',
+    title: 'Everyday Care & Routine Word Mat',
+    description: 'High-visibility vocabulary mat with Fitzgerald Key colour-coded borders.',
+    columns: 4,
+    pageBg: '#FFFFFF',
+    previewAccent: 'from-sky-400 to-indigo-500',
+    cells: [
+      { caption: 'I / Me', src: '/symbols/spark-core/i_me.svg', bg: '#FEF9C3', border: '#D97706' },
+      { caption: 'Want', src: '/symbols/spark-core/want.webp', bg: '#DCFCE7', border: '#059669' },
+      { caption: 'Cup of Tea', src: '/symbols/spark-core/cup_of_tea.svg', bg: '#FFEDD5', border: '#EA580C' },
+      { caption: 'Water', src: '/symbols/spark-core/water.webp', bg: '#FFEDD5', border: '#EA580C' },
+      { caption: 'Wash Hands', src: '/symbols/spark-core/handwashing.webp', bg: '#DCFCE7', border: '#059669' },
+      { caption: 'Breakfast', src: '/symbols/spark-core/breakfast.webp', bg: '#FFEDD5', border: '#EA580C' },
+      { caption: 'Medication', src: '/symbols/spark-core/medicine.webp', bg: '#FFEDD5', border: '#EA580C' },
+      { caption: 'Quiet Break', src: '/symbols/spark-core/quiet_break.svg', bg: '#E0F2FE', border: '#0284C7' },
+    ],
+  },
+  {
+    id: 'cutout-fan',
+    badge: 'Cut-Out Cards',
+    title: 'Pocket Lanyard & Behaviour Fan',
+    description: 'Dashed scissor-cut cards for staff keyrings, non-verbal prompts, and outings.',
+    columns: 3,
+    pageBg: '#F8FAFC',
+    previewAccent: 'from-rose-400 to-amber-400',
+    cells: [
+      { caption: 'Stop & Pause', src: '/symbols/spark-core/stop.webp', bg: '#FEE2E2', border: '#DC2626', borderStyle: 'dashed' },
+      { caption: 'Wait', src: '/symbols/spark-core/wait.svg', bg: '#FEF3C7', border: '#D97706', borderStyle: 'dashed' },
+      { caption: 'Quiet Time', src: '/symbols/spark-core/calm.svg', bg: '#E0F2FE', border: '#0284C7', borderStyle: 'dashed' },
+      { caption: 'Yes', src: '/symbols/spark-core/yes.svg', bg: '#DCFCE7', border: '#059669', borderStyle: 'dashed' },
+      { caption: 'No', src: '/symbols/spark-core/no.svg', bg: '#FCE7F3', border: '#DB2777', borderStyle: 'dashed' },
+      { caption: 'Home', src: '/symbols/spark-core/home.svg', bg: '#FFEDD5', border: '#EA580C', borderStyle: 'dashed' },
+    ],
+  },
 ];
 
 const HUMAN_SKIN_TONES = ['#FDE2D2', '#E8B89A', '#C68642', '#8D5524', '#5C3824'];
@@ -500,6 +644,54 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     setActivePageIndex((prevIdx) => Math.max(0, prevIdx >= idx ? prevIdx - 1 : prevIdx));
   };
 
+  const [activeThemeId, setActiveThemeId] = useState<string>('crisp');
+
+  const handleApplySheetTheme = (theme: SheetThemeSpec) => {
+    setActiveThemeId(theme.id);
+    updateActivePage((prev) => ({
+      ...prev,
+      background: activePassport?.profile.requiresLowArousal ? '#FAFAF5' : theme.pageBg,
+      cells: prev.cells.map((cell, idx) => ({
+        ...cell,
+        style: {
+          ...cell.style,
+          backgroundColor: theme.cardBgs[idx % theme.cardBgs.length],
+          borderColor: theme.borders[idx % theme.borders.length],
+          borderWidth: theme.borderWidth,
+          borderRadius: theme.borderRadius,
+        },
+      })),
+    }));
+  };
+
+  const handleApplyCreativePreset = (preset: CreativeLayoutPreset) => {
+    const stamp = Date.now();
+    const builtCells: StudioCell[] = preset.cells.map((c, idx) => ({
+      id: `creative-${preset.id}-${stamp}-${idx}`,
+      symbolId: `creative-sym-${idx}`,
+      symbolSrc: c.src,
+      caption: c.caption,
+      displayMode: 'symbol-text-below',
+      style: {
+        borderColor: c.border,
+        borderWidth: 3,
+        borderStyle: c.borderStyle ?? 'solid',
+        borderRadius: 16,
+        backgroundColor: c.bg,
+      },
+    }));
+    updateActivePage((prev) => ({
+      ...prev,
+      title: preset.title,
+      columns: preset.columns,
+      background: activePassport?.profile.requiresLowArousal ? '#FAFAF5' : preset.pageBg,
+      templateBadge: preset.badge,
+      cells: builtCells,
+    }));
+    setSelectedCellId(builtCells[0]?.id || null);
+    setShowTemplatesDrawer(false);
+  };
+
   const handleApplyClinicalTemplate = (spec: StudioTemplateSpec) => {
     const built = instantiateStudioTemplate(
       spec,
@@ -608,21 +800,27 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
             <option value={5}>5 Columns (Weekly)</option>
           </select>
 
-          <select
-            value={page.background}
-            onChange={(e) =>
-              updateActivePage((p) => ({ ...p, background: e.target.value }))
-            }
-            disabled={activePassport?.profile.requiresLowArousal}
-            aria-label="Page background tint"
-            className="min-h-12 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-xs font-bold text-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {PAGE_TINTS.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1" role="group" aria-label="Sheet visual theme">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mr-0.5">
+              Theme:
+            </span>
+            {SHEET_THEMES.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => handleApplySheetTheme(theme)}
+                title={`Apply ${theme.name} theme`}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-extrabold transition ${
+                  activeThemeId === theme.id
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-2xs'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                }`}
+              >
+                <span className={`h-3 w-3 rounded-full border ${theme.swatch}`} />
+                <span>{theme.name}</span>
+              </button>
             ))}
-          </select>
+          </div>
 
           <label className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100">
             <input
@@ -762,28 +960,81 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
               Close
             </button>
           </div>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {STUDIO_CLINICAL_TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.id}
-                type="button"
-                onClick={() => handleApplyClinicalTemplate(tpl)}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-[#E36C2B] hover:bg-orange-50/40"
-              >
-                <div>
-                  <span className="inline-block rounded bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#D45A1A] ring-1 ring-slate-200">
-                    {tpl.badge}
-                  </span>
-                  <p className="mt-2 text-xs font-extrabold text-slate-900">{tpl.name}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                    {tpl.description}
-                  </p>
-                </div>
-                <span className="mt-3 text-[11px] font-extrabold text-[#E36C2B]">
-                  Load Layout →
-                </span>
-              </button>
-            ))}
+          <div className="mt-3 space-y-4">
+            <div>
+              <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
+                Creative Visual Layouts (Canva-Style Colour Posters, Scales &amp; Mats)
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {CREATIVE_VISUAL_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleApplyCreativePreset(preset)}
+                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#E36C2B] hover:shadow-md"
+                  >
+                    <div>
+                      <div className={`mb-2.5 h-2 w-full rounded-full bg-gradient-to-r ${preset.previewAccent}`} />
+                      <div className="mb-2.5 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-100 bg-slate-50 p-2">
+                        {preset.cells.slice(0, 3).map((mini) => (
+                          <div
+                            key={mini.caption}
+                            style={{ backgroundColor: mini.bg, borderColor: mini.border }}
+                            className="flex flex-col items-center rounded-lg border p-1.5"
+                          >
+                            <img src={mini.src} alt="" className="h-6 w-6 object-contain" />
+                            <span className="mt-1 line-clamp-1 text-[8px] font-extrabold text-slate-900">
+                              {mini.caption}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <span className="inline-block rounded bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-[#B84710]">
+                        {preset.badge}
+                      </span>
+                      <p className="mt-1.5 text-xs font-black text-slate-950 group-hover:text-[#D45A1A]">
+                        {preset.title}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                        {preset.description}
+                      </p>
+                    </div>
+                    <span className="mt-3 text-[11px] font-extrabold text-[#D45A1A]">
+                      Open Creative Sheet →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-3">
+              <p className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                Clinical &amp; Hardware Overlays
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {STUDIO_CLINICAL_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => handleApplyClinicalTemplate(tpl)}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-left transition hover:border-[#E36C2B] hover:bg-orange-50/40"
+                  >
+                    <div>
+                      <span className="inline-block rounded bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#D45A1A] ring-1 ring-slate-200">
+                        {tpl.badge}
+                      </span>
+                      <p className="mt-2 text-xs font-extrabold text-slate-900">{tpl.name}</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                        {tpl.description}
+                      </p>
+                    </div>
+                    <span className="mt-3 text-[11px] font-extrabold text-[#E36C2B]">
+                      Load Layout →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}
