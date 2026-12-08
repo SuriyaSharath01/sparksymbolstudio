@@ -1606,11 +1606,11 @@ function StudioWorkspace() {
           <button
             type="button"
             onClick={() => setShowEngineSidebar(true)}
-            className="flex min-h-12 min-w-0 flex-1 max-w-md items-center justify-between gap-2.5 rounded-full border border-slate-300 bg-slate-50 px-4 text-left text-xs sm:text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
+            className="flex min-h-12 min-w-[165px] sm:min-w-[210px] flex-1 max-w-md items-center justify-between gap-2 rounded-full border border-slate-300 bg-slate-50 px-3.5 text-left text-xs sm:text-sm font-semibold text-slate-600 shadow-inner transition hover:border-[#E36C2B] hover:bg-orange-50/50 hover:text-slate-900"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[#E36C2B]" />
-              <span className="truncate">Search Symbols &amp; Actions</span>
+              <span className="truncate">Search Symbols...</span>
             </span>
             <span className="hidden shrink-0 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 sm:inline">
               ⌘ K

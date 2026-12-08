@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { WidgitSentenceStrip, type StripSymbolItem } from '../WidgitSentenceStrip';
 import { TemplateGrid, type TemplatePillAction } from '../TemplateGrid';
 import { persistRemoteSymbolOffline, searchSymbolsCommercialSafe } from '../../utils/remoteSymbolSearch';
+import { speakWithNeuralVoice } from '../../utils/neuralSpeech';
 import type { SymbolAsset } from '../../types/symbols';
 import type { CellCompositeConfig } from '../../types/studio';
 import type { FitzgeraldKeyColor } from '../../data/symbols';
@@ -175,9 +176,62 @@ export function CustomBoardWorkspace<
     setViewMode,
   } = props;
 
+  type BoardSheetTheme = 'white' | 'vibrant' | 'pastel' | 'nhs' | 'contrast';
+  const BOARD_THEMES: {
+    id: BoardSheetTheme;
+    label: string;
+    swatch: string;
+    paperBg: string;
+    cardStyle: string;
+    textStyle: string;
+  }[] = [
+    {
+      id: 'white',
+      label: 'White',
+      swatch: 'bg-white border-slate-400',
+      paperBg: '#FFFFFF',
+      cardStyle: 'bg-white',
+      textStyle: 'text-slate-950',
+    },
+    {
+      id: 'vibrant',
+      label: 'Vibrant',
+      swatch: 'bg-gradient-to-tr from-amber-300 via-emerald-300 to-sky-300 border-amber-500',
+      paperBg: '#FFFBEB',
+      cardStyle: 'bg-gradient-to-b from-white to-amber-50/70 shadow-xs',
+      textStyle: 'text-slate-950',
+    },
+    {
+      id: 'pastel',
+      label: 'Pastel',
+      swatch: 'bg-gradient-to-tr from-stone-200 via-teal-100 to-amber-100 border-teal-400',
+      paperBg: '#FAF8F5',
+      cardStyle: 'bg-[#FDFCFB]',
+      textStyle: 'text-slate-900',
+    },
+    {
+      id: 'nhs',
+      label: 'NHS',
+      swatch: 'bg-teal-600 border-teal-800',
+      paperBg: '#F0FDFA',
+      cardStyle: 'bg-white !border-teal-700',
+      textStyle: 'text-slate-950',
+    },
+    {
+      id: 'contrast',
+      label: 'Contrast',
+      swatch: 'bg-[#FFF04B] border-black',
+      paperBg: '#FFFFFF',
+      cardStyle: '!bg-[#FFF04B] !border-black !border-[3px]',
+      textStyle: '!text-black',
+    },
+  ];
+
   const [gridPreset, setGridPreset] = useState<GridPreset>('3x2');
   const [fitzgeraldKey, setFitzgeraldKey] = useState<boolean>(true);
   const [uppercaseLabels, setUppercaseLabels] = useState<boolean>(false);
+  const [boardTheme, setBoardTheme] = useState<BoardSheetTheme>('vibrant');
+  const activeBoardTheme = BOARD_THEMES.find((t) => t.id === boardTheme) ?? BOARD_THEMES[0];
   const [extendedSymbols, setExtendedSymbols] = useState<(SymbolCatalogItem & { asset?: SymbolAsset })[]>([]);
   const [searchingExtended, setSearchingExtended] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -303,27 +357,43 @@ export function CustomBoardWorkspace<
 
   const visualSizeClass =
     activePreset === '2x1' || activePreset === '2x2'
-      ? 'h-24 w-24'
+      ? 'h-32 w-32'
       : activePreset === '3x3'
-        ? 'h-16 w-16'
-        : 'h-20 w-20';
+        ? 'h-24 w-24'
+        : 'h-28 w-28';
+
+  const autoResizeTextarea = (el: HTMLTextAreaElement | null) => {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
-      {/* CENTRE: Crisp White A4 Paper Stage + Sentence Strip Below */}
+    <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_270px] lg:grid-cols-[minmax(0,1fr)_310px] xl:grid-cols-[minmax(0,1fr)_340px]">
+      {/* CENTRE: Crisp A4 Paper Stage + Sentence Strip Below */}
       <div className="min-w-0 space-y-5">
-        <section aria-label="A4 Communication Board Sheet" className="spark-canvas-paper">
+        <section
+          aria-label="A4 Communication Board Sheet"
+          style={{ backgroundColor: activeBoardTheme.paperBg }}
+          className="spark-canvas-paper transition-colors"
+        >
           <div className="mb-5 space-y-3 border-b-2 border-slate-900 pb-3.5">
-            {/* Row 1: Full-width Editable A4 Board Title */}
-            <div className="flex w-full items-center gap-2.5">
-              {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
-              <input
-                type="text"
+            {/* Row 1: Full-width Wrapping Editable A4 Board Title */}
+            <div className="flex w-full items-start gap-2.5">
+              <span className="mt-1 shrink-0">
+                {renderHeaderIcon ? renderHeaderIcon() : <span aria-hidden="true">📋</span>}
+              </span>
+              <textarea
+                ref={autoResizeTextarea}
+                rows={1}
                 value={boardTitle}
-                onChange={(e) => setBoardTitle(e.target.value)}
+                onChange={(e) => {
+                  setBoardTitle(e.target.value);
+                  autoResizeTextarea(e.currentTarget);
+                }}
                 aria-label="A4 board title"
                 placeholder="Untitled Communication Board"
-                className="w-full min-w-0 bg-transparent text-xl font-black tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
+                className="w-full min-w-0 resize-none overflow-hidden bg-transparent text-lg sm:text-xl font-black leading-snug tracking-tight text-slate-950 placeholder:text-slate-400 focus:outline-none"
               />
             </div>
 
@@ -386,14 +456,50 @@ export function CustomBoardWorkspace<
                   {uppercaseLabels ? 'AA' : 'Aa'}
                 </button>
 
+                <div
+                  role="group"
+                  aria-label="Board theme"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1"
+                >
+                  {BOARD_THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setBoardTheme(t.id)}
+                      title={`${t.label} sheet theme`}
+                      className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold transition ${
+                        boardTheme === t.id
+                          ? 'bg-slate-900 text-white shadow-2xs'
+                          : 'text-slate-700 hover:bg-white'
+                      }`}
+                    >
+                      <span className={`h-2.5 w-2.5 rounded-full border ${t.swatch}`} />
+                      <span className="hidden xl:inline">{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+
                 {customBoard.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('focus')}
-                    className="min-h-11 rounded-xl bg-emerald-700 px-4 text-xs font-extrabold text-white transition hover:bg-emerald-800"
-                  >
-                    Focus View
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void speakWithNeuralVoice(
+                          visibleTiles.map((t) => t.title).join('. ')
+                        )
+                      }
+                      className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-xs font-extrabold text-slate-800 transition hover:border-[#D45A1A]"
+                    >
+                      Read Aloud
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('focus')}
+                      className="min-h-11 rounded-xl bg-emerald-700 px-3.5 text-xs font-extrabold text-white transition hover:bg-emerald-800"
+                    >
+                      Focus View
+                    </button>
+                  </>
                 )}
               </div>
             </div>
@@ -435,13 +541,13 @@ export function CustomBoardWorkspace<
               {visibleTiles.map((tile, idx) => (
                 <div
                   key={tile.id}
-                  className={`group relative flex min-h-[168px] flex-col items-center justify-between rounded-xl p-3.5 text-center transition ${
+                  className={`group relative flex min-h-[188px] flex-col items-center justify-between rounded-2xl p-3.5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
                     tile.fitzgeraldColor
                       ? getFitzgeraldColorClass(tile.fitzgeraldColor)
                       : fitzgeraldKey
                         ? getFitzgeraldCardStyle(tile.title)
                         : 'border-2 border-slate-900 bg-white hover:border-[#E36C2B]'
-                  }`}
+                  } ${activeBoardTheme.cardStyle}`}
                 >
                   {/* Subtle hover controls — hidden during print */}
                   <div className="no-print absolute top-1.5 right-1.5 left-1.5 flex items-center justify-between opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100">
@@ -483,7 +589,12 @@ export function CustomBoardWorkspace<
                     <span className="h-2" aria-hidden="true" />
                   )}
 
-                  <div className="my-1 flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void speakWithNeuralVoice(tile.title)}
+                    title={`Click to speak "${tile.title}"`}
+                    className="my-1 flex flex-1 items-center justify-center rounded-xl p-1 transition hover:scale-105 cursor-pointer"
+                  >
                     {renderTileVisual({
                       src: tile.imageSrc,
                       alt: tile.title,
@@ -492,14 +603,18 @@ export function CustomBoardWorkspace<
                       composite: tile.composite,
                       sizeClass: visualSizeClass,
                     })}
-                  </div>
+                  </button>
 
-                  <input
-                    type="text"
+                  <textarea
+                    ref={autoResizeTextarea}
+                    rows={1}
                     value={tile.title}
-                    onChange={(e) => handleRenameTile(tile.id, e.target.value)}
+                    onChange={(e) => {
+                      handleRenameTile(tile.id, e.target.value);
+                      autoResizeTextarea(e.currentTarget);
+                    }}
                     aria-label={`Caption for ${tile.title}`}
-                    className={`mt-1 w-full rounded bg-transparent px-1 py-0.5 text-center text-sm font-extrabold text-slate-950 transition hover:bg-white/70 focus:bg-orange-50 focus:outline-none ${
+                    className={`mt-1.5 w-full resize-none overflow-hidden rounded-lg bg-transparent px-1 py-0.5 text-center text-xs sm:text-sm font-black leading-snug transition hover:bg-white/80 focus:bg-orange-50 focus:outline-none ${activeBoardTheme.textStyle} ${
                       uppercaseLabels ? 'uppercase' : ''
                     }`}
                   />
