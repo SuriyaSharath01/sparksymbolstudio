@@ -1250,7 +1250,7 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                 onChange={(e) => setHideSmallWords(e.target.checked)}
                 className="accent-slate-900"
               />
-              <span>Hide small words</span>
+              <span>Hide filler words</span>
             </label>
 
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100">
@@ -1506,7 +1506,6 @@ export const EasyReadWriterPanel: React.FC<Props> = ({
                       title={mode.description}
                       onClick={() => {
                         setSymbolisationMode(mode.id);
-                        setWordOverrides({});
                         setSelectedTokenKey(null);
                       }}
                       className={`min-h-12 min-w-12 rounded-xl border px-2 py-2 text-left text-[11px] font-extrabold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 ${
