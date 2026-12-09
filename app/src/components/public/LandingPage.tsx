@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,21 +6,23 @@ import {
   BookOpen,
   Building2,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
   FileCheck2,
   FileText,
   GraduationCap,
   Heart,
   Layers,
   LayoutGrid,
+  Moon,
   Printer,
   QrCode,
   Scissors,
   ShieldCheck,
   Sparkles,
   Stethoscope,
+  Sun,
   Volume2,
   X,
 } from 'lucide-react';
@@ -72,7 +74,8 @@ interface SpatialStageCard {
   subtitle: string;
   phrase: string;
   accentHex: string;
-  glowGradient: string;
+  daylightGlow: string;
+  obsidianGlow: string;
   previewSymbol: string;
 }
 
@@ -96,6 +99,7 @@ const ABSTRACT_WORDS = new Set([
   'my',
 ]);
 
+/* 7-item symmetric 3D perspective arc (-3, -2, -1, 0, +1, +2, +3) */
 const SPATIAL_STAGE_CARDS: SpatialStageCard[] = [
   {
     id: 'disambiguation',
@@ -103,11 +107,13 @@ const SPATIAL_STAGE_CARDS: SpatialStageCard[] = [
     watermark: 'CONTEXT',
     title: 'Context Sense Engine',
     badge: '75.8k Concept Graph',
-    subtitle: 'Distinguishes "drink" (verb) from "a drink" (cup) live above each word.',
+    subtitle: 'Distinguishes "drink" (verb) from "a drink" (cup) live above every word.',
     phrase: 'I can drink a drink from a can',
     accentHex: '#D45A1A',
-    glowGradient:
-      'radial-gradient(circle at 50% 42%, rgba(212, 90, 26, 0.16) 0%, rgba(251, 191, 36, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(212, 90, 26, 0.16) 0%, rgba(251, 191, 36, 0.08) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(227, 108, 43, 0.34) 0%, rgba(180, 83, 9, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
     previewSymbol: '/symbols/spark-core/drink.webp',
   },
   {
@@ -118,9 +124,11 @@ const SPATIAL_STAGE_CARDS: SpatialStageCard[] = [
     badge: 'CQC 2026 KLOEs',
     subtitle: '1:1 A4 laminated bedroom & kitchen routine with +3-month review footer.',
     phrase: 'Wash hands drink tea',
-    accentHex: '#0F766E',
-    glowGradient:
-      'radial-gradient(circle at 50% 42%, rgba(15, 118, 110, 0.16) 0%, rgba(45, 212, 191, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    accentHex: '#0D9488',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(13, 148, 136, 0.16) 0%, rgba(45, 212, 191, 0.08) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(20, 184, 166, 0.32) 0%, rgba(15, 118, 110, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
     previewSymbol: '/symbols/spark-core/handwashing.webp',
   },
   {
@@ -131,23 +139,72 @@ const SPATIAL_STAGE_CARDS: SpatialStageCard[] = [
     badge: 'Offline Scan-to-Talk',
     subtitle: 'Paramedics scan the top-right QR for a 6-tile talker with zero cloud login.',
     phrase: 'Go hospital nurse safe',
-    accentHex: '#0369A1',
-    glowGradient:
-      'radial-gradient(circle at 50% 42%, rgba(3, 105, 161, 0.16) 0%, rgba(56, 189, 248, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    accentHex: '#0284C7',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(2, 132, 199, 0.16) 0%, rgba(56, 189, 248, 0.08) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(14, 165, 233, 0.32) 0%, rgba(3, 105, 161, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
     previewSymbol: '/symbols/spark-core/hospital.webp',
   },
   {
     id: 'pii-scrub',
     mode: 'lanyard',
     watermark: 'ZERO PII',
-    title: 'Staff Lanyard & GDPR Scrub',
+    title: 'Lanyard & GDPR Scrub',
     badge: 'UK GDPR Firewall',
     subtitle: 'Names & 10-digit NHS numbers are scrubbed locally before 6-up printing.',
     phrase: 'John Smith NHS 485 777 3456 needs quiet break',
-    accentHex: '#B45309',
-    glowGradient:
-      'radial-gradient(circle at 50% 42%, rgba(180, 83, 9, 0.15) 0%, rgba(245, 158, 11, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    accentHex: '#D97706',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(217, 119, 6, 0.16) 0%, rgba(251, 191, 36, 0.08) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(245, 158, 11, 0.30) 0%, rgba(180, 83, 9, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
     previewSymbol: '/symbols/spark-core/safe.svg',
+  },
+  {
+    id: 'calm-regulation',
+    mode: 'a4',
+    watermark: 'CALM',
+    title: 'Sensory Co-Regulation',
+    badge: 'Low-Arousal PBS',
+    subtitle: 'Predictable quiet-break prompts that de-escalate overload before crisis.',
+    phrase: 'Wait quiet listen help',
+    accentHex: '#059669',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(5, 150, 105, 0.16) 0%, rgba(52, 211, 153, 0.08) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(16, 185, 129, 0.32) 0%, rgba(4, 120, 87, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
+    previewSymbol: '/symbols/spark-core/calm.svg',
+  },
+  {
+    id: 'easy-read-clinic',
+    mode: 'sentence',
+    watermark: 'EASY READ',
+    title: 'GP & Clinic Easy Read',
+    badge: '≤8 Symbols / Line',
+    subtitle: 'Plain-English appointment guides with British neural voice read-aloud.',
+    phrase: 'Doctor listen and help me',
+    accentHex: '#E11D48',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(225, 29, 72, 0.14) 0%, rgba(251, 113, 133, 0.07) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(244, 63, 94, 0.32) 0%, rgba(190, 18, 60, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
+    previewSymbol: '/symbols/spark-core/doctor.svg',
+  },
+  {
+    id: 'meal-choice',
+    mode: 'lanyard',
+    watermark: 'CHOICE',
+    title: 'Mealtime & Drink Strip',
+    badge: 'Keyring & Mat Ready',
+    subtitle: 'High-contrast choice cards so non-speaking adults choose independently.',
+    phrase: 'I want eat breakfast water',
+    accentHex: '#7C3AED',
+    daylightGlow:
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(124, 58, 237, 0.14) 0%, rgba(167, 139, 250, 0.07) 42%, rgba(242, 243, 245, 0) 76%)',
+    obsidianGlow:
+      'radial-gradient(ellipse 62% 50% at 50% 48%, rgba(139, 92, 246, 0.32) 0%, rgba(109, 40, 217, 0.14) 45%, rgba(7, 9, 14, 0) 76%)',
+    previewSymbol: '/symbols/spark-core/breakfast.webp',
   },
 ];
 
@@ -233,21 +290,21 @@ const SENSE_ALTERNATIVES: Record<string, { label: string; src: string; pos: stri
 
 const ANATOMY_CALLOUTS = [
   {
-    pin: '01 · Grammar & Sense',
-    title: '75.8k Concept Graph',
-    detail: 'Resolves verb vs noun context live with Fitzgerald Key colour borders.',
+    pin: '01 · Concept Graph',
+    title: '75,800-Lemma UK Sense Engine',
+    detail: 'Resolves verb vs noun meaning live with Fitzgerald Key grammar borders.',
     tone: 'border-amber-300 bg-amber-50/95 text-amber-950',
   },
   {
     pin: '02 · Local Firewall',
     title: 'Zero-PII Browser Scrubbing',
-    detail: 'Resident names & 10-digit NHS numbers redacting in RAM before print.',
+    detail: 'Resident names & 10-digit NHS numbers redact in RAM before print.',
     tone: 'border-teal-300 bg-teal-50/95 text-teal-950',
   },
   {
-    pin: '03 · Print Precision',
-    title: '1:1 Millimetre Geometry',
-    detail: 'Exact A4 grids, 58×112mm lanyards & 50mm PECS tiles with cut guides.',
+    pin: '03 · Print Geometry',
+    title: '1:1 Millimetre A4 & Lanyards',
+    detail: 'Exact A4 grids, 58×112mm keyring cards & 50mm Velcro PECS tiles.',
     tone: 'border-orange-300 bg-orange-50/95 text-orange-950',
   },
   {
@@ -255,6 +312,60 @@ const ANATOMY_CALLOUTS = [
     title: 'NHS AIS & +3m Review Stamp',
     detail: 'Offline #v1= fragment QR bridge + CQC Regulation 9 review footer.',
     tone: 'border-sky-300 bg-sky-50/95 text-sky-950',
+  },
+];
+
+const SCROLL_STORY_CHAPTERS = [
+  {
+    id: 'chapter-context',
+    step: '01 / 04',
+    tag: 'Semantic Disambiguation',
+    heading: 'Symbols appear above every word—with clinical sense precision.',
+    body: 'Instead of crude keyword matching, Rupam analyses sentence grammar in real time—separating actions from objects and letting SaLTs or support workers switch symbol senses in one click.',
+    metric: '75.8k UK lemmas · ≤8 symbols/line Easy Read linter',
+  },
+  {
+    id: 'chapter-xray',
+    step: '02 / 04',
+    tag: 'X-Ray Clinical & DPIA Anatomy',
+    heading: 'Four built-in safeguards engineered for locked-down UK care & NHS PCs.',
+    body: 'Every printed sheet and digital talker carries automatic PII redaction, Fitzgerald Key colour coding, 1:1 millimetre cut guides, and a +3-month CQC Regulation 9 review stamp.',
+    metric: 'Zero Windows installers · Zero cloud PII uploads',
+  },
+  {
+    id: 'chapter-kinetic',
+    step: '03 / 04',
+    tag: 'Architecture Guarantee',
+    heading: 'Zero server storage. 100% offline PWA continuity.',
+    body: 'Hospital basements, community outings, and locked-down care home workstations stay completely operational without Wi-Fi or per-seat activation keys—backed by open .obf portability.',
+    metric: 'Open Board Format (.obf) · Zero 100-symbol caps',
+  },
+  {
+    id: 'chapter-faq',
+    step: '04 / 04',
+    tag: 'Governance & Procurement FAQ',
+    heading: 'Answers for Registered Managers, SENCOs & IG Leads.',
+    body: 'Everything your inspection, safeguarding, and finance teams ask before standardising on Rupam across a care home, school, or NHS ward.',
+    metric: 'HMRC-compliant Quote PDF in 10 seconds',
+  },
+];
+
+const GOVERNANCE_FAQS = [
+  {
+    q: 'Are resident names or NHS numbers ever uploaded to external servers?',
+    a: 'Never. Rupam runs 100% locally in the browser using IndexedDB and volatile screen RAM. Personal identifiers are scrubbed on-device before printing, and QR codes encode compressed symbol IDs inside the URL fragment (#v1=), which browsers never send over HTTP.',
+  },
+  {
+    q: 'How does Rupam support CQC Regulation 9 and NHS AIS Step 6 inspections?',
+    a: 'Every A4 board and Hospital Passport automatically stamps prepared-by role, creation date, and a +3-month review due date, paired with 1-click AIS Step 6 CSV audit exports and a printable Manager DPIA Brief.',
+  },
+  {
+    q: 'Do we need IT admin rights or separate licences for Writer, Studio, and Kiosk?',
+    a: 'No. Rupam runs immediately in Chrome, Edge, or Safari with zero .exe/.msi installation, and every plan includes Rupam Writer (Easy Read), Rupam Studio (A4 boards, lanyards, signage & PECS), and the offline Touch Talker together.',
+  },
+  {
+    q: 'Are there 100-symbol distribution caps on public leaflets or signage?',
+    a: 'Zero caps. Organisations and charities can print and publish unlimited Easy Read guides, venue wayfinding signage, and open .obf boards without paying per-symbol royalties.',
   },
 ];
 
@@ -401,7 +512,10 @@ export const LandingPage: React.FC = () => {
   );
   const lookupIndex = useMemo(() => buildSymbolLookupIndex(symbols), [symbols]);
 
+  // 2026 Spatial Stage State
+  const [stageSurface, setStageSurface] = useState<'daylight' | 'obsidian'>('daylight');
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
+  const [scanPulseKey, setScanPulseKey] = useState<number>(0);
   const [inputText, setInputText] = useState<string>(SPATIAL_STAGE_CARDS[0].phrase);
   const [heroViewMode, setHeroViewMode] = useState<'sentence' | 'a4' | 'lanyard' | 'qr'>('sentence');
   const [symbolPalette, setSymbolPalette] = useState<'color' | 'mono' | 'high-contrast'>('color');
@@ -411,8 +525,11 @@ export const LandingPage: React.FC = () => {
   const [senseOverrides, setSenseOverrides] = useState<Record<string, string>>({});
   const [voiceId, setVoiceId] = useState<SparkNeuralVoiceId>(() => getSelectedNeuralVoiceId());
 
-  // Interactive Cognitive Load Lens (Before vs After Easy Read)
-  const [easyReadLensOn, setEasyReadLensOn] = useState<boolean>(true);
+  // Scroll-Choreographed Sticky Showcase State (video_1.mp4 00:05-00:12)
+  const scrollStoryRef = useRef<HTMLElement | null>(null);
+  const wheelCooldownRef = useRef<number>(0);
+  const [storyChapterIndex, setStoryChapterIndex] = useState<number>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
 
   // HMRC-compliant Manager Quote PDF modal state
   const [quoteModalOpen, setQuoteModalOpen] = useState<boolean>(false);
@@ -454,21 +571,67 @@ export const LandingPage: React.FC = () => {
     };
   }, []);
 
+  // Scroll-driven choreography observer for the sticky storytelling showcase
+  useEffect(() => {
+    const onScroll = () => {
+      const el = scrollStoryRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      const progressed = Math.min(1, Math.max(0, -rect.top / scrollable));
+      const idx = Math.min(
+        SCROLL_STORY_CHAPTERS.length - 1,
+        Math.floor(progressed * SCROLL_STORY_CHAPTERS.length),
+      );
+      setStoryChapterIndex(idx);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const triggerScanBeam = () => {
+    if (!lowArousal) {
+      setScanPulseKey((prev) => prev + 1);
+    }
+  };
+
   const selectSpatialCard = (idx: number) => {
-    const normalized = (idx + SPATIAL_STAGE_CARDS.length) % SPATIAL_STAGE_CARDS.length;
+    const total = SPATIAL_STAGE_CARDS.length;
+    const normalized = ((idx % total) + total) % total;
     const next = SPATIAL_STAGE_CARDS[normalized];
     setActiveCardIndex(normalized);
     setSelectedWordSense(null);
     setInputText(next.phrase);
     setHeroViewMode(next.mode);
+    triggerScanBeam();
+  };
+
+  const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18) {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - wheelCooldownRef.current < 260) return;
+      wheelCooldownRef.current = now;
+      selectSpatialCard(activeCardIndex + (e.deltaX > 0 ? 1 : -1));
+    }
   };
 
   const activeStage = SPATIAL_STAGE_CARDS[activeCardIndex] || SPATIAL_STAGE_CARDS[0];
-  const prevStageIndex =
-    (activeCardIndex - 1 + SPATIAL_STAGE_CARDS.length) % SPATIAL_STAGE_CARDS.length;
-  const nextStageIndex = (activeCardIndex + 1) % SPATIAL_STAGE_CARDS.length;
-  const leftStageCard = SPATIAL_STAGE_CARDS[prevStageIndex];
-  const rightStageCard = SPATIAL_STAGE_CARDS[nextStageIndex];
+  const isObsidian = stageSurface === 'obsidian' && !lowArousal;
+
+  // Compute symmetric 7-slot 3D orbit offsets (-3, -2, -1, 0, +1, +2, +3)
+  const orbitSlots = useMemo(() => {
+    const total = SPATIAL_STAGE_CARDS.length;
+    return [-3, -2, -1, 0, 1, 2, 3].map((offset) => {
+      const cardIdx = (((activeCardIndex + offset) % total) + total) % total;
+      return {
+        offset,
+        cardIdx,
+        card: SPATIAL_STAGE_CARDS[cardIdx],
+      };
+    });
+  }, [activeCardIndex]);
 
   const { cleaned: scrubbedText, redactedCount } = scrubPreviewText(inputText);
 
@@ -589,27 +752,80 @@ export const LandingPage: React.FC = () => {
 
   return (
     <PublicLayout>
+      <style>{`
+        @keyframes rupamScanLine {
+          0% { top: 0%; opacity: 0; }
+          12% { opacity: 1; }
+          88% { opacity: 1; }
+          100% { top: 100%; opacity: 0; }
+        }
+        @keyframes rupamWipeReveal {
+          0% { clip-path: inset(0 0 100% 0); }
+          100% { clip-path: inset(0 0 0% 0); }
+        }
+        .rupam-scan-line {
+          animation: rupamScanLine 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .rupam-wipe-reveal {
+          animation: rupamWipeReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+      `}</style>
+
       <div className="spark-landing-body bg-[#F7F7F5] text-slate-900">
-        {/* 1. 2026 SPATIAL STUDIO HERO — ORBITING SCENARIO STAGE + LIVE SYMBOL-ABOVE-TEXT */}
+        {/* ========================================================================
+            1. 2026 SPATIAL STUDIO CONFIGURATOR & 7-CARD 3D PERSPECTIVE ARC
+            Combines video_2.mp4 daylight studio horizon + scan-beam wipe + bottom dock
+            with video_1.mp4 7-item curved 3D perspective fan & radial spotlight glow
+           ======================================================================== */}
         <section
-          style={{ backgroundImage: lowArousal ? undefined : activeStage.glowGradient }}
-          className="relative overflow-hidden border-b border-slate-200 bg-white px-4 sm:px-6 pt-8 pb-12 lg:pt-12 lg:pb-16 transition-all duration-500"
+          onWheel={handleStageWheel}
+          onKeyDown={(e) => {
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+            if (e.key === 'ArrowLeft') selectSpatialCard(activeCardIndex - 1);
+            if (e.key === 'ArrowRight') selectSpatialCard(activeCardIndex + 1);
+          }}
+          style={{
+            backgroundImage: lowArousal
+              ? undefined
+              : isObsidian
+                ? activeStage.obsidianGlow
+                : activeStage.daylightGlow,
+          }}
+          className={`relative overflow-hidden border-b px-4 sm:px-6 pt-6 pb-12 lg:pt-9 lg:pb-14 transition-colors duration-500 ${
+            isObsidian
+              ? 'border-slate-800 bg-[#07090E] text-white'
+              : 'border-slate-200 bg-[#F2F3F5] text-slate-950'
+          }`}
         >
-          {/* Giant Editorial Watermark Typography (Daylight Studio Depth) */}
+          {/* Studio Horizon Floor Plane (video_2.mp4 architectural studio depth) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-x-0 top-14 flex justify-center overflow-hidden"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[38%] border-t transition-colors duration-500 ${
+              isObsidian
+                ? 'border-white/[0.06] bg-gradient-to-b from-white/[0.02] to-black/60'
+                : 'border-slate-300/60 bg-gradient-to-b from-white/50 to-[#E7E9ED]/80'
+            }`}
+          />
+
+          {/* Giant Architectural Watermark Typography (video_2.mp4 "FIT" / video_1.mp4 kinetic type) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-x-0 top-20 sm:top-16 flex justify-center overflow-hidden"
           >
-            <span className="text-[19vw] lg:text-[15rem] font-black tracking-tighter leading-none text-slate-900/[0.035] uppercase whitespace-nowrap">
+            <span
+              className={`text-[21vw] lg:text-[15.5rem] font-black tracking-tighter leading-none uppercase whitespace-nowrap transition-colors duration-500 ${
+                isObsidian ? 'text-white/[0.055]' : 'text-slate-900/[0.055]'
+              }`}
+            >
               {activeStage.watermark}
             </span>
           </div>
 
-          <div className="relative mx-auto max-w-7xl space-y-7">
-            {/* Top Editorial Header + Top Mode Pill Rail */}
-            <div className="flex flex-col items-center text-center space-y-4 max-w-3xl mx-auto">
+          <div className="relative mx-auto max-w-7xl space-y-6">
+            {/* Top Editorial Title + Frosted Category/Surface Capsule (video_2.mp4 top pill bar) */}
+            <div className="flex flex-col items-center text-center space-y-3.5 max-w-3xl mx-auto">
               {pointReaderEnabled && (
-                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-1.5 shadow-2xs backdrop-blur-md">
+                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-1.5 text-slate-900 shadow-2xs backdrop-blur-md">
                   {[
                     { label: 'Write', src: '/symbols/spark-core/ask.svg' },
                     { label: 'Print A4', src: '/symbols/spark-core/choice.webp' },
@@ -627,24 +843,73 @@ export const LandingPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/90 px-3.5 py-1 text-[11px] font-extrabold text-teal-900 backdrop-blur-xs">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />
-                <span>NHS AIS 6-Step · CQC 2026 KLOEs · Zero-PII Browser Communication OS</span>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-extrabold backdrop-blur-xs ${
+                    isObsidian
+                      ? 'border-teal-400/30 bg-teal-950/70 text-teal-200'
+                      : 'border-teal-200 bg-white/85 text-teal-900'
+                  }`}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
+                  <span>NHS AIS 6-Step · CQC 2026 KLOEs · Zero-PII Offline OS</span>
+                </span>
+
+                {!lowArousal && (
+                  <div
+                    className={`inline-flex rounded-full border p-0.5 text-[10px] font-extrabold ${
+                      isObsidian
+                        ? 'border-white/15 bg-white/10 text-slate-200'
+                        : 'border-slate-300/80 bg-white/85 text-slate-700'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStageSurface('daylight');
+                        triggerScanBeam();
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                        !isObsidian ? 'bg-slate-950 text-white' : 'hover:text-white'
+                      }`}
+                    >
+                      <Sun className="h-3 w-3" />
+                      <span>Daylight Studio</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStageSurface('obsidian');
+                        triggerScanBeam();
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                        isObsidian ? 'bg-[#D45A1A] text-white' : 'hover:text-slate-950'
+                      }`}
+                    >
+                      <Moon className="h-3 w-3" />
+                      <span>Obsidian Stage</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.04] text-slate-950">
+              <h1
+                className={`text-3xl sm:text-5xl lg:text-[3.4rem] font-black tracking-tight leading-[1.04] ${
+                  isObsidian ? 'text-white' : 'text-slate-950'
+                }`}
+              >
                 Visual symbols that help{' '}
                 <span className="text-[#D45A1A]">everyone understand.</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-                Type plain English and watch canonical UK symbols appear directly above every word.
-                Switch formats in one click—from Easy Read sheets to 1:1 A4 boards, 6-up lanyards,
-                and offline Hospital Passports.
-              </p>
-
-              {/* Top Output Format Switcher Pill Bar */}
-              <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-xs backdrop-blur-md">
+              {/* Frosted Glass Output Mode Switcher Pill Capsule */}
+              <div
+                className={`inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border p-1.5 shadow-sm backdrop-blur-xl ${
+                  isObsidian
+                    ? 'border-white/15 bg-white/[0.07]'
+                    : 'border-white/90 bg-white/80'
+                }`}
+              >
                 {(
                   [
                     { id: 'sentence', label: 'Symbol-Above-Text', icon: FileText },
@@ -659,11 +924,18 @@ export const LandingPage: React.FC = () => {
                     <button
                       key={mode.id}
                       type="button"
-                      onClick={() => setHeroViewMode(mode.id)}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                      onClick={() => {
+                        setHeroViewMode(mode.id);
+                        triggerScanBeam();
+                      }}
+                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all ${
                         active
-                          ? 'bg-slate-950 text-white shadow-xs'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                          ? isObsidian
+                            ? 'bg-white text-slate-950 shadow-xs'
+                            : 'bg-slate-950 text-white shadow-xs'
+                          : isObsidian
+                            ? 'text-slate-300 hover:bg-white/10 hover:text-white'
+                            : 'text-slate-600 hover:bg-white hover:text-slate-950'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5 text-[#D45A1A]" />
@@ -675,56 +947,137 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAnatomyOpen((prev) => !prev)}
-                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-all ${
                     anatomyOpen
-                      ? 'border-[#D45A1A] bg-orange-50 text-[#B84710]'
-                      : 'border-slate-200 bg-[#F7F7F5] text-slate-800 hover:border-[#D45A1A]'
+                      ? 'border-[#D45A1A] bg-[#D45A1A] text-white'
+                      : isObsidian
+                        ? 'border-white/15 bg-white/5 text-slate-200 hover:border-[#D45A1A]'
+                        : 'border-slate-200/90 bg-white/90 text-slate-800 hover:border-[#D45A1A]'
                   }`}
                 >
-                  <Layers className="h-3.5 w-3.5 text-[#D45A1A]" />
-                  <span>{anatomyOpen ? 'Hide X-Ray Pins' : 'X-Ray Clinical Anatomy'}</span>
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>{anatomyOpen ? 'Hide X-Ray Pins' : 'X-Ray Anatomy'}</span>
                 </button>
               </div>
             </div>
 
-            {/* 3-COLUMN SPATIAL ORBITING STAGE (Left Flanking Card · Central Focal Canvas · Right Flanking Card) */}
-            <div className="grid grid-cols-1 items-center gap-4 lg:gap-5 md:grid-cols-12 [perspective:1400px]">
-              {/* Left Flanking Orbit Card (Desktop) */}
-              <div className="hidden md:flex md:col-span-3 justify-end">
-                <button
-                  type="button"
-                  onClick={() => selectSpatialCard(prevStageIndex)}
-                  aria-label={`Switch to ${leftStageCard.title}`}
-                  className={`group w-full max-w-[250px] text-left rounded-3xl border border-slate-200/90 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:border-[#D45A1A] ${
-                    lowArousal
-                      ? ''
-                      : '[transform:rotateY(14deg)_scale(0.9)] hover:[transform:rotateY(6deg)_scale(0.95)]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
-                    <span>{leftStageCard.badge}</span>
-                    <ChevronLeft className="h-4 w-4 text-slate-500 group-hover:text-[#D45A1A]" />
-                  </div>
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-2.5 mb-3">
-                    <SparkSymbol src={leftStageCard.previewSymbol} alt="" className="h-9 w-9" />
-                  </div>
-                  <div className="text-sm font-black text-slate-900 group-hover:text-[#D45A1A] transition">
-                    {leftStageCard.title}
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-slate-500 line-clamp-2">
-                    {leftStageCard.subtitle}
-                  </p>
-                </button>
+            {/* ====================================================================
+                SYMMETRIC 7-CARD 3D PERSPECTIVE ORBIT STAGE (-3, -2, -1, 0, +1, +2, +3)
+               ==================================================================== */}
+            <div className="relative flex items-center justify-center py-2 [perspective:1600px]">
+              {/* Outer Left Orbit Cards (-3 and -2) on Wide Viewports */}
+              <div className="hidden xl:flex items-center gap-3 mr-3 shrink-0">
+                {orbitSlots
+                  .filter((s) => s.offset === -3 || s.offset === -2)
+                  .map(({ offset, cardIdx, card }) => {
+                    const isFar = offset === -3;
+                    return (
+                      <button
+                        key={`orbit-${offset}-${card.id}`}
+                        type="button"
+                        onClick={() => selectSpatialCard(cardIdx)}
+                        aria-label={`Orbit to ${card.title}`}
+                        className={`group text-left rounded-2xl border p-3.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-md ${
+                          isFar
+                            ? 'w-[128px] opacity-45 hover:opacity-85 [transform:rotateY(24deg)_translateY(16px)_scale(0.82)]'
+                            : 'w-[152px] opacity-70 hover:opacity-100 [transform:rotateY(18deg)_translateY(8px)_scale(0.9)]'
+                        } ${
+                          isObsidian
+                            ? 'border-white/10 bg-white/[0.05] text-white hover:border-[#D45A1A]'
+                            : 'border-white/80 bg-white/65 text-slate-900 shadow-xs hover:bg-white hover:border-[#D45A1A]'
+                        }`}
+                      >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 border border-slate-200/80 p-1.5 mb-2">
+                          <SparkSymbol src={card.previewSymbol} alt="" className="h-7 w-7" />
+                        </div>
+                        <div className="text-[11px] font-black leading-tight line-clamp-1">
+                          {card.title}
+                        </div>
+                        <div
+                          className={`mt-0.5 text-[9px] font-bold truncate ${
+                            isObsidian ? 'text-slate-400' : 'text-slate-500'
+                          }`}
+                        >
+                          {card.badge}
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
 
-              {/* Center Focal Tactile Paper Stage */}
-              <div className="md:col-span-6">
+              {/* Inner Left Orbit Card (-1) — Visible on Split-Screen md+ */}
+              {(() => {
+                const leftSlot = orbitSlots.find((s) => s.offset === -1)!;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => selectSpatialCard(leftSlot.cardIdx)}
+                    aria-label={`Previous scenario: ${leftSlot.card.title}`}
+                    className={`hidden md:flex flex-col justify-between text-left w-[176px] lg:w-[205px] shrink-0 mr-3 lg:mr-4 rounded-3xl border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-md ${
+                      lowArousal
+                        ? ''
+                        : '[transform:rotateY(14deg)_translateY(4px)_scale(0.94)] hover:[transform:rotateY(6deg)_scale(0.98)]'
+                    } ${
+                      isObsidian
+                        ? 'border-white/15 bg-white/[0.07] text-white hover:border-[#D45A1A]'
+                        : 'border-white/90 bg-white/80 text-slate-900 shadow-sm hover:bg-white hover:border-[#D45A1A]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[9px] font-extrabold uppercase tracking-wider opacity-70 mb-2.5">
+                      <span>{leftSlot.card.badge}</span>
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-2 mb-2.5">
+                      <SparkSymbol src={leftSlot.card.previewSymbol} alt="" className="h-8 w-8" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black leading-snug">{leftSlot.card.title}</div>
+                      <p
+                        className={`mt-1 text-[10px] leading-snug line-clamp-2 ${
+                          isObsidian ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {leftSlot.card.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })()}
+
+              {/* CENTER FOCAL STAGE ARTEFACT (Slot 0) WITH LUMINOUS SCAN-BEAM WIPE */}
+              <div className="relative w-full max-w-[560px] shrink-0 z-10">
+                {/* Ambient Floor Reflection Ellipse beneath Central Artefact */}
                 <div
-                  className={`relative rounded-[28px] border-2 bg-white p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.16)] transition-all duration-500 ${
-                    anatomyOpen ? 'border-[#D45A1A] ring-4 ring-[#D45A1A]/15' : 'border-slate-200/95'
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(ellipse at center, ${activeStage.accentHex}44 0%, transparent 72%)`,
+                  }}
+                  className="pointer-events-none absolute -bottom-5 inset-x-10 h-10 blur-xl"
+                />
+
+                <div
+                  className={`relative overflow-hidden rounded-[28px] border-2 bg-white p-5 sm:p-7 text-slate-950 transition-all duration-500 ${
+                    anatomyOpen
+                      ? 'border-[#D45A1A] shadow-[0_28px_70px_-18px_rgba(212,90,26,0.35)] ring-4 ring-[#D45A1A]/15'
+                      : isObsidian
+                        ? 'border-white/20 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]'
+                        : 'border-slate-200/95 shadow-[0_26px_65px_-20px_rgba(15,23,42,0.18)]'
                   }`}
                 >
-                  {/* Paper Top Sheet Header */}
+                  {/* Top-to-Bottom Horizontal Scan-Beam Sweep (video_2.mp4 00:00.5-00:01.8) */}
+                  {scanPulseKey > 0 && !lowArousal && (
+                    <div
+                      key={`beam-${scanPulseKey}`}
+                      aria-hidden="true"
+                      style={{
+                        background: `linear-gradient(90deg, transparent 0%, ${activeStage.accentHex} 50%, transparent 100%)`,
+                        boxShadow: `0 -14px 28px 4px ${activeStage.accentHex}55`,
+                      }}
+                      className="rupam-scan-line pointer-events-none absolute inset-x-0 h-[3px] z-30"
+                    />
+                  )}
+
+                  {/* Top Sheet Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-900 pb-3 mb-5">
                     <div className="flex items-center gap-2">
                       <span
@@ -745,167 +1098,172 @@ export const LandingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Active Mode Visual Output */}
-                  {heroViewMode === 'sentence' ? (
-                    <div
-                      aria-live="polite"
-                      className="flex flex-wrap items-end justify-center gap-x-2.5 gap-y-3.5 min-h-[176px] py-2"
-                    >
-                      {tokens.map((tok, idx) => {
-                        const hasAltSenses = Boolean(tok.senses && tok.senses.length > 1);
-                        const senseKey = `${idx}-${tok.word.toLowerCase()}`;
-                        return tok.isRedacted ? (
+                  {/* Wipe-Revealed Interactive Artefact Body */}
+                  <div
+                    key={`content-${scanPulseKey}`}
+                    className={scanPulseKey > 0 && !lowArousal ? 'rupam-wipe-reveal' : ''}
+                  >
+                    {heroViewMode === 'sentence' ? (
+                      <div
+                        aria-live="polite"
+                        className="flex flex-wrap items-end justify-center gap-x-2.5 gap-y-3.5 min-h-[178px] py-2"
+                      >
+                        {tokens.map((tok, idx) => {
+                          const hasAltSenses = Boolean(tok.senses && tok.senses.length > 1);
+                          const senseKey = `${idx}-${tok.word.toLowerCase()}`;
+                          return tok.isRedacted ? (
+                            <div
+                              key={senseKey}
+                              className="inline-flex flex-col items-center rounded-2xl border-2 border-teal-500 bg-teal-50 px-3.5 py-2.5 text-center shadow-2xs"
+                            >
+                              <span className="flex h-12 items-center justify-center text-[10px] font-mono font-black uppercase text-teal-800">
+                                PII SCRUBBED
+                              </span>
+                              <span className="mt-1 text-xs font-mono font-extrabold text-teal-950">
+                                {tok.word}
+                              </span>
+                            </div>
+                          ) : tok.imageSrc ? (
+                            <button
+                              key={senseKey}
+                              type="button"
+                              onClick={() =>
+                                hasAltSenses
+                                  ? setSelectedWordSense((prev) =>
+                                      prev === senseKey ? null : senseKey,
+                                    )
+                                  : undefined
+                              }
+                              className={`inline-flex flex-col items-center rounded-2xl border bg-[#F7F7F5] px-3.5 py-2.5 transition-all ${activeCardSurfaceClass} ${
+                                hasAltSenses
+                                  ? 'border-amber-400 hover:-translate-y-0.5 hover:border-[#D45A1A] hover:bg-white cursor-pointer shadow-xs'
+                                  : 'border-slate-200/90'
+                              }`}
+                            >
+                              <span className="h-12 w-12 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
+                              </span>
+                              <span className="mt-1.5 text-xs font-black tracking-tight text-slate-950">
+                                {tok.word}
+                              </span>
+                              {hasAltSenses && (
+                                <span className="mt-0.5 text-[9px] font-extrabold text-[#D45A1A]">
+                                  Sense ▾
+                                </span>
+                              )}
+                            </button>
+                          ) : (
+                            <div
+                              key={senseKey}
+                              className="inline-flex flex-col items-center justify-end px-1.5 py-2.5"
+                            >
+                              <span className="h-12 flex items-center text-[10px] font-semibold text-slate-300">
+                                ·
+                              </span>
+                              <span className="mt-1.5 text-xs font-bold text-slate-500">
+                                {tok.word}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : heroViewMode === 'a4' ? (
+                      <div className="grid grid-cols-2 gap-3.5 min-h-[178px]">
+                        {boardTiles.map((tok, idx) => (
                           <div
-                            key={senseKey}
-                            className="inline-flex flex-col items-center rounded-2xl border-2 border-teal-500 bg-teal-50 px-3.5 py-2.5 text-center shadow-2xs"
+                            key={`${tok.word}-${idx}`}
+                            className={`border-2 rounded-2xl flex flex-col items-center justify-center p-3.5 h-28 shadow-2xs ${tok.toneClass} ${activeCardSurfaceClass}`}
                           >
-                            <span className="flex h-12 items-center justify-center text-[10px] font-mono font-black uppercase text-teal-800">
-                              PII SCRUBBED
-                            </span>
-                            <span className="mt-1 text-xs font-mono font-extrabold text-teal-950">
-                              {tok.word}
-                            </span>
-                          </div>
-                        ) : tok.imageSrc ? (
-                          <button
-                            key={senseKey}
-                            type="button"
-                            onClick={() =>
-                              hasAltSenses
-                                ? setSelectedWordSense((prev) =>
-                                    prev === senseKey ? null : senseKey,
-                                  )
-                                : undefined
-                            }
-                            className={`inline-flex flex-col items-center rounded-2xl border bg-[#F7F7F5] px-3.5 py-2.5 transition-all ${activeCardSurfaceClass} ${
-                              hasAltSenses
-                                ? 'border-amber-400 hover:-translate-y-0.5 hover:border-[#D45A1A] hover:bg-white cursor-pointer shadow-xs'
-                                : 'border-slate-200/90'
-                            }`}
-                          >
-                            <span className="h-12 w-12 flex items-center justify-center">
-                              <SparkCompositeSymbol
-                                primarySrc={tok.imageSrc}
-                                alt={tok.label}
-                                secondarySrc={tok.secondarySrc}
-                                secondaryAlt={tok.secondaryLabel}
-                                layout={tok.compositeLayout ?? 'single'}
-                                overlay={tok.overlay ?? 'none'}
-                                theme={symbolPalette}
-                                className="h-full w-full"
-                              />
-                            </span>
-                            <span className="mt-1.5 text-xs font-black tracking-tight text-slate-950">
-                              {tok.word}
-                            </span>
-                            {hasAltSenses && (
-                              <span className="mt-0.5 text-[9px] font-extrabold text-[#D45A1A]">
-                                Sense ▾
+                            {tok.isRedacted ? (
+                              <span className="rounded bg-teal-700 px-2.5 py-1 text-[10px] font-mono font-extrabold text-white mb-1.5">
+                                NAME HIDDEN
+                              </span>
+                            ) : (
+                              <span className="h-12 w-12 mb-1.5 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc!}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
                               </span>
                             )}
-                          </button>
-                        ) : (
-                          <div
-                            key={senseKey}
-                            className="inline-flex flex-col items-center justify-end px-1.5 py-2.5"
-                          >
-                            <span className="h-12 flex items-center text-[10px] font-semibold text-slate-300">
-                              ·
-                            </span>
-                            <span className="mt-1.5 text-xs font-bold text-slate-500">
+                            <span className="text-xs font-black text-slate-950 text-center uppercase tracking-tight">
                               {tok.word}
                             </span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  ) : heroViewMode === 'a4' ? (
-                    <div className="grid grid-cols-2 gap-3.5 min-h-[176px]">
-                      {boardTiles.map((tok, idx) => (
-                        <div
-                          key={`${tok.word}-${idx}`}
-                          className={`border-2 rounded-2xl flex flex-col items-center justify-center p-3.5 h-28 shadow-2xs ${tok.toneClass} ${activeCardSurfaceClass}`}
-                        >
-                          {tok.isRedacted ? (
-                            <span className="rounded bg-teal-700 px-2.5 py-1 text-[10px] font-mono font-extrabold text-white mb-1.5">
-                              NAME HIDDEN
-                            </span>
-                          ) : (
-                            <span className="h-12 w-12 mb-1.5 flex items-center justify-center">
-                              <SparkCompositeSymbol
-                                primarySrc={tok.imageSrc!}
-                                alt={tok.label}
-                                secondarySrc={tok.secondarySrc}
-                                secondaryAlt={tok.secondaryLabel}
-                                layout={tok.compositeLayout ?? 'single'}
-                                overlay={tok.overlay ?? 'none'}
-                                theme={symbolPalette}
-                                className="h-full w-full"
-                              />
-                            </span>
-                          )}
-                          <span className="text-xs font-black text-slate-950 text-center uppercase tracking-tight">
-                            {tok.word}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : heroViewMode === 'lanyard' ? (
-                    <div className="grid grid-cols-2 gap-3.5 min-h-[176px]">
-                      {boardTiles.map((tok, idx) => (
-                        <div
-                          key={`${tok.word}-${idx}`}
-                          className="relative border-2 border-dashed border-slate-400 rounded-2xl bg-[#F7F7F5] flex flex-col items-center justify-center p-3 pt-5 h-28"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-2 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-slate-400 bg-white"
-                          />
-                          {tok.isRedacted ? (
-                            <span className="text-[10px] font-mono font-extrabold text-teal-800">
+                        ))}
+                      </div>
+                    ) : heroViewMode === 'lanyard' ? (
+                      <div className="grid grid-cols-2 gap-3.5 min-h-[178px]">
+                        {boardTiles.map((tok, idx) => (
+                          <div
+                            key={`${tok.word}-${idx}`}
+                            className="relative border-2 border-dashed border-slate-400 rounded-2xl bg-[#F7F7F5] flex flex-col items-center justify-center p-3 pt-5 h-28"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-2 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-slate-400 bg-white"
+                            />
+                            {tok.isRedacted ? (
+                              <span className="text-[10px] font-mono font-extrabold text-teal-800">
+                                {tok.word}
+                              </span>
+                            ) : (
+                              <span className="h-11 w-11 mb-1.5 flex items-center justify-center">
+                                <SparkCompositeSymbol
+                                  primarySrc={tok.imageSrc!}
+                                  alt={tok.label}
+                                  secondarySrc={tok.secondarySrc}
+                                  secondaryAlt={tok.secondaryLabel}
+                                  layout={tok.compositeLayout ?? 'single'}
+                                  overlay={tok.overlay ?? 'none'}
+                                  theme={symbolPalette}
+                                  className="h-full w-full"
+                                />
+                              </span>
+                            )}
+                            <span className="text-xs font-black text-slate-950 uppercase tracking-tight">
                               {tok.word}
                             </span>
-                          ) : (
-                            <span className="h-11 w-11 mb-1.5 flex items-center justify-center">
-                              <SparkCompositeSymbol
-                                primarySrc={tok.imageSrc!}
-                                alt={tok.label}
-                                secondarySrc={tok.secondarySrc}
-                                secondaryAlt={tok.secondaryLabel}
-                                layout={tok.compositeLayout ?? 'single'}
-                                overlay={tok.overlay ?? 'none'}
-                                theme={symbolPalette}
-                                className="h-full w-full"
-                              />
-                            </span>
-                          )}
-                          <span className="text-xs font-black text-slate-950 uppercase tracking-tight">
-                            {tok.word}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl border border-slate-200 bg-[#F7F7F5] p-5 min-h-[176px]">
-                      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 bg-white shadow-2xs">
-                        <QrCode className="h-14 w-14 text-slate-950" />
+                          </div>
+                        ))}
                       </div>
-                      <div className="space-y-1.5 text-left">
-                        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-extrabold text-teal-950">
-                          OFFLINE #v1= FRAGMENT BRIDGE
+                    ) : (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl border border-slate-200 bg-[#F7F7F5] p-5 min-h-[178px]">
+                        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 bg-white shadow-2xs">
+                          <QrCode className="h-14 w-14 text-slate-950" />
                         </div>
-                        <div className="text-base font-black text-slate-950">
-                          Paramedic &amp; A&amp;E Scan-to-Talk Board
+                        <div className="space-y-1.5 text-left">
+                          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-extrabold text-teal-950">
+                            OFFLINE #v1= FRAGMENT BRIDGE
+                          </div>
+                          <div className="text-base font-black text-slate-950">
+                            Paramedic &amp; A&amp;E Scan-to-Talk Board
+                          </div>
+                          <p className="text-xs leading-relaxed text-slate-600">
+                            Encodes symbol IDs directly inside the local URL hash—zero server upload,
+                            zero app install, and instant multilingual voice on arrival.
+                          </p>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-600">
-                          Encodes symbol IDs directly inside the local URL hash—zero server upload,
-                          zero app install, and instant multilingual voice on arrival.
-                        </p>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
 
-                  {/* Inline Sense Disambiguation Drawer */}
+                  {/* Inline Sense Disambiguation Popover */}
                   {selectedWordSense &&
                     (() => {
                       const dashIdx = selectedWordSense.indexOf('-');
@@ -930,6 +1288,7 @@ export const LandingPage: React.FC = () => {
                                     [`${idxStr}-${wKey}`]: alt.src,
                                   }));
                                   setSelectedWordSense(null);
+                                  triggerScanBeam();
                                 }}
                                 className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 hover:border-[#D45A1A]"
                               >
@@ -950,7 +1309,7 @@ export const LandingPage: React.FC = () => {
                       );
                     })()}
 
-                  {/* X-Ray Clinical & Zero-PII Anatomy Pins (Reel 1 Choreographed Callouts) */}
+                  {/* X-Ray Clinical & Zero-PII Anatomy Callout Pins */}
                   {anatomyOpen && (
                     <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-slate-200 pt-4 text-left">
                       {ANATOMY_CALLOUTS.map((pin) => (
@@ -968,7 +1327,7 @@ export const LandingPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Paper Footer Strip */}
+                  {/* Paper Footer Strip with Orbit Step Controls */}
                   <div className="mt-5 border-t border-slate-200 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
                     <span>
                       {redactedCount > 0
@@ -980,7 +1339,7 @@ export const LandingPage: React.FC = () => {
                     <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => selectSpatialCard(prevStageIndex)}
+                        onClick={() => selectSpatialCard(activeCardIndex - 1)}
                         aria-label="Previous scenario"
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#D45A1A]"
                       >
@@ -991,7 +1350,7 @@ export const LandingPage: React.FC = () => {
                       </span>
                       <button
                         type="button"
-                        onClick={() => selectSpatialCard(nextStageIndex)}
+                        onClick={() => selectSpatialCard(activeCardIndex + 1)}
                         aria-label="Next scenario"
                         className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#D45A1A]"
                       >
@@ -1002,38 +1361,99 @@ export const LandingPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Right Flanking Orbit Card (Desktop) */}
-              <div className="hidden md:flex md:col-span-3 justify-start">
-                <button
-                  type="button"
-                  onClick={() => selectSpatialCard(nextStageIndex)}
-                  aria-label={`Switch to ${rightStageCard.title}`}
-                  className={`group w-full max-w-[250px] text-left rounded-3xl border border-slate-200/90 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:border-[#D45A1A] ${
-                    lowArousal
-                      ? ''
-                      : '[transform:rotateY(-14deg)_scale(0.9)] hover:[transform:rotateY(-6deg)_scale(0.95)]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
-                    <span>{rightStageCard.badge}</span>
-                    <ChevronRight className="h-4 w-4 text-slate-500 group-hover:text-[#D45A1A]" />
-                  </div>
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-2.5 mb-3">
-                    <SparkSymbol src={rightStageCard.previewSymbol} alt="" className="h-9 w-9" />
-                  </div>
-                  <div className="text-sm font-black text-slate-900 group-hover:text-[#D45A1A] transition">
-                    {rightStageCard.title}
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-slate-500 line-clamp-2">
-                    {rightStageCard.subtitle}
-                  </p>
-                </button>
+              {/* Inner Right Orbit Card (+1) — Visible on Split-Screen md+ */}
+              {(() => {
+                const rightSlot = orbitSlots.find((s) => s.offset === 1)!;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => selectSpatialCard(rightSlot.cardIdx)}
+                    aria-label={`Next scenario: ${rightSlot.card.title}`}
+                    className={`hidden md:flex flex-col justify-between text-left w-[176px] lg:w-[205px] shrink-0 ml-3 lg:ml-4 rounded-3xl border p-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-md ${
+                      lowArousal
+                        ? ''
+                        : '[transform:rotateY(-14deg)_translateY(4px)_scale(0.94)] hover:[transform:rotateY(-6deg)_scale(0.98)]'
+                    } ${
+                      isObsidian
+                        ? 'border-white/15 bg-white/[0.07] text-white hover:border-[#D45A1A]'
+                        : 'border-white/90 bg-white/80 text-slate-900 shadow-sm hover:bg-white hover:border-[#D45A1A]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[9px] font-extrabold uppercase tracking-wider opacity-70 mb-2.5">
+                      <span>{rightSlot.card.badge}</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-2 mb-2.5">
+                      <SparkSymbol src={rightSlot.card.previewSymbol} alt="" className="h-8 w-8" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black leading-snug">{rightSlot.card.title}</div>
+                      <p
+                        className={`mt-1 text-[10px] leading-snug line-clamp-2 ${
+                          isObsidian ? 'text-slate-400' : 'text-slate-500'
+                        }`}
+                      >
+                        {rightSlot.card.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })()}
+
+              {/* Outer Right Orbit Cards (+2 and +3) on Wide Viewports */}
+              <div className="hidden xl:flex items-center gap-3 ml-3 shrink-0">
+                {orbitSlots
+                  .filter((s) => s.offset === 2 || s.offset === 3)
+                  .map(({ offset, cardIdx, card }) => {
+                    const isFar = offset === 3;
+                    return (
+                      <button
+                        key={`orbit-${offset}-${card.id}`}
+                        type="button"
+                        onClick={() => selectSpatialCard(cardIdx)}
+                        aria-label={`Orbit to ${card.title}`}
+                        className={`group text-left rounded-2xl border p-3.5 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] backdrop-blur-md ${
+                          isFar
+                            ? 'w-[128px] opacity-45 hover:opacity-85 [transform:rotateY(-24deg)_translateY(16px)_scale(0.82)]'
+                            : 'w-[152px] opacity-70 hover:opacity-100 [transform:rotateY(-18deg)_translateY(8px)_scale(0.9)]'
+                        } ${
+                          isObsidian
+                            ? 'border-white/10 bg-white/[0.05] text-white hover:border-[#D45A1A]'
+                            : 'border-white/80 bg-white/65 text-slate-900 shadow-xs hover:bg-white hover:border-[#D45A1A]'
+                        }`}
+                      >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 border border-slate-200/80 p-1.5 mb-2">
+                          <SparkSymbol src={card.previewSymbol} alt="" className="h-7 w-7" />
+                        </div>
+                        <div className="text-[11px] font-black leading-tight line-clamp-1">
+                          {card.title}
+                        </div>
+                        <div
+                          className={`mt-0.5 text-[9px] font-bold truncate ${
+                            isObsidian ? 'text-slate-400' : 'text-slate-500'
+                          }`}
+                        >
+                          {card.badge}
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
             </div>
 
-            {/* FLOATING GLASSMORPHIC COMMAND DOCK (Reel 2 Bottom Pill Bar) */}
-            <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200/95 bg-white/95 p-4 sm:p-5 shadow-lg backdrop-blur-xl space-y-3.5">
+            {/* ====================================================================
+                FLOATING GLASSMORPHIC COMMAND DOCK (video_2.mp4 bottom pill bar)
+                Shows active thumbnail, 7 scenario pills, live colour swatches, voice & Studio CTA
+               ==================================================================== */}
+            <div
+              className={`relative z-20 mx-auto max-w-4xl rounded-3xl border p-4 sm:p-5 shadow-xl backdrop-blur-xl space-y-3.5 transition-colors ${
+                isObsidian
+                  ? 'border-white/15 bg-slate-950/85 text-white'
+                  : 'border-white/95 bg-white/92 text-slate-950'
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* 7 Scenario Selector Pills */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   {SPATIAL_STAGE_CARDS.map((card, idx) => {
                     const active = idx === activeCardIndex;
@@ -1042,42 +1462,56 @@ export const LandingPage: React.FC = () => {
                         key={card.id}
                         type="button"
                         onClick={() => selectSpatialCard(idx)}
-                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold transition ${
+                        className={`inline-flex min-h-8 items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-extrabold transition ${
                           active
-                            ? 'border-slate-950 bg-slate-950 text-white'
-                            : 'border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A]'
+                            ? isObsidian
+                              ? 'border-white bg-white text-slate-950'
+                              : 'border-slate-950 bg-slate-950 text-white'
+                            : isObsidian
+                              ? 'border-white/10 bg-white/5 text-slate-300 hover:border-[#D45A1A]'
+                              : 'border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A]'
                         }`}
                       >
+                        <span
+                          style={{ backgroundColor: card.accentHex }}
+                          className="h-2 w-2 rounded-full shrink-0"
+                        />
                         <span>{card.title}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="inline-flex rounded-xl border border-slate-200 bg-[#F7F7F5] p-0.5 text-[11px] font-extrabold">
+                {/* Live Theme Swatch Dots (video_2.mp4 swatch selector) */}
+                <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-[#F7F7F5] px-2.5 py-1 text-[11px] font-extrabold text-slate-800">
                   {(
                     [
-                      { id: 'color', label: 'Colour' },
-                      { id: 'mono', label: 'Mono' },
-                      { id: 'high-contrast', label: 'High Contrast' },
+                      { id: 'color', label: 'Colour', dotClass: 'bg-[#D45A1A]' },
+                      { id: 'mono', label: 'Mono', dotClass: 'bg-slate-900' },
+                      { id: 'high-contrast', label: 'High Contrast', dotClass: 'bg-[#FFF04B] border border-black' },
                     ] as const
                   ).map((pal) => (
                     <button
                       key={pal.id}
                       type="button"
-                      onClick={() => setSymbolPalette(pal.id)}
-                      className={`min-h-8 rounded-lg px-2.5 py-1 transition ${
+                      onClick={() => {
+                        setSymbolPalette(pal.id);
+                        triggerScanBeam();
+                      }}
+                      className={`inline-flex min-h-7 items-center gap-1.5 rounded-lg px-2 py-0.5 transition ${
                         symbolPalette === pal.id
                           ? 'bg-white text-slate-950 shadow-2xs'
                           : 'text-slate-600 hover:text-slate-950'
                       }`}
                     >
-                      {pal.label}
+                      <span className={`h-2.5 w-2.5 rounded-full ${pal.dotClass}`} />
+                      <span>{pal.label}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
+              {/* Live Sentence Input + UK Neural Voice + Open in Studio */}
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <label htmlFor="hero-live-sentence-input" className="sr-only">
                   Type a sentence to preview live symbols above text
@@ -1091,7 +1525,11 @@ export const LandingPage: React.FC = () => {
                     setInputText(e.target.value);
                   }}
                   placeholder="Type any care note or sentence (e.g. I can drink a drink from a can)..."
-                  className="min-h-12 flex-1 rounded-2xl border border-slate-300 bg-[#F7F7F5] px-4 py-2.5 text-sm font-semibold text-slate-950 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
+                  className={`min-h-12 flex-1 rounded-2xl border px-4 py-2.5 text-sm font-semibold focus:border-[#D45A1A] focus:outline-none ${
+                    isObsidian
+                      ? 'border-white/15 bg-white/10 text-white placeholder:text-slate-400 focus:bg-white/15'
+                      : 'border-slate-300 bg-[#F7F7F5] text-slate-950 focus:bg-white'
+                  }`}
                 />
 
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
@@ -1103,7 +1541,11 @@ export const LandingPage: React.FC = () => {
                       setVoiceId(nextId);
                       setSelectedNeuralVoiceId(nextId);
                     }}
-                    className="min-h-12 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-800"
+                    className={`min-h-12 rounded-2xl border px-3 py-2 text-xs font-extrabold ${
+                      isObsidian
+                        ? 'border-white/15 bg-slate-900 text-white'
+                        : 'border-slate-200 bg-white text-slate-800'
+                    }`}
                   >
                     {SPARK_NEURAL_VOICES.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -1115,7 +1557,11 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={speakSentence}
-                    className="inline-flex min-h-12 items-center gap-1.5 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-xs font-extrabold transition ${
+                      isObsidian
+                        ? 'border-white/15 bg-white/10 text-white hover:border-[#D45A1A]'
+                        : 'border-slate-300 bg-white text-slate-900 hover:border-[#D45A1A]'
+                    }`}
                   >
                     <Volume2 className="h-4 w-4 text-[#D45A1A]" />
                     <span>Speak</span>
@@ -1135,109 +1581,245 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 2. INTERACTIVE COGNITIVE LOAD LENS (BEFORE VS AFTER SYMBOLISATION) */}
-        <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
-          <div className="mx-auto max-w-6xl space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
-                  Cognitive Load Reduction · NHS AIS &amp; Easy Read
+        {/* ========================================================================
+            2. SCROLL-CHOREOGRAPHED STICKY PRODUCT STORY (video_1.mp4 00:05 – 00:12)
+            Glides the Rupam artefact across 4 interactive chapters:
+            (1) Semantic Disambiguation -> (2) X-Ray Governance Anatomy ->
+            (3) Full-Bleed Kinetic Banner "ZERO PII · OFFLINE" -> (4) UK FAQ Accordion
+           ======================================================================== */}
+        <section
+          ref={scrollStoryRef}
+          className="relative border-b border-slate-200 bg-white px-6 py-16 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl space-y-10">
+            {/* Chapter Stepper Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-5">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A]">
+                  Interactive Architecture Walkthrough
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
-                  See how Rupam transforms dense handover notes into calm visual steps
+                <h2 className="mt-1 text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+                  From raw shift note to CQC-ready visual support in four layers
                 </h2>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setEasyReadLensOn((prev) => !prev)}
-                className="inline-flex min-h-11 items-center gap-2 self-start md:self-auto rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-2xs hover:border-[#D45A1A] transition"
-              >
-                <SlidersHorizontal className="h-4 w-4 text-[#D45A1A]" />
-                <span>
-                  {easyReadLensOn
-                    ? 'Viewing: Rupam Easy Read Output (Click for Raw Text)'
-                    : 'Viewing: Raw Clinical Note (Click for Rupam Output)'}
-                </span>
-              </button>
+              <div className="flex flex-wrap gap-1.5">
+                {SCROLL_STORY_CHAPTERS.map((ch, idx) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => setStoryChapterIndex(idx)}
+                    className={`min-h-9 rounded-xl border px-3 py-1 text-xs font-extrabold transition ${
+                      storyChapterIndex === idx
+                        ? 'border-slate-950 bg-slate-950 text-white'
+                        : 'border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A]'
+                    }`}
+                  >
+                    {ch.step}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-              {/* Raw Input Card */}
-              <div
-                className={`lg:col-span-5 rounded-3xl border p-6 sm:p-7 flex flex-col justify-between transition ${
-                  !easyReadLensOn
-                    ? 'border-slate-900 bg-white shadow-sm'
-                    : 'border-slate-200 bg-white/70 opacity-85'
-                }`}
-              >
-                <div className="space-y-3">
-                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
-                    Before · Standard Handover / Clinic Letter
+            {/* Choreographed Split / Full-Bleed Stage */}
+            <div className="relative overflow-hidden rounded-[32px] border border-slate-200 bg-[#F7F7F5] p-6 sm:p-10 shadow-xs">
+              {/* Chapter 3 Full-Bleed Kinetic Display Banner ("ZERO PII · OFFLINE" like video_1.mp4 00:10) */}
+              {storyChapterIndex === 2 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden bg-teal-950/[0.04]"
+                >
+                  <span className="text-[14vw] lg:text-[9.5rem] font-black tracking-tighter leading-none text-teal-800/15 uppercase whitespace-nowrap">
+                    ZERO PII · OFFLINE
                   </span>
-                  <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 font-medium">
-                    &ldquo;Service user R.A. experiences heightened auditory sensitivity prior to
-                    outpatient clinical observations; please offer a quiet sensory break and check
-                    understanding before proceeding.&rdquo;
+                </div>
+              )}
+
+              <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                {/* Left 6 Cols: Dynamic Chapter Narrative / Interactive FAQ Accordion */}
+                <div className="lg:col-span-6 space-y-5">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#B84710]">
+                    <span>{SCROLL_STORY_CHAPTERS[storyChapterIndex].step}</span>
+                    <span>·</span>
+                    <span>{SCROLL_STORY_CHAPTERS[storyChapterIndex].tag}</span>
+                  </div>
+
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 leading-tight">
+                    {SCROLL_STORY_CHAPTERS[storyChapterIndex].heading}
+                  </h3>
+
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    {SCROLL_STORY_CHAPTERS[storyChapterIndex].body}
                   </p>
-                </div>
-                <div className="pt-4 text-xs font-semibold text-slate-500">
-                  24 words · Multi-clause passive phrasing · High working-memory demand
-                </div>
-              </div>
 
-              {/* Transformed Rupam Output Card */}
-              <div
-                className={`lg:col-span-7 rounded-3xl border-2 p-6 sm:p-7 flex flex-col justify-between transition ${
-                  easyReadLensOn
-                    ? 'border-[#D45A1A] bg-white shadow-md'
-                    : 'border-slate-200 bg-white/80 opacity-80'
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-block rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#B84710]">
-                      After · Rupam ≤8 Symbols/Line Easy Read
-                    </span>
-                    <span className="text-[11px] font-bold text-teal-800">
-                      ✓ Verified Good Symbol Content
-                    </span>
-                  </div>
+                  {storyChapterIndex === 3 ? (
+                    /* Interactive UK Governance & Procurement FAQ Accordion (video_1.mp4 00:11.5) */
+                    <div className="space-y-2 pt-1">
+                      {GOVERNANCE_FAQS.map((faq, fIdx) => {
+                        const open = openFaqIndex === fIdx;
+                        return (
+                          <div
+                            key={faq.q}
+                            className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setOpenFaqIndex(open ? -1 : fIdx)}
+                              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs sm:text-sm font-black text-slate-950 hover:bg-slate-50"
+                            >
+                              <span>{faq.q}</span>
+                              <ChevronDown
+                                className={`h-4 w-4 shrink-0 text-[#D45A1A] transition-transform ${
+                                  open ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                            {open && (
+                              <div className="border-t border-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-600">
+                                {faq.a}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-extrabold text-teal-900">
+                      ✓ {SCROLL_STORY_CHAPTERS[storyChapterIndex].metric}
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {[
-                      { word: 'Clinic', src: '/symbols/spark-core/clinic.svg' },
-                      { word: 'Quiet break', src: '/symbols/spark-core/quiet_break.svg' },
-                      { word: 'Listen', src: '/symbols/spark-core/listen.svg' },
-                      { word: 'Safe & calm', src: '/symbols/spark-core/safe.svg' },
-                    ].map((item) => (
-                      <div
-                        key={item.word}
-                        className="flex flex-col items-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-3 text-center"
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    {storyChapterIndex < SCROLL_STORY_CHAPTERS.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => setStoryChapterIndex((prev) => prev + 1)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#D45A1A] transition"
                       >
-                        <SparkSymbol src={item.src} alt="" className="h-11 w-11 mb-1.5" />
-                        <span className="text-xs font-black text-slate-950">{item.word}</span>
-                      </div>
-                    ))}
+                        <span>Next Layer ({SCROLL_STORY_CHAPTERS[storyChapterIndex + 1].step})</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    ) : (
+                      <Link
+                        to="/services"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#D45A1A] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#b84710] transition"
+                      >
+                        <span>Explore Signage, Surveys &amp; OEM API</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
                   </div>
                 </div>
 
-                <div className="pt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
-                  <span>4 concrete visual anchors · Zero jargon · Instant UK voice read-aloud</span>
-                  <Link
-                    to="/services"
-                    className="inline-flex items-center gap-1 font-extrabold text-[#D45A1A] hover:underline"
+                {/* Right 6 Cols: Dynamically Angled & Morphing Rupam Product Artefact */}
+                <div className="lg:col-span-6 flex justify-center">
+                  <div
+                    className={`w-full max-w-[440px] rounded-3xl border-2 bg-white p-6 shadow-xl transition-all duration-500 ${
+                      lowArousal
+                        ? 'border-slate-300'
+                        : storyChapterIndex === 0
+                          ? 'border-slate-200 lg:-rotate-3'
+                          : storyChapterIndex === 1
+                            ? 'border-[#D45A1A] ring-4 ring-[#D45A1A]/15 rotate-0'
+                            : storyChapterIndex === 2
+                              ? 'border-teal-600 lg:rotate-3 shadow-teal-950/10'
+                              : 'border-slate-300 lg:-rotate-2'
+                    }`}
                   >
-                    <span>Explore 4-Tier Document &amp; Signage Tools →</span>
-                  </Link>
+                    <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2.5 mb-4">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-950">
+                        {storyChapterIndex === 0 && 'Easy Read Clinical Note'}
+                        {storyChapterIndex === 1 && 'X-Ray DPIA & CQC Inspection Sheet'}
+                        {storyChapterIndex === 2 && 'Offline Hospital Passport + QR'}
+                        {storyChapterIndex === 3 && 'Site-Wide Governance Summary'}
+                      </span>
+                      <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-900">
+                        {SCROLL_STORY_CHAPTERS[storyChapterIndex].step}
+                      </span>
+                    </div>
+
+                    {storyChapterIndex === 1 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {ANATOMY_CALLOUTS.map((pin) => (
+                          <div key={pin.pin} className={`rounded-xl border p-3 ${pin.tone}`}>
+                            <div className="text-[9px] font-mono font-black uppercase">
+                              {pin.pin}
+                            </div>
+                            <div className="text-xs font-black mt-0.5">{pin.title}</div>
+                            <p className="text-[10px] leading-snug mt-0.5 opacity-90">
+                              {pin.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : storyChapterIndex === 2 ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4 rounded-2xl border border-teal-200 bg-teal-50/70 p-4">
+                          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-slate-950 bg-white">
+                            <QrCode className="h-12 w-12 text-slate-950" />
+                          </div>
+                          <div className="text-xs space-y-1">
+                            <div className="font-black text-slate-950">
+                              Zero-Server #v1= URL Fragment
+                            </div>
+                            <p className="text-[11px] text-slate-700 leading-snug">
+                              Paramedics scan offline in ambulances or A&amp;E bays—no cloud account,
+                              no patient database, instant multilingual speech.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-center">
+                          {[
+                            { label: 'Hospital', src: '/symbols/spark-core/hospital.webp' },
+                            { label: 'Pain / Meds', src: '/symbols/spark-core/medicine.webp' },
+                            { label: 'Safe Care', src: '/symbols/spark-core/safe.svg' },
+                          ].map((tile) => (
+                            <div
+                              key={tile.label}
+                              className="rounded-xl border border-slate-200 bg-[#F7F7F5] p-2.5"
+                            >
+                              <SparkSymbol src={tile.src} alt="" className="mx-auto h-9 w-9" />
+                              <div className="mt-1 text-[11px] font-black text-slate-950">
+                                {tile.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-3">
+                        {[
+                          { label: 'Clinic', src: '/symbols/spark-core/clinic.svg', border: 'border-orange-300 bg-orange-50/60' },
+                          { label: 'Quiet Break', src: '/symbols/spark-core/quiet_break.svg', border: 'border-sky-300 bg-sky-50/60' },
+                          { label: 'Listen', src: '/symbols/spark-core/listen.svg', border: 'border-emerald-300 bg-emerald-50/60' },
+                          { label: 'Safe & Calm', src: '/symbols/spark-core/safe.svg', border: 'border-amber-300 bg-amber-50/60' },
+                        ].map((tile) => (
+                          <div
+                            key={tile.label}
+                            className={`flex flex-col items-center rounded-2xl border-2 p-3.5 text-center ${tile.border}`}
+                          >
+                            <SparkSymbol src={tile.src} alt="" className="h-11 w-11 mb-1.5" />
+                            <span className="text-xs font-black text-slate-950">{tile.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-4 border-t border-slate-200 pt-2 flex items-center justify-between text-[10px] font-bold text-slate-500">
+                      <span>CQC Reg 9 · +3-Month Review Stamped</span>
+                      <span>.obf Portable</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* 3. AUTHORING MODES & TRANSPARENT UK SITE PLANS */}
-        <section className="border-b border-slate-200 bg-white px-6 py-16">
+        {/* ========================================================================
+            3. AUTHORING MODES & TRANSPARENT UK SITE PLANS
+           ======================================================================== */}
+        <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="max-w-3xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
@@ -1252,9 +1834,9 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
                     <FileText className="h-3.5 w-3.5 text-[#D45A1A]" />
                     <span>Template-Driven &amp; Easy Read</span>
                   </span>
@@ -1278,7 +1860,7 @@ export const LandingPage: React.FC = () => {
 
                 <Link
                   to="/studio?tab=easyread"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-[#F7F7F5] px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] hover:bg-white transition"
                 >
                   <span>Open Rupam Writer</span>
                   <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
@@ -1324,7 +1906,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Compact UK Procurement & Pricing Bar */}
-            <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-800">
                   <FileCheck2 className="h-4 w-4" />
@@ -1350,7 +1932,7 @@ export const LandingPage: React.FC = () => {
                 </button>
                 <Link
                   to="/pricing"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-[#F7F7F5] px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] hover:bg-white transition"
                 >
                   <span>Compare All UK Plans</span>
                   <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
@@ -1360,8 +1942,10 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. 4 INTENT-ROUTED SECTOR CARDS */}
-        <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
+        {/* ========================================================================
+            4. 4 INTENT-ROUTED SECTOR CARDS
+           ======================================================================== */}
+        <section className="border-b border-slate-200 bg-white px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="max-w-3xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
@@ -1379,13 +1963,13 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={sector.id}
-                    className={`rounded-3xl border bg-white p-6 flex flex-col justify-between space-y-5 shadow-2xs ${
+                    className={`rounded-3xl border bg-[#F7F7F5] p-6 flex flex-col justify-between space-y-5 shadow-2xs ${
                       isPrimary ? 'border-[#D45A1A] ring-1 ring-[#D45A1A]/20' : 'border-slate-200'
                     }`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 border border-orange-200 text-[#D45A1A]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-orange-200 text-[#D45A1A]">
                           <Icon className="h-5 w-5" />
                         </span>
                         <span className="rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-teal-900">
@@ -1418,11 +2002,13 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 5. QUIET INCLUSION EVIDENCE & NON-READER TEST */}
-        <section className="px-6 py-16 bg-white">
+        {/* ========================================================================
+            5. QUIET INCLUSION EVIDENCE & NON-READER TEST
+           ======================================================================== */}
+        <section className="px-6 py-16 bg-[#F7F7F5]">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">20%</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   of the UK population experience communication difficulties at some point in their
@@ -1431,7 +2017,7 @@ export const LandingPage: React.FC = () => {
                 <p className="text-[11px] text-slate-500">Royal College of Speech &amp; Language Therapists</p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">1 in 6</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   adults in England (7.1 million people) struggle with everyday written text and
@@ -1440,7 +2026,7 @@ export const LandingPage: React.FC = () => {
                 <p className="text-[11px] text-slate-500">National Literacy Trust</p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">6 Steps</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   of the NHS Accessible Information Standard require providers to identify, record,
@@ -1450,7 +2036,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#D45A1A]">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -1475,7 +2061,7 @@ export const LandingPage: React.FC = () => {
                 </Link>
                 <Link
                   to="/trust"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-[#F7F7F5] px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
                 >
                   <Award className="h-4 w-4 text-teal-700" />
                   <span>View DPIA &amp; CQC Governance</span>
