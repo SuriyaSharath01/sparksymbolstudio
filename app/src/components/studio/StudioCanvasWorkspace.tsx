@@ -360,6 +360,24 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
     }));
   };
 
+  const reorderCells = (fromIndex: number, toIndex: number) => {
+    updateActivePage((prev) => {
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= prev.cells.length ||
+        toIndex >= prev.cells.length ||
+        fromIndex === toIndex
+      ) {
+        return prev;
+      }
+      const nextCells = [...prev.cells];
+      const [moved] = nextCells.splice(fromIndex, 1);
+      nextCells.splice(toIndex, 0, moved);
+      return { ...prev, cells: nextCells };
+    });
+  };
+
   const handleSetSymbolisationTier = (tier: SymbolisationTier) => {
     updateActivePage((prev) => ({
       ...prev,
@@ -1187,13 +1205,16 @@ export const StudioCanvasWorkspace: React.FC<Props> = ({
                 gap: `${page.gapPx}px`,
               }}
             >
-              {page.cells.map((cell) => (
+              {page.cells.map((cell, idx) => (
                 <StudioCellCard
                   key={cell.id}
                   cell={cell}
+                  index={idx}
+                  totalCells={page.cells.length}
                   isSelected={selectedCellId === cell.id}
                   onSelect={selectCell}
                   onCaptionChange={(id, caption) => updateCell(id, { caption })}
+                  onReorder={reorderCells}
                 />
               ))}
             </div>

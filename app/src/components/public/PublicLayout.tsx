@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import SparkLogo from '../SparkLogo';
 import {
   Eye,
+  Mail,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -121,10 +122,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
   return (
     <SparkPointProvider enabled={pointSymbolsOn}>
       <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-slate-900">
-        {/* Daylight Clinical Paper Sticky Header */}
-        <header
-          className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 text-slate-900 backdrop-blur-md"
-        >
+        {/* Daylight Clinical Paper Sticky Header — 6 unique destinations, zero duplicates */}
+        <header className="sticky top-0 z-50 border-b border-slate-200/90 bg-white/95 text-slate-900 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:gap-3 lg:px-6">
             <Link
               to="/"
@@ -149,10 +148,10 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
             </Link>
 
             <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-4 overflow-x-auto lg:gap-7">
-              <Link to="/studio" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Studio</Link>
               <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Care Packs</Link>
               <Link to="/trust" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Clinical Governance</Link>
               <Link to="/pricing" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Pricing</Link>
+              <Link to="/kiosk" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Touch Talker</Link>
             </nav>
 
             <div className="flex shrink-0 items-center gap-2">
@@ -163,6 +162,15 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               >
                 {staffSession ? staffSession.name : 'Staff Sign In'}
               </button>
+              {staffSession && (
+                <button
+                  type="button"
+                  onClick={handleStaffSignOut}
+                  className="hidden md:inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+                >
+                  Sign Out
+                </button>
+              )}
               <Link
                 to="/studio"
                 className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-slate-950 px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-xs transition hover:bg-slate-800"
@@ -171,17 +179,16 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               </Link>
             </div>
           </div>
-
         </header>
 
         {/* Main Content */}
         <Breadcrumbs />
         <main className="flex-1 bg-[#F7F7F5]">{children}</main>
 
-        {/* Editorial Ecosystem Footer */}
+        {/* Consolidated Ecosystem Footer — Zero duplicate links + full @rupam.co.uk directory */}
         <footer className="border-t border-slate-200 bg-white text-slate-700">
-          <div className="mx-auto max-w-7xl px-6 py-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="mx-auto max-w-7xl px-6 py-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+            <div className="lg:col-span-4 space-y-4">
               <div className="flex items-center gap-2.5">
                 <SparkLogo className="h-8 w-8" />
                 <div>
@@ -210,65 +217,81 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                   <Eye className="h-3.5 w-3.5 text-[#D45A1A]" />
                   <span>{pointSymbolsOn ? 'Turn Point Symbols OFF' : 'Turn Point Symbols ON'}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setStaffModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                >
-                  {staffSession ? `Staff: ${staffSession.name}` : 'Staff Sign In'}
-                </button>
-                {staffSession && (
-                  <button
-                    type="button"
-                    onClick={handleStaffSignOut}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                  >
-                    <span>Sign Out</span>
-                  </button>
-                )}
               </div>
             </div>
 
-            <div>
+            <div className="lg:col-span-2">
               <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-slate-950 mb-3">
-                Studio &amp; Services
+                Tools &amp; Services
               </h4>
               <ul className="space-y-2 text-xs text-slate-600">
-                <li><Link to="/studio" className="hover:text-[#D45A1A] transition">Board Builder (A4)</Link></li>
                 <li><Link to="/studio?tab=easyread" className="hover:text-[#D45A1A] transition">Symbol Writer A4</Link></li>
+                <li><Link to="/studio?tab=hospital-passport" className="hover:text-[#D45A1A] transition">Hospital Passport + QR</Link></li>
+                <li><Link to="/calm" className="hover:text-[#D45A1A] transition">Calm Sensory Check-In</Link></li>
                 <li><Link to="/services" className="hover:text-[#D45A1A] transition">Signage, Surveys &amp; OEM API</Link></li>
                 <li><Link to="/symbol-friendly" className="hover:text-[#D45A1A] transition">Symbol-Friendly Accreditation</Link></li>
-                <li><Link to="/read" className="hover:text-[#D45A1A] transition">Rupam Reader (Free Stories)</Link></li>
-                <li><Link to="/pricing" className="hover:text-[#D45A1A] transition">UK Pricing &amp; Manager Quotes</Link></li>
+                <li><Link to="/read" className="hover:text-[#D45A1A] transition">Rupam Reader Stories</Link></li>
               </ul>
             </div>
 
-            <div>
+            <div className="lg:col-span-3">
               <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-slate-950 mb-3">
-                All 8 Sectors
+                All 8 UK Sectors &amp; Global
               </h4>
               <ul className="space-y-2 text-xs text-slate-600">
-                <li><Link to="/sectors/adult-social-care" className="hover:text-[#D45A1A] transition">Adult Social Care &amp; CQC</Link></li>
-                <li><Link to="/sectors/nhs-health" className="hover:text-[#D45A1A] transition">NHS &amp; Acute Care</Link></li>
-                <li><Link to="/sectors/send-education" className="hover:text-[#D45A1A] transition">SEND, Primary &amp; Early Years</Link></li>
-                <li><Link to="/sectors/local-authorities" className="hover:text-[#D45A1A] transition">Local Authorities &amp; Housing</Link></li>
-                <li><Link to="/sectors/venues-transport" className="hover:text-[#D45A1A] transition">Venues, Museums &amp; Signage</Link></li>
+                <li><Link to="/sectors/adult-social-care" className="hover:text-[#D45A1A] transition">1. Adult Social Care &amp; CQC</Link></li>
+                <li><Link to="/sectors/nhs-health" className="hover:text-[#D45A1A] transition">2. NHS &amp; Acute Health</Link></li>
+                <li><Link to="/sectors/send-education" className="hover:text-[#D45A1A] transition">3. SEND, Primary &amp; Early Years</Link></li>
+                <li><Link to="/sectors/families-carers" className="hover:text-[#D45A1A] transition">4. Families &amp; Unpaid Carers</Link></li>
+                <li><Link to="/sectors/local-authorities" className="hover:text-[#D45A1A] transition">5. Local Authorities &amp; Housing</Link></li>
+                <li><Link to="/sectors/charities-community" className="hover:text-[#D45A1A] transition">6. Charities &amp; Community</Link></li>
+                <li><Link to="/sectors/venues-transport" className="hover:text-[#D45A1A] transition">7. Venues, Museums &amp; Transport</Link></li>
+                <li><Link to="/sectors/architects-signage" className="hover:text-[#D45A1A] transition">8. Architects &amp; Signage</Link></li>
+                <li><Link to="/international" className="hover:text-[#D45A1A] transition">International &amp; Dual-Language EAL</Link></li>
               </ul>
             </div>
 
-            <div>
-              <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-slate-950 mb-3">
-                Charities, Training &amp; DPIA
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-600">
-                <li><Link to="/charities" className="hover:text-[#D45A1A] transition">Charities &amp; Free Bursaries</Link></li>
-                <li><Link to="/training" className="hover:text-[#D45A1A] transition">Staff Training &amp; Induction</Link></li>
-                <li><Link to="/about-symbols" className="hover:text-[#D45A1A] transition">About Symbols &amp; Non-Reader Test</Link></li>
-                <li><Link to="/trust" className="hover:text-[#D45A1A] transition">DPIA, CQC Reg 9 &amp; NHS AIS</Link></li>
-                <li><Link to="/international" className="hover:text-[#D45A1A] transition">International &amp; EAL</Link></li>
-              </ul>
+            <div className="lg:col-span-3 space-y-5">
+              <div>
+                <h4 className="text-[11px] font-extrabold uppercase tracking-widest text-slate-950 mb-3">
+                  Guides &amp; Bursaries
+                </h4>
+                <ul className="space-y-2 text-xs text-slate-600">
+                  <li><Link to="/charities" className="hover:text-[#D45A1A] transition">Charities &amp; £0 Bursaries</Link></li>
+                  <li><Link to="/training" className="hover:text-[#D45A1A] transition">Staff Training &amp; 15m Induction</Link></li>
+                  <li><Link to="/about-symbols" className="hover:text-[#D45A1A] transition">About Symbols &amp; Non-Reader Test</Link></li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-[#F7F7F5] p-3.5 space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
+                  <Mail className="h-3.5 w-3.5 text-[#D45A1A]" />
+                  <span>Direct UK Desks</span>
+                </div>
+                <ul className="space-y-1.5 text-xs">
+                  <li>
+                    <span className="font-bold text-slate-800">Care &amp; Onboarding: </span>
+                    <a href="mailto:care@rupam.co.uk" className="font-semibold text-[#B84710] hover:underline">
+                      care@rupam.co.uk
+                    </a>
+                  </li>
+                  <li>
+                    <span className="font-bold text-slate-800">Accounts &amp; Quotes: </span>
+                    <a href="mailto:accounts@rupam.co.uk" className="font-semibold text-[#B84710] hover:underline">
+                      accounts@rupam.co.uk
+                    </a>
+                  </li>
+                  <li>
+                    <span className="font-bold text-slate-800">Info Governance / DPIA: </span>
+                    <a href="mailto:ig@rupam.co.uk" className="font-semibold text-[#B84710] hover:underline">
+                      ig@rupam.co.uk
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
+
           <div className="border-t border-slate-200 bg-slate-50 py-5 px-6 text-center text-[11px] text-slate-500 space-y-2">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-semibold text-slate-600">
               <Link to="/easy-read-maker-uk" className="hover:text-[#D45A1A]">Easy Read Maker UK</Link>
@@ -277,12 +300,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <Link to="/hospital-passport-template" className="hover:text-[#D45A1A]">Hospital Passport Template</Link>
               <Link to="/widgit-online-alternative" className="hover:text-[#D45A1A]">Alternative to Widgit Online</Link>
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>Rupam · Built in the UK for dignity, clarity, and inclusive communication.</span>
-              <span aria-hidden="true">·</span>
-              <a href="mailto:care@rupam.co.uk" className="underline decoration-slate-300 underline-offset-4 hover:text-[#D45A1A]">
-                care@rupam.co.uk
-              </a>
+            <div>
+              Rupam · Built in the UK for dignity, clarity, and inclusive communication.
             </div>
           </div>
         </footer>

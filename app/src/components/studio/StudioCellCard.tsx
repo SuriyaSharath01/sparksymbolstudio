@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { StudioCell } from '../../types/studio';
 import { SparkCompositeSymbol } from '../common/SparkCompositeSymbol';
 import type { SymbolOverlay } from '../../utils/symbolComposite';
@@ -8,6 +9,14 @@ interface Props {
   isSelected: boolean;
   onSelect: (id: string) => void;
   onCaptionChange: (id: string, caption: string) => void;
+  index?: number;
+  totalCells?: number;
+  onMove?: (id: string, direction: 'left' | 'right' | 'up' | 'down') => void;
+  onReorder?: (fromIndex: number, toIndex: number) => void;
+  onMoveEarlier?: (id: string) => void;
+  onMoveLater?: (id: string) => void;
+  canMoveEarlier?: boolean;
+  canMoveLater?: boolean;
 }
 
 export const StudioCellCard: React.FC<Props> = ({
@@ -15,8 +24,58 @@ export const StudioCellCard: React.FC<Props> = ({
   isSelected,
   onSelect,
   onCaptionChange,
+  index,
+  totalCells,
+  onMove,
+  onReorder,
+  onMoveEarlier,
+  onMoveLater,
+  canMoveEarlier,
+  canMoveLater,
 }) => {
   const { displayMode, symbolSrc, caption, style } = cell;
+
+  const hasReorderHandlers = Boolean(
+    onMove || onReorder || onMoveEarlier || onMoveLater,
+  );
+
+  const isFirst =
+    typeof canMoveEarlier === 'boolean'
+      ? !canMoveEarlier
+      : typeof index === 'number'
+        ? index <= 0
+        : false;
+
+  const isLast =
+    typeof canMoveLater === 'boolean'
+      ? !canMoveLater
+      : typeof index === 'number' && typeof totalCells === 'number'
+        ? index >= totalCells - 1
+        : false;
+
+  const handleMoveEarlier = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (isFirst) return;
+    if (onMoveEarlier) {
+      onMoveEarlier(cell.id);
+    } else if (onMove) {
+      onMove(cell.id, 'left');
+    } else if (onReorder && typeof index === 'number' && index > 0) {
+      onReorder(index, index - 1);
+    }
+  };
+
+  const handleMoveLater = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (isLast) return;
+    if (onMoveLater) {
+      onMoveLater(cell.id);
+    } else if (onMove) {
+      onMove(cell.id, 'right');
+    } else if (onReorder && typeof index === 'number') {
+      onReorder(index, index + 1);
+    }
+  };
 
   const effectiveOverlay: SymbolOverlay =
     cell.composite?.overlay && cell.composite.overlay !== 'none'
@@ -97,6 +156,38 @@ export const StudioCellCard: React.FC<Props> = ({
           : 'hover:shadow-sm'
       }`}
     >
+      {hasReorderHandlers && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={`print:hidden absolute top-1.5 right-1.5 z-10 inline-flex items-center gap-0.5 rounded-lg border border-slate-200/90 bg-white/95 p-0.5 shadow-2xs backdrop-blur-xs transition-opacity ${
+            isSelected
+              ? 'opacity-100'
+              : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+          }`}
+        >
+          <button
+            type="button"
+            disabled={isFirst}
+            onClick={handleMoveEarlier}
+            title="Move cell earlier"
+            aria-label={`Move ${caption || 'cell'} earlier`}
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 hover:text-[#D45A1A] disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={isLast}
+            onClick={handleMoveLater}
+            title="Move cell later"
+            aria-label={`Move ${caption || 'cell'} later`}
+            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 hover:text-[#D45A1A] disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {displayMode === 'symbol-text-above' && renderCaption()}
       {renderSymbol()}
       {displayMode === 'symbol-text-below' && renderCaption()}
