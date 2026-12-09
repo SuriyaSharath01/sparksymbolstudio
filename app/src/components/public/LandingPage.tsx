@@ -688,9 +688,9 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* 3-COLUMN SPATIAL ORBITING STAGE (Left Flanking Card · Central Focal Canvas · Right Flanking Card) */}
-            <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 [perspective:1400px]">
+            <div className="grid grid-cols-1 items-center gap-4 lg:gap-5 md:grid-cols-12 [perspective:1400px]">
               {/* Left Flanking Orbit Card (Desktop) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-end">
+              <div className="hidden md:flex md:col-span-3 justify-end">
                 <button
                   type="button"
                   onClick={() => selectSpatialCard(prevStageIndex)}
@@ -718,7 +718,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Center Focal Tactile Paper Stage */}
-              <div className="lg:col-span-6">
+              <div className="md:col-span-6">
                 <div
                   className={`relative rounded-[28px] border-2 bg-white p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.16)] transition-all duration-500 ${
                     anatomyOpen ? 'border-[#D45A1A] ring-4 ring-[#D45A1A]/15' : 'border-slate-200/95'
@@ -1003,7 +1003,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Right Flanking Orbit Card (Desktop) */}
-              <div className="hidden lg:flex lg:col-span-3 justify-start">
+              <div className="hidden md:flex md:col-span-3 justify-start">
                 <button
                   type="button"
                   onClick={() => selectSpatialCard(nextStageIndex)}
