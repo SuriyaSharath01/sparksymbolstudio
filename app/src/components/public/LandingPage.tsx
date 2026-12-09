@@ -1,23 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   BookOpen,
   Building2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
   FileCheck2,
   FileText,
   GraduationCap,
   Heart,
+  Layers,
   LayoutGrid,
-  Play,
   Printer,
   QrCode,
   Scissors,
   ShieldCheck,
   Sparkles,
-  Square,
   Stethoscope,
   Volume2,
   X,
@@ -61,11 +63,17 @@ interface DemoToken {
   senses?: { label: string; src: string; pos: string }[];
 }
 
-interface PresetExample {
+interface SpatialStageCard {
   id: string;
+  mode: 'sentence' | 'a4' | 'lanyard' | 'qr';
+  watermark: string;
   title: string;
   badge: string;
+  subtitle: string;
   phrase: string;
+  accentHex: string;
+  glowGradient: string;
+  previewSymbol: string;
 }
 
 const ABSTRACT_WORDS = new Set([
@@ -88,30 +96,58 @@ const ABSTRACT_WORDS = new Set([
   'my',
 ]);
 
-const PRESET_BOARDS: PresetExample[] = [
+const SPATIAL_STAGE_CARDS: SpatialStageCard[] = [
   {
     id: 'disambiguation',
-    title: 'Context Sense Test',
-    badge: 'Smart Meaning',
+    mode: 'sentence',
+    watermark: 'CONTEXT',
+    title: 'Context Sense Engine',
+    badge: '75.8k Concept Graph',
+    subtitle: 'Distinguishes "drink" (verb) from "a drink" (cup) live above each word.',
     phrase: 'I can drink a drink from a can',
+    accentHex: '#D45A1A',
+    glowGradient:
+      'radial-gradient(circle at 50% 42%, rgba(212, 90, 26, 0.16) 0%, rgba(251, 191, 36, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    previewSymbol: '/symbols/spark-core/drink.webp',
   },
   {
     id: 'handover',
-    title: 'Morning Routine',
-    badge: 'Care Home',
+    mode: 'a4',
+    watermark: 'CARE A4',
+    title: 'Morning Care Board',
+    badge: 'CQC 2026 KLOEs',
+    subtitle: '1:1 A4 laminated bedroom & kitchen routine with +3-month review footer.',
     phrase: 'Wash hands drink tea',
+    accentHex: '#0F766E',
+    glowGradient:
+      'radial-gradient(circle at 50% 42%, rgba(15, 118, 110, 0.16) 0%, rgba(45, 212, 191, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    previewSymbol: '/symbols/spark-core/handwashing.webp',
   },
   {
     id: 'hospital',
-    title: 'Hospital Visit',
-    badge: 'NHS AIS',
+    mode: 'qr',
+    watermark: 'NHS AIS',
+    title: 'Hospital Passport + QR',
+    badge: 'Offline Scan-to-Talk',
+    subtitle: 'Paramedics scan the top-right QR for a 6-tile talker with zero cloud login.',
     phrase: 'Go hospital nurse safe',
+    accentHex: '#0369A1',
+    glowGradient:
+      'radial-gradient(circle at 50% 42%, rgba(3, 105, 161, 0.16) 0%, rgba(56, 189, 248, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    previewSymbol: '/symbols/spark-core/hospital.webp',
   },
   {
     id: 'pii-scrub',
-    title: 'Privacy Scrub Test',
-    badge: 'UK GDPR',
+    mode: 'lanyard',
+    watermark: 'ZERO PII',
+    title: 'Staff Lanyard & GDPR Scrub',
+    badge: 'UK GDPR Firewall',
+    subtitle: 'Names & 10-digit NHS numbers are scrubbed locally before 6-up printing.',
     phrase: 'John Smith NHS 485 777 3456 needs quiet break',
+    accentHex: '#B45309',
+    glowGradient:
+      'radial-gradient(circle at 50% 42%, rgba(180, 83, 9, 0.15) 0%, rgba(245, 158, 11, 0.08) 38%, rgba(247, 247, 245, 0) 72%)',
+    previewSymbol: '/symbols/spark-core/safe.svg',
   },
 ];
 
@@ -195,34 +231,30 @@ const SENSE_ALTERNATIVES: Record<string, { label: string; src: string; pos: stri
   ],
 };
 
-const BUILD_WALKTHROUGH_STEPS = [
+const ANATOMY_CALLOUTS = [
   {
-    step: 1,
-    time: '0–2s',
-    title: 'Type or paste plain English',
-    detail: 'Staff write everyday care notes or routines — resident names are scrubbed locally.',
-    caption: '“Morning check-in: wash hands, drink water, quiet break.”',
+    pin: '01 · Grammar & Sense',
+    title: '75.8k Concept Graph',
+    detail: 'Resolves verb vs noun context live with Fitzgerald Key colour borders.',
+    tone: 'border-amber-300 bg-amber-50/95 text-amber-950',
   },
   {
-    step: 2,
-    time: '2–4s',
-    title: 'Consistent UK symbols appear above text',
-    detail: 'Context-aware symbols and Fitzgerald Key grammar borders map automatically.',
-    caption: 'Canonical symbol-above-text strip & 2×2 A4 grid generated',
+    pin: '02 · Local Firewall',
+    title: 'Zero-PII Browser Scrubbing',
+    detail: 'Resident names & 10-digit NHS numbers redacting in RAM before print.',
+    tone: 'border-teal-300 bg-teal-50/95 text-teal-950',
   },
   {
-    step: 3,
-    time: '4–6s',
-    title: 'Review date & offline QR added',
-    detail: 'NHS AIS 6-Step review footer and Scan-to-Talk QR stamp into place.',
-    caption: 'CQC 2026 KLOE ready · +3-month review date stamped',
+    pin: '03 · Print Precision',
+    title: '1:1 Millimetre Geometry',
+    detail: 'Exact A4 grids, 58×112mm lanyards & 50mm PECS tiles with cut guides.',
+    tone: 'border-orange-300 bg-orange-50/95 text-orange-950',
   },
   {
-    step: 4,
-    time: '6–8s',
-    title: 'Print A4, lanyards, or speak aloud',
-    detail: 'Export 1:1 A4 wall sheets, 6-up pocket lanyards, or open on any ward tablet.',
-    caption: 'Ready to print & laminate in under 60 seconds',
+    pin: '04 · Clinical Audit',
+    title: 'NHS AIS & +3m Review Stamp',
+    detail: 'Offline #v1= fragment QR bridge + CQC Regulation 9 review footer.',
+    tone: 'border-sky-300 bg-sky-50/95 text-sky-950',
   },
 ];
 
@@ -343,7 +375,6 @@ function scrubPreviewText(raw: string): { cleaned: string; redactedCount: number
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { resolvePersonaSymbol } = usePersona();
   const { lowArousal } = useCalmState();
 
@@ -369,17 +400,19 @@ export const LandingPage: React.FC = () => {
     getMulberryCatalog().map(toMulberrySymbol),
   );
   const lookupIndex = useMemo(() => buildSymbolLookupIndex(symbols), [symbols]);
-  const [inputText, setInputText] = useState<string>(PRESET_BOARDS[0].phrase);
+
+  const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
+  const [inputText, setInputText] = useState<string>(SPATIAL_STAGE_CARDS[0].phrase);
   const [heroViewMode, setHeroViewMode] = useState<'sentence' | 'a4' | 'lanyard' | 'qr'>('sentence');
   const [symbolPalette, setSymbolPalette] = useState<'color' | 'mono' | 'high-contrast'>('color');
+  const [anatomyOpen, setAnatomyOpen] = useState<boolean>(false);
   const [pointReaderEnabled, setPointReaderEnabled] = useState<boolean>(false);
   const [selectedWordSense, setSelectedWordSense] = useState<string | null>(null);
   const [senseOverrides, setSenseOverrides] = useState<Record<string, string>>({});
   const [voiceId, setVoiceId] = useState<SparkNeuralVoiceId>(() => getSelectedNeuralVoiceId());
 
-  // Opt-in 8-second build walkthrough (off by default for sensory safety)
-  const [walkthroughPlaying, setWalkthroughPlaying] = useState<boolean>(false);
-  const [walkthroughStep, setWalkthroughStep] = useState<number>(0);
+  // Interactive Cognitive Load Lens (Before vs After Easy Read)
+  const [easyReadLensOn, setEasyReadLensOn] = useState<boolean>(true);
 
   // HMRC-compliant Manager Quote PDF modal state
   const [quoteModalOpen, setQuoteModalOpen] = useState<boolean>(false);
@@ -387,15 +420,6 @@ export const LandingPage: React.FC = () => {
   const [quoteManagerRole, setQuoteManagerRole] = useState<string>('Registered Manager');
   const [quotePoRef, setQuotePoRef] = useState<string>('');
   const [quotePlanId, setQuotePlanId] = useState<string>(QUOTE_PLANS[0].id);
-
-  useEffect(() => {
-    if (location.hash === '#formats') {
-      const el = document.getElementById('formats');
-      if (el) {
-        el.scrollIntoView({ behavior: lowArousal ? 'auto' : 'smooth' });
-      }
-    }
-  }, [location.hash, lowArousal]);
 
   useEffect(() => {
     const onPointToggle = (e: Event) => {
@@ -430,26 +454,23 @@ export const LandingPage: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!walkthroughPlaying) return;
-    const timer = window.setInterval(() => {
-      setWalkthroughStep((prev) => {
-        if (prev >= BUILD_WALKTHROUGH_STEPS.length - 1) {
-          setWalkthroughPlaying(false);
-          return 0;
-        }
-        return prev + 1;
-      });
-    }, 2000);
-    return () => window.clearInterval(timer);
-  }, [walkthroughPlaying]);
+  const selectSpatialCard = (idx: number) => {
+    const normalized = (idx + SPATIAL_STAGE_CARDS.length) % SPATIAL_STAGE_CARDS.length;
+    const next = SPATIAL_STAGE_CARDS[normalized];
+    setActiveCardIndex(normalized);
+    setSelectedWordSense(null);
+    setInputText(next.phrase);
+    setHeroViewMode(next.mode);
+  };
+
+  const activeStage = SPATIAL_STAGE_CARDS[activeCardIndex] || SPATIAL_STAGE_CARDS[0];
+  const prevStageIndex =
+    (activeCardIndex - 1 + SPATIAL_STAGE_CARDS.length) % SPATIAL_STAGE_CARDS.length;
+  const nextStageIndex = (activeCardIndex + 1) % SPATIAL_STAGE_CARDS.length;
+  const leftStageCard = SPATIAL_STAGE_CARDS[prevStageIndex];
+  const rightStageCard = SPATIAL_STAGE_CARDS[nextStageIndex];
 
   const { cleaned: scrubbedText, redactedCount } = scrubPreviewText(inputText);
-
-  const matchedPreset = PRESET_BOARDS.find(
-    (p) => p.phrase.toLowerCase() === inputText.trim().toLowerCase(),
-  );
-  const previewBoardTitle = matchedPreset ? matchedPreset.title : 'Visual Support Board';
 
   const words = scrubbedText
     .trim()
@@ -540,7 +561,11 @@ export const LandingPage: React.FC = () => {
   const openInStudio = () => {
     const phrase = scrubbedText.trim();
     if (heroViewMode === 'sentence') {
-      navigate(phrase ? `/studio?tab=easyread&sentence=${encodeURIComponent(phrase)}` : '/studio?tab=easyread');
+      navigate(
+        phrase
+          ? `/studio?tab=easyread&sentence=${encodeURIComponent(phrase)}`
+          : '/studio?tab=easyread',
+      );
       return;
     }
     if (heroViewMode === 'qr') {
@@ -565,537 +590,544 @@ export const LandingPage: React.FC = () => {
   return (
     <PublicLayout>
       <div className="spark-landing-body bg-[#F7F7F5] text-slate-900">
-        {/* 1. VISUAL SYMBOL HERO WITH LIVE SYMBOL-ABOVE-TEXT SENTENCES */}
-        <section className="border-b border-slate-200 bg-white px-6 py-12 lg:py-16">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-              {/* Left 5 Cols: Outcome Headline + Live Sentence Input + Controls */}
-              <div className="lg:col-span-5 space-y-5">
-                {pointReaderEnabled && (
-                  <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                    {[
-                      { label: 'Write', src: '/symbols/spark-core/ask.svg' },
-                      { label: 'Print A4', src: '/symbols/spark-core/choice.webp' },
-                      { label: 'Hospital QR', src: '/symbols/spark-core/hospital.webp' },
-                      { label: 'Safe Care', src: '/symbols/spark-core/safe.svg' },
-                    ].map((item) => (
-                      <div
-                        key={item.label}
-                        className="flex items-center gap-1.5 rounded-lg bg-white px-2 py-1 border border-slate-200/80"
-                      >
-                        <SparkSymbol src={item.src} alt="" className="h-5 w-5 shrink-0" />
-                        <span className="text-[10px] font-extrabold text-slate-700">
-                          {item.label}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+        {/* 1. 2026 SPATIAL STUDIO HERO — ORBITING SCENARIO STAGE + LIVE SYMBOL-ABOVE-TEXT */}
+        <section
+          style={{ backgroundImage: lowArousal ? undefined : activeStage.glowGradient }}
+          className="relative overflow-hidden border-b border-slate-200 bg-white px-4 sm:px-6 pt-8 pb-12 lg:pt-12 lg:pb-16 transition-all duration-500"
+        >
+          {/* Giant Editorial Watermark Typography (Daylight Studio Depth) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-x-0 top-14 flex justify-center overflow-hidden"
+          >
+            <span className="text-[19vw] lg:text-[15rem] font-black tracking-tighter leading-none text-slate-900/[0.035] uppercase whitespace-nowrap">
+              {activeStage.watermark}
+            </span>
+          </div>
 
-                <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-[11px] font-extrabold text-teal-900">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />
-                  <span>NHS AIS 6-Step · CQC 2026 KLOEs · Zero-PII Offline</span>
-                </div>
-
-                <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-[1.07] text-slate-950">
-                  Visual symbol tools that help{' '}
-                  <span className="text-[#D45A1A]">everyone understand.</span>
-                </h1>
-
-                <p className="text-base text-slate-600 leading-relaxed">
-                  Type plain English and watch UK symbols appear directly above each word. Print
-                  1:1 A4 boards, Easy Read sheets, 6-up lanyards, or Hospital Passports in any
-                  browser — zero IT installs required.
-                </p>
-
-                {/* Live Sentence Composer inside Hero */}
-                <div className="rounded-2xl border border-slate-200 bg-[#F7F7F5] p-4 space-y-3">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {PRESET_BOARDS.map((preset) => {
-                      const active = preset.phrase.toLowerCase() === inputText.trim().toLowerCase();
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedWordSense(null);
-                            setInputText(preset.phrase);
-                          }}
-                          className={`inline-flex min-h-8 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-extrabold transition ${
-                            active
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:border-[#D45A1A]'
-                          }`}
-                        >
-                          <span>{preset.title}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div>
-                    <label htmlFor="hero-live-sentence-input" className="sr-only">
-                      Type a sentence to see live symbols above text
-                    </label>
-                    <input
-                      id="hero-live-sentence-input"
-                      type="text"
-                      value={inputText}
-                      onChange={(e) => {
-                        setSelectedWordSense(null);
-                        setInputText(e.target.value);
-                      }}
-                      placeholder="Type a sentence (e.g. I can drink a drink from a can)..."
-                      className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#D45A1A] focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-extrabold">
-                      {(
-                        [
-                          { id: 'color', label: 'Colour' },
-                          { id: 'mono', label: 'Mono' },
-                          { id: 'high-contrast', label: 'High Contrast' },
-                        ] as const
-                      ).map((pal) => (
-                        <button
-                          key={pal.id}
-                          type="button"
-                          onClick={() => setSymbolPalette(pal.id)}
-                          className={`min-h-8 rounded-lg px-2.5 py-1 transition ${
-                            symbolPalette === pal.id
-                              ? 'bg-slate-900 text-white'
-                              : 'text-slate-600 hover:text-slate-950'
-                          }`}
-                        >
-                          {pal.label}
-                        </button>
-                      ))}
+          <div className="relative mx-auto max-w-7xl space-y-7">
+            {/* Top Editorial Header + Top Mode Pill Rail */}
+            <div className="flex flex-col items-center text-center space-y-4 max-w-3xl mx-auto">
+              {pointReaderEnabled && (
+                <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-3 py-1.5 shadow-2xs backdrop-blur-md">
+                  {[
+                    { label: 'Write', src: '/symbols/spark-core/ask.svg' },
+                    { label: 'Print A4', src: '/symbols/spark-core/choice.webp' },
+                    { label: 'Hospital QR', src: '/symbols/spark-core/hospital.webp' },
+                    { label: 'Safe Care', src: '/symbols/spark-core/safe.svg' },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center gap-1.5 rounded-lg bg-[#F7F7F5] px-2 py-1 border border-slate-200/80"
+                    >
+                      <SparkSymbol src={item.src} alt="" className="h-4 w-4 shrink-0" />
+                      <span className="text-[10px] font-extrabold text-slate-700">{item.label}</span>
                     </div>
-
-                    <select
-                      aria-label="Choose UK Voice"
-                      value={voiceId}
-                      onChange={(e) => {
-                        const nextId = e.target.value as SparkNeuralVoiceId;
-                        setVoiceId(nextId);
-                        setSelectedNeuralVoiceId(nextId);
-                      }}
-                      className="min-h-9 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-slate-800"
-                    >
-                      {SPARK_NEURAL_VOICES.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.shortLabel}
-                        </option>
-                      ))}
-                    </select>
-
-                    <button
-                      type="button"
-                      onClick={speakSentence}
-                      className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#D45A1A] transition"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                      <span>Speak</span>
-                    </button>
-                  </div>
+                  ))}
                 </div>
+              )}
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    type="button"
-                    onClick={openInStudio}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D45A1A] px-6 py-3.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#b84710]"
-                  >
-                    <span>Open This Sentence in Studio</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <a
-                    href="#formats"
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-extrabold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
-                  >
-                    <span>Explore Formats &amp; Plans</span>
-                  </a>
-                </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/90 px-3.5 py-1 text-[11px] font-extrabold text-teal-900 backdrop-blur-xs">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+                <span>NHS AIS 6-Step · CQC 2026 KLOEs · Zero-PII Browser Communication OS</span>
               </div>
 
-              {/* Right 7 Cols: Live Symbol-Above-Text Visual Stage + 4 Print/Digital Output Modes */}
-              <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-[#F7F7F5] p-5 sm:p-6 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1">
-                    {(
-                      [
-                        { id: 'sentence', label: 'Symbol-Above-Text', icon: FileText },
-                        { id: 'a4', label: 'A4 Care Board', icon: Printer },
-                        { id: 'lanyard', label: '6-Up Lanyard', icon: Scissors },
-                        { id: 'qr', label: 'Hospital QR', icon: QrCode },
-                      ] as const
-                    ).map((mode) => {
-                      const Icon = mode.icon;
-                      const active = !walkthroughPlaying && heroViewMode === mode.id;
-                      return (
-                        <button
-                          key={mode.id}
-                          type="button"
-                          onClick={() => {
-                            setWalkthroughPlaying(false);
-                            setHeroViewMode(mode.id);
-                          }}
-                          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition ${
-                            active
-                              ? 'bg-slate-900 text-white'
-                              : 'text-slate-600 hover:text-slate-950'
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5 text-[#D45A1A]" />
-                          <span>{mode.label}</span>
-                        </button>
-                      );
-                    })}
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.04] text-slate-950">
+                Visual symbols that help{' '}
+                <span className="text-[#D45A1A]">everyone understand.</span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+                Type plain English and watch canonical UK symbols appear directly above every word.
+                Switch formats in one click—from Easy Read sheets to 1:1 A4 boards, 6-up lanyards,
+                and offline Hospital Passports.
+              </p>
+
+              {/* Top Output Format Switcher Pill Bar */}
+              <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-slate-200/90 bg-white/90 p-1.5 shadow-xs backdrop-blur-md">
+                {(
+                  [
+                    { id: 'sentence', label: 'Symbol-Above-Text', icon: FileText },
+                    { id: 'a4', label: 'A4 Care Board', icon: Printer },
+                    { id: 'lanyard', label: '6-Up Lanyard', icon: Scissors },
+                    { id: 'qr', label: 'Hospital QR', icon: QrCode },
+                  ] as const
+                ).map((mode) => {
+                  const Icon = mode.icon;
+                  const active = heroViewMode === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setHeroViewMode(mode.id)}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                        active
+                          ? 'bg-slate-950 text-white shadow-xs'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5 text-[#D45A1A]" />
+                      <span>{mode.label}</span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => setAnatomyOpen((prev) => !prev)}
+                  className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition-all ${
+                    anatomyOpen
+                      ? 'border-[#D45A1A] bg-orange-50 text-[#B84710]'
+                      : 'border-slate-200 bg-[#F7F7F5] text-slate-800 hover:border-[#D45A1A]'
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5 text-[#D45A1A]" />
+                  <span>{anatomyOpen ? 'Hide X-Ray Pins' : 'X-Ray Clinical Anatomy'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 3-COLUMN SPATIAL ORBITING STAGE (Left Flanking Card · Central Focal Canvas · Right Flanking Card) */}
+            <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-12 [perspective:1400px]">
+              {/* Left Flanking Orbit Card (Desktop) */}
+              <div className="hidden lg:flex lg:col-span-3 justify-end">
+                <button
+                  type="button"
+                  onClick={() => selectSpatialCard(prevStageIndex)}
+                  aria-label={`Switch to ${leftStageCard.title}`}
+                  className={`group w-full max-w-[250px] text-left rounded-3xl border border-slate-200/90 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:border-[#D45A1A] ${
+                    lowArousal
+                      ? ''
+                      : '[transform:rotateY(14deg)_scale(0.9)] hover:[transform:rotateY(6deg)_scale(0.95)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                    <span>{leftStageCard.badge}</span>
+                    <ChevronLeft className="h-4 w-4 text-slate-500 group-hover:text-[#D45A1A]" />
+                  </div>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-2.5 mb-3">
+                    <SparkSymbol src={leftStageCard.previewSymbol} alt="" className="h-9 w-9" />
+                  </div>
+                  <div className="text-sm font-black text-slate-900 group-hover:text-[#D45A1A] transition">
+                    {leftStageCard.title}
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-slate-500 line-clamp-2">
+                    {leftStageCard.subtitle}
+                  </p>
+                </button>
+              </div>
+
+              {/* Center Focal Tactile Paper Stage */}
+              <div className="lg:col-span-6">
+                <div
+                  className={`relative rounded-[28px] border-2 bg-white p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.16)] transition-all duration-500 ${
+                    anatomyOpen ? 'border-[#D45A1A] ring-4 ring-[#D45A1A]/15' : 'border-slate-200/95'
+                  }`}
+                >
+                  {/* Paper Top Sheet Header */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-900 pb-3 mb-5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        style={{ backgroundColor: activeStage.accentHex }}
+                        className="h-2.5 w-2.5 rounded-full"
+                      />
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-950">
+                        {activeStage.title}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-md bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-extrabold text-teal-900">
+                        {words.length <= 8 ? '✓ Easy Read ≤8 Words' : `${words.length} Words`}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-slate-400">
+                        1:1 A4 READY
+                      </span>
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWalkthroughStep(0);
-                      setWalkthroughPlaying((prev) => !prev);
-                    }}
-                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${
-                      walkthroughPlaying
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:border-[#D45A1A]'
-                    }`}
-                  >
-                    {walkthroughPlaying ? (
-                      <>
-                        <Square className="h-3 w-3 fill-current" />
-                        <span>Stop Demo</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3 w-3 text-[#D45A1A] fill-current" />
-                        <span>Watch 8s Build</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Tactile Paper Canvas */}
-                <div className="rounded-2xl border border-slate-200 bg-[#ECECE6] p-4 sm:p-6 flex flex-col items-center justify-center min-h-[320px]">
-                  {walkthroughPlaying ? (
-                    <div className="bg-white w-full max-w-[480px] shadow-md border border-slate-300 rounded-md p-5 text-slate-900 space-y-4">
-                      <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-900">
-                          8-Second Build Walkthrough · Step {walkthroughStep + 1} of 4
-                        </span>
-                        <span className="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-extrabold text-[#B84710]">
-                          {BUILD_WALKTHROUGH_STEPS[walkthroughStep].time}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {BUILD_WALKTHROUGH_STEPS.map((s, i) => (
-                          <button
-                            key={s.step}
-                            type="button"
-                            onClick={() => setWalkthroughStep(i)}
-                            className={`h-2 rounded-full transition ${
-                              i <= walkthroughStep ? 'bg-[#D45A1A]' : 'bg-slate-200'
-                            }`}
-                            aria-label={`Jump to step ${s.step}`}
-                          />
-                        ))}
-                      </div>
-
-                      <div className="space-y-1">
-                        <h2 className="text-base font-black text-slate-950">
-                          {BUILD_WALKTHROUGH_STEPS[walkthroughStep].title}
-                        </h2>
-                        <p className="text-xs text-slate-600">
-                          {BUILD_WALKTHROUGH_STEPS[walkthroughStep].detail}
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2.5 pt-1">
-                        {[
-                          { label: 'Wash Hands', src: '/symbols/spark-core/handwashing.webp' },
-                          { label: 'Drink Water', src: '/symbols/spark-core/water.webp' },
-                          { label: 'Quiet Break', src: '/symbols/spark-core/quiet_break.svg' },
-                        ].map((tile) => (
+                  {/* Active Mode Visual Output */}
+                  {heroViewMode === 'sentence' ? (
+                    <div
+                      aria-live="polite"
+                      className="flex flex-wrap items-end justify-center gap-x-2.5 gap-y-3.5 min-h-[176px] py-2"
+                    >
+                      {tokens.map((tok, idx) => {
+                        const hasAltSenses = Boolean(tok.senses && tok.senses.length > 1);
+                        const senseKey = `${idx}-${tok.word.toLowerCase()}`;
+                        return tok.isRedacted ? (
                           <div
-                            key={tile.label}
-                            className="flex flex-col items-center rounded-xl border-2 border-emerald-500/50 bg-emerald-50/40 p-2.5 text-center"
+                            key={senseKey}
+                            className="inline-flex flex-col items-center rounded-2xl border-2 border-teal-500 bg-teal-50 px-3.5 py-2.5 text-center shadow-2xs"
                           >
-                            <SparkSymbol src={tile.src} alt="" className="h-10 w-10 mb-1" />
-                            <span className="text-[11px] font-extrabold text-slate-900">
-                              {tile.label}
+                            <span className="flex h-12 items-center justify-center text-[10px] font-mono font-black uppercase text-teal-800">
+                              PII SCRUBBED
+                            </span>
+                            <span className="mt-1 text-xs font-mono font-extrabold text-teal-950">
+                              {tok.word}
                             </span>
                           </div>
-                        ))}
-                      </div>
-
-                      <div className="border-t border-slate-200 pt-2 flex items-center justify-between text-[10px] font-bold text-slate-500">
-                        <span>{BUILD_WALKTHROUGH_STEPS[walkthroughStep].caption}</span>
-                        <span>Review: +3 Months</span>
-                      </div>
-                    </div>
-                  ) : heroViewMode === 'sentence' ? (
-                    <div className="bg-white w-full shadow-md border border-slate-300 rounded-md p-5 text-slate-900 space-y-4">
-                      <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2">
-                        <span className="font-black text-slate-900 text-xs uppercase tracking-wider">
-                          Live Symbol-Above-Text Sentence
-                        </span>
-                        <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-800 border border-teal-200">
-                          {words.length <= 8 ? '✓ Easy Read ≤8 Words' : `${words.length} Words`}
-                        </span>
-                      </div>
-
-                      <div
-                        aria-live="polite"
-                        className="flex flex-wrap items-end gap-x-2.5 gap-y-3 min-h-[156px] py-2"
-                      >
-                        {tokens.map((tok, idx) => {
-                          const hasAltSenses = Boolean(tok.senses && tok.senses.length > 1);
-                          const senseKey = `${idx}-${tok.word.toLowerCase()}`;
-                          return tok.isRedacted ? (
-                            <div
-                              key={senseKey}
-                              className="inline-flex flex-col items-center rounded-xl border-2 border-teal-500 bg-teal-50 px-3 py-2 text-center"
-                            >
-                              <span className="flex h-11 items-center justify-center text-[10px] font-mono font-black uppercase text-teal-800">
-                                PII SCRUBBED
+                        ) : tok.imageSrc ? (
+                          <button
+                            key={senseKey}
+                            type="button"
+                            onClick={() =>
+                              hasAltSenses
+                                ? setSelectedWordSense((prev) =>
+                                    prev === senseKey ? null : senseKey,
+                                  )
+                                : undefined
+                            }
+                            className={`inline-flex flex-col items-center rounded-2xl border bg-[#F7F7F5] px-3.5 py-2.5 transition-all ${activeCardSurfaceClass} ${
+                              hasAltSenses
+                                ? 'border-amber-400 hover:-translate-y-0.5 hover:border-[#D45A1A] hover:bg-white cursor-pointer shadow-xs'
+                                : 'border-slate-200/90'
+                            }`}
+                          >
+                            <span className="h-12 w-12 flex items-center justify-center">
+                              <SparkCompositeSymbol
+                                primarySrc={tok.imageSrc}
+                                alt={tok.label}
+                                secondarySrc={tok.secondarySrc}
+                                secondaryAlt={tok.secondaryLabel}
+                                layout={tok.compositeLayout ?? 'single'}
+                                overlay={tok.overlay ?? 'none'}
+                                theme={symbolPalette}
+                                className="h-full w-full"
+                              />
+                            </span>
+                            <span className="mt-1.5 text-xs font-black tracking-tight text-slate-950">
+                              {tok.word}
+                            </span>
+                            {hasAltSenses && (
+                              <span className="mt-0.5 text-[9px] font-extrabold text-[#D45A1A]">
+                                Sense ▾
                               </span>
-                              <span className="mt-1 text-xs font-mono font-extrabold text-teal-950">
-                                {tok.word}
-                              </span>
-                            </div>
-                          ) : tok.imageSrc ? (
-                            <button
-                              key={senseKey}
-                              type="button"
-                              onClick={() =>
-                                hasAltSenses
-                                  ? setSelectedWordSense((prev) => (prev === senseKey ? null : senseKey))
-                                  : undefined
-                              }
-                              className={`inline-flex flex-col items-center rounded-xl border bg-slate-50/70 px-3 py-2.5 transition ${activeCardSurfaceClass} ${
-                                hasAltSenses
-                                  ? 'border-amber-400 hover:border-[#D45A1A] cursor-pointer shadow-2xs'
-                                  : 'border-slate-200'
-                              }`}
-                            >
-                              <span className="h-11 w-11 flex items-center justify-center">
-                                <SparkCompositeSymbol
-                                  primarySrc={tok.imageSrc}
-                                  alt={tok.label}
-                                  secondarySrc={tok.secondarySrc}
-                                  secondaryAlt={tok.secondaryLabel}
-                                  layout={tok.compositeLayout ?? 'single'}
-                                  overlay={tok.overlay ?? 'none'}
-                                  theme={symbolPalette}
-                                  className="h-full w-full"
-                                />
-                              </span>
-                              <span className="mt-1.5 text-xs font-black tracking-tight text-slate-950">
-                                {tok.word}
-                              </span>
-                              {hasAltSenses && (
-                                <span className="mt-0.5 text-[9px] font-bold text-[#D45A1A]">
-                                  Meaning ▾
-                                </span>
-                              )}
-                            </button>
-                          ) : (
-                            <div
-                              key={senseKey}
-                              className="inline-flex flex-col items-center justify-end px-1.5 py-2.5"
-                            >
-                              <span className="h-11 flex items-center text-[10px] font-semibold text-slate-300">
-                                ·
-                              </span>
-                              <span className="mt-1.5 text-xs font-bold text-slate-600">
-                                {tok.word}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {selectedWordSense &&
-                        (() => {
-                          const dashIdx = selectedWordSense.indexOf('-');
-                          const idxStr = selectedWordSense.slice(0, dashIdx);
-                          const wKey = selectedWordSense.slice(dashIdx + 1);
-                          const matchedTok = tokens[Number(idxStr)];
-                          const alts = SENSE_ALTERNATIVES[wKey] || matchedTok?.senses;
-                          if (!alts) return null;
-                          return (
-                            <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
-                              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-900 mb-2">
-                                Select symbol sense for &ldquo;{wKey}&rdquo;:
-                              </div>
-                              <div className="flex flex-wrap gap-2">
-                                {alts.map((alt) => (
-                                  <button
-                                    key={alt.label}
-                                    type="button"
-                                    onClick={() => {
-                                      setSenseOverrides((prev) => ({
-                                        ...prev,
-                                        [`${idxStr}-${wKey}`]: alt.src,
-                                      }));
-                                      setSelectedWordSense(null);
-                                    }}
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-left text-xs font-bold text-slate-900 hover:border-[#D45A1A]"
-                                  >
-                                    <SparkSymbol src={alt.src} alt="" theme={symbolPalette} className="h-6 w-6 shrink-0" />
-                                    <div>
-                                      <div>{alt.label}</div>
-                                      <div className="text-[9px] text-slate-500">{alt.pos}</div>
-                                    </div>
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })()}
-
-                      <div className="border-t border-slate-200 pt-2 flex items-center justify-between text-[10px] font-bold text-slate-500">
-                        <span>Click any highlighted word to switch symbol meaning</span>
-                        <span>A4 Easy Read Ready</span>
-                      </div>
+                            )}
+                          </button>
+                        ) : (
+                          <div
+                            key={senseKey}
+                            className="inline-flex flex-col items-center justify-end px-1.5 py-2.5"
+                          >
+                            <span className="h-12 flex items-center text-[10px] font-semibold text-slate-300">
+                              ·
+                            </span>
+                            <span className="mt-1.5 text-xs font-bold text-slate-500">
+                              {tok.word}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : heroViewMode === 'a4' ? (
-                    <div className="bg-white w-full max-w-[430px] shadow-md border border-slate-300 rounded-md p-5 text-slate-900">
-                      <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
-                        <span className="inline-flex items-center gap-1.5 font-black text-slate-900 uppercase text-xs tracking-wider">
-                          <LayoutGrid className="h-3.5 w-3.5 text-[#D45A1A]" />
-                          <span>{previewBoardTitle}</span>
-                        </span>
-                        <span className="text-[10px] font-bold text-slate-500">A4 · 1:1 PRINT</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {boardTiles.map((tok, idx) => (
-                          <div
-                            key={`${tok.word}-${idx}`}
-                            className={`border-2 rounded-xl flex flex-col items-center justify-center p-3 h-24 ${tok.toneClass} ${activeCardSurfaceClass}`}
-                          >
-                            {tok.isRedacted ? (
-                              <span className="rounded bg-teal-700 px-2 py-1 text-[10px] font-mono font-extrabold text-white mb-1.5">
-                                NAME HIDDEN
-                              </span>
-                            ) : (
-                              <span className="h-10 w-10 mb-1.5 flex items-center justify-center">
-                                <SparkCompositeSymbol
-                                  primarySrc={tok.imageSrc!}
-                                  alt={tok.label}
-                                  secondarySrc={tok.secondarySrc}
-                                  secondaryAlt={tok.secondaryLabel}
-                                  layout={tok.compositeLayout ?? 'single'}
-                                  overlay={tok.overlay ?? 'none'}
-                                  theme={symbolPalette}
-                                  className="h-full w-full"
-                                />
-                              </span>
-                            )}
-                            <span className="text-[11px] font-extrabold text-slate-900 text-center uppercase tracking-tight">
-                              {tok.word}
+                    <div className="grid grid-cols-2 gap-3.5 min-h-[176px]">
+                      {boardTiles.map((tok, idx) => (
+                        <div
+                          key={`${tok.word}-${idx}`}
+                          className={`border-2 rounded-2xl flex flex-col items-center justify-center p-3.5 h-28 shadow-2xs ${tok.toneClass} ${activeCardSurfaceClass}`}
+                        >
+                          {tok.isRedacted ? (
+                            <span className="rounded bg-teal-700 px-2.5 py-1 text-[10px] font-mono font-extrabold text-white mb-1.5">
+                              NAME HIDDEN
                             </span>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 border-t border-slate-200 pt-1.5 flex items-center justify-between text-[9px] font-bold text-slate-500">
-                        <span>CQC Reg 9 · Zero-PII Local Sheet</span>
-                        <span>Review: +3 Months</span>
-                      </div>
+                          ) : (
+                            <span className="h-12 w-12 mb-1.5 flex items-center justify-center">
+                              <SparkCompositeSymbol
+                                primarySrc={tok.imageSrc!}
+                                alt={tok.label}
+                                secondarySrc={tok.secondarySrc}
+                                secondaryAlt={tok.secondaryLabel}
+                                layout={tok.compositeLayout ?? 'single'}
+                                overlay={tok.overlay ?? 'none'}
+                                theme={symbolPalette}
+                                className="h-full w-full"
+                              />
+                            </span>
+                          )}
+                          <span className="text-xs font-black text-slate-950 text-center uppercase tracking-tight">
+                            {tok.word}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   ) : heroViewMode === 'lanyard' ? (
-                    <div className="bg-white w-full max-w-[430px] shadow-md border border-slate-300 rounded-md p-4 text-slate-900">
-                      <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3">
-                        <span>6-Up Staff Lanyard Cards (58×112mm)</span>
-                        <span className="inline-flex items-center gap-1 text-[#D45A1A]">
-                          <Scissors className="h-3 w-3" /> Cut &amp; Punch Guides
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {boardTiles.map((tok, idx) => (
-                          <div
-                            key={`${tok.word}-${idx}`}
-                            className="relative border-2 border-dashed border-slate-400 rounded-xl bg-white flex flex-col items-center justify-center p-3 pt-5 h-28"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-2 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-slate-400 bg-slate-100"
-                            />
-                            {tok.isRedacted ? (
-                              <span className="text-[10px] font-mono font-extrabold text-teal-800">
-                                {tok.word}
-                              </span>
-                            ) : (
-                              <span className="h-10 w-10 mb-1.5 flex items-center justify-center">
-                                <SparkCompositeSymbol
-                                  primarySrc={tok.imageSrc!}
-                                  alt={tok.label}
-                                  secondarySrc={tok.secondarySrc}
-                                  secondaryAlt={tok.secondaryLabel}
-                                  layout={tok.compositeLayout ?? 'single'}
-                                  overlay={tok.overlay ?? 'none'}
-                                  theme={symbolPalette}
-                                  className="h-full w-full"
-                                />
-                              </span>
-                            )}
-                            <span className="text-[11px] font-extrabold text-slate-900 uppercase tracking-tight">
+                    <div className="grid grid-cols-2 gap-3.5 min-h-[176px]">
+                      {boardTiles.map((tok, idx) => (
+                        <div
+                          key={`${tok.word}-${idx}`}
+                          className="relative border-2 border-dashed border-slate-400 rounded-2xl bg-[#F7F7F5] flex flex-col items-center justify-center p-3 pt-5 h-28"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-2 left-1/2 -translate-x-1/2 h-2.5 w-2.5 rounded-full border border-slate-400 bg-white"
+                          />
+                          {tok.isRedacted ? (
+                            <span className="text-[10px] font-mono font-extrabold text-teal-800">
                               {tok.word}
                             </span>
-                          </div>
-                        ))}
-                      </div>
+                          ) : (
+                            <span className="h-11 w-11 mb-1.5 flex items-center justify-center">
+                              <SparkCompositeSymbol
+                                primarySrc={tok.imageSrc!}
+                                alt={tok.label}
+                                secondarySrc={tok.secondarySrc}
+                                secondaryAlt={tok.secondaryLabel}
+                                layout={tok.compositeLayout ?? 'single'}
+                                overlay={tok.overlay ?? 'none'}
+                                theme={symbolPalette}
+                                className="h-full w-full"
+                              />
+                            </span>
+                          )}
+                          <span className="text-xs font-black text-slate-950 uppercase tracking-tight">
+                            {tok.word}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   ) : (
-                    <div className="bg-white w-full max-w-[430px] shadow-md border border-slate-300 rounded-md p-5 text-slate-900">
-                      <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-3">
-                        <span className="font-black text-slate-900 uppercase text-xs tracking-wider">
-                          Hospital Passport + Offline QR
-                        </span>
-                        <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-800">
-                          NO LOGIN NEEDED
-                        </span>
+                    <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl border border-slate-200 bg-[#F7F7F5] p-5 min-h-[176px]">
+                      <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 bg-white shadow-2xs">
+                        <QrCode className="h-14 w-14 text-slate-950" />
                       </div>
-                      <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-slate-900 bg-white">
-                          <QrCode className="h-12 w-12 text-slate-900" />
+                      <div className="space-y-1.5 text-left">
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-extrabold text-teal-950">
+                          OFFLINE #v1= FRAGMENT BRIDGE
                         </div>
-                        <div className="space-y-1 text-xs">
-                          <div className="font-black text-slate-950">Scan-to-Talk A&amp;E Board</div>
-                          <p className="text-[11px] leading-snug text-slate-600">
-                            Paramedics or A&amp;E nurses scan to open a touch-to-speak board with
-                            zero app download and zero cloud login.
-                          </p>
-                          <div className="text-[10px] font-mono font-bold text-teal-800">
-                            Phrase: &ldquo;{scrubbedText}&rdquo;
-                          </div>
+                        <div className="text-base font-black text-slate-950">
+                          Paramedic &amp; A&amp;E Scan-to-Talk Board
                         </div>
+                        <p className="text-xs leading-relaxed text-slate-600">
+                          Encodes symbol IDs directly inside the local URL hash—zero server upload,
+                          zero app install, and instant multilingual voice on arrival.
+                        </p>
                       </div>
                     </div>
                   )}
+
+                  {/* Inline Sense Disambiguation Drawer */}
+                  {selectedWordSense &&
+                    (() => {
+                      const dashIdx = selectedWordSense.indexOf('-');
+                      const idxStr = selectedWordSense.slice(0, dashIdx);
+                      const wKey = selectedWordSense.slice(dashIdx + 1);
+                      const matchedTok = tokens[Number(idxStr)];
+                      const alts = SENSE_ALTERNATIVES[wKey] || matchedTok?.senses;
+                      if (!alts) return null;
+                      return (
+                        <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-left">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-950 mb-2">
+                            Choose Concept Graph meaning for &ldquo;{wKey}&rdquo;:
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {alts.map((alt) => (
+                              <button
+                                key={alt.label}
+                                type="button"
+                                onClick={() => {
+                                  setSenseOverrides((prev) => ({
+                                    ...prev,
+                                    [`${idxStr}-${wKey}`]: alt.src,
+                                  }));
+                                  setSelectedWordSense(null);
+                                }}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 hover:border-[#D45A1A]"
+                              >
+                                <SparkSymbol
+                                  src={alt.src}
+                                  alt=""
+                                  theme={symbolPalette}
+                                  className="h-6 w-6 shrink-0"
+                                />
+                                <div>
+                                  <div>{alt.label}</div>
+                                  <div className="text-[9px] text-slate-500">{alt.pos}</div>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                  {/* X-Ray Clinical & Zero-PII Anatomy Pins (Reel 1 Choreographed Callouts) */}
+                  {anatomyOpen && (
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-slate-200 pt-4 text-left">
+                      {ANATOMY_CALLOUTS.map((pin) => (
+                        <div
+                          key={pin.pin}
+                          className={`rounded-xl border p-3 shadow-2xs ${pin.tone}`}
+                        >
+                          <div className="text-[10px] font-mono font-black uppercase tracking-wider opacity-80">
+                            {pin.pin}
+                          </div>
+                          <div className="text-xs font-black mt-0.5">{pin.title}</div>
+                          <p className="text-[11px] leading-snug mt-0.5 opacity-90">{pin.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Paper Footer Strip */}
+                  <div className="mt-5 border-t border-slate-200 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+                    <span>
+                      {redactedCount > 0
+                        ? `UK GDPR Firewall: ${redactedCount} identifier${
+                            redactedCount > 1 ? 's' : ''
+                          } scrubbed on-device`
+                        : 'CQC Reg 9 · Zero-PII Local Sheet · +3-Month Review Ready'}
+                    </span>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => selectSpatialCard(prevStageIndex)}
+                        aria-label="Previous scenario"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#D45A1A]"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="font-mono text-[10px] font-bold text-slate-700">
+                        {activeCardIndex + 1} / {SPATIAL_STAGE_CARDS.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => selectSpatialCard(nextStageIndex)}
+                        aria-label="Next scenario"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#D45A1A]"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Flanking Orbit Card (Desktop) */}
+              <div className="hidden lg:flex lg:col-span-3 justify-start">
+                <button
+                  type="button"
+                  onClick={() => selectSpatialCard(nextStageIndex)}
+                  aria-label={`Switch to ${rightStageCard.title}`}
+                  className={`group w-full max-w-[250px] text-left rounded-3xl border border-slate-200/90 bg-white/80 p-5 shadow-sm backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white hover:border-[#D45A1A] ${
+                    lowArousal
+                      ? ''
+                      : '[transform:rotateY(-14deg)_scale(0.9)] hover:[transform:rotateY(-6deg)_scale(0.95)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-3">
+                    <span>{rightStageCard.badge}</span>
+                    <ChevronRight className="h-4 w-4 text-slate-500 group-hover:text-[#D45A1A]" />
+                  </div>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-2.5 mb-3">
+                    <SparkSymbol src={rightStageCard.previewSymbol} alt="" className="h-9 w-9" />
+                  </div>
+                  <div className="text-sm font-black text-slate-900 group-hover:text-[#D45A1A] transition">
+                    {rightStageCard.title}
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-slate-500 line-clamp-2">
+                    {rightStageCard.subtitle}
+                  </p>
+                </button>
+              </div>
+            </div>
+
+            {/* FLOATING GLASSMORPHIC COMMAND DOCK (Reel 2 Bottom Pill Bar) */}
+            <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200/95 bg-white/95 p-4 sm:p-5 shadow-lg backdrop-blur-xl space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {SPATIAL_STAGE_CARDS.map((card, idx) => {
+                    const active = idx === activeCardIndex;
+                    return (
+                      <button
+                        key={card.id}
+                        type="button"
+                        onClick={() => selectSpatialCard(idx)}
+                        className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-extrabold transition ${
+                          active
+                            ? 'border-slate-950 bg-slate-950 text-white'
+                            : 'border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-[#D45A1A]'
+                        }`}
+                      >
+                        <span>{card.title}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-600 font-medium">
-                    {redactedCount > 0
-                      ? `Privacy check: ${redactedCount} personal identifier${
-                          redactedCount > 1 ? 's' : ''
-                        } hidden locally on this device.`
-                      : '100% private on-device — zero 100-symbol caps or per-seat lock-in.'}
-                  </span>
+                <div className="inline-flex rounded-xl border border-slate-200 bg-[#F7F7F5] p-0.5 text-[11px] font-extrabold">
+                  {(
+                    [
+                      { id: 'color', label: 'Colour' },
+                      { id: 'mono', label: 'Mono' },
+                      { id: 'high-contrast', label: 'High Contrast' },
+                    ] as const
+                  ).map((pal) => (
+                    <button
+                      key={pal.id}
+                      type="button"
+                      onClick={() => setSymbolPalette(pal.id)}
+                      className={`min-h-8 rounded-lg px-2.5 py-1 transition ${
+                        symbolPalette === pal.id
+                          ? 'bg-white text-slate-950 shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-950'
+                      }`}
+                    >
+                      {pal.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <label htmlFor="hero-live-sentence-input" className="sr-only">
+                  Type a sentence to preview live symbols above text
+                </label>
+                <input
+                  id="hero-live-sentence-input"
+                  type="text"
+                  value={inputText}
+                  onChange={(e) => {
+                    setSelectedWordSense(null);
+                    setInputText(e.target.value);
+                  }}
+                  placeholder="Type any care note or sentence (e.g. I can drink a drink from a can)..."
+                  className="min-h-12 flex-1 rounded-2xl border border-slate-300 bg-[#F7F7F5] px-4 py-2.5 text-sm font-semibold text-slate-950 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
+                />
+
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                  <select
+                    aria-label="Choose UK Voice"
+                    value={voiceId}
+                    onChange={(e) => {
+                      const nextId = e.target.value as SparkNeuralVoiceId;
+                      setVoiceId(nextId);
+                      setSelectedNeuralVoiceId(nextId);
+                    }}
+                    className="min-h-12 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-800"
+                  >
+                    {SPARK_NEURAL_VOICES.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.shortLabel}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={speakSentence}
+                    className="inline-flex min-h-12 items-center gap-1.5 rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                  >
+                    <Volume2 className="h-4 w-4 text-[#D45A1A]" />
+                    <span>Speak</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={openInStudio}
-                    className="inline-flex items-center gap-1 font-extrabold text-[#D45A1A] hover:underline"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-[#D45A1A] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-xs hover:bg-[#b84710] transition"
                   >
-                    <span>Print or Customise in Studio →</span>
+                    <span>Open in Studio</span>
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -1103,8 +1135,109 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 2. AUTHORING MODES & TRANSPARENT UK SITE PLANS */}
-        <section id="formats" className="scroll-mt-20 border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
+        {/* 2. INTERACTIVE COGNITIVE LOAD LENS (BEFORE VS AFTER SYMBOLISATION) */}
+        <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
+          <div className="mx-auto max-w-6xl space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
+                  Cognitive Load Reduction · NHS AIS &amp; Easy Read
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
+                  See how Rupam transforms dense handover notes into calm visual steps
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setEasyReadLensOn((prev) => !prev)}
+                className="inline-flex min-h-11 items-center gap-2 self-start md:self-auto rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-2xs hover:border-[#D45A1A] transition"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-[#D45A1A]" />
+                <span>
+                  {easyReadLensOn
+                    ? 'Viewing: Rupam Easy Read Output (Click for Raw Text)'
+                    : 'Viewing: Raw Clinical Note (Click for Rupam Output)'}
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+              {/* Raw Input Card */}
+              <div
+                className={`lg:col-span-5 rounded-3xl border p-6 sm:p-7 flex flex-col justify-between transition ${
+                  !easyReadLensOn
+                    ? 'border-slate-900 bg-white shadow-sm'
+                    : 'border-slate-200 bg-white/70 opacity-85'
+                }`}
+              >
+                <div className="space-y-3">
+                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                    Before · Standard Handover / Clinic Letter
+                  </span>
+                  <p className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 font-medium">
+                    &ldquo;Service user R.A. experiences heightened auditory sensitivity prior to
+                    outpatient clinical observations; please offer a quiet sensory break and check
+                    understanding before proceeding.&rdquo;
+                  </p>
+                </div>
+                <div className="pt-4 text-xs font-semibold text-slate-500">
+                  24 words · Multi-clause passive phrasing · High working-memory demand
+                </div>
+              </div>
+
+              {/* Transformed Rupam Output Card */}
+              <div
+                className={`lg:col-span-7 rounded-3xl border-2 p-6 sm:p-7 flex flex-col justify-between transition ${
+                  easyReadLensOn
+                    ? 'border-[#D45A1A] bg-white shadow-md'
+                    : 'border-slate-200 bg-white/80 opacity-80'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-block rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#B84710]">
+                      After · Rupam ≤8 Symbols/Line Easy Read
+                    </span>
+                    <span className="text-[11px] font-bold text-teal-800">
+                      ✓ Verified Good Symbol Content
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {[
+                      { word: 'Clinic', src: '/symbols/spark-core/clinic.svg' },
+                      { word: 'Quiet break', src: '/symbols/spark-core/quiet_break.svg' },
+                      { word: 'Listen', src: '/symbols/spark-core/listen.svg' },
+                      { word: 'Safe & calm', src: '/symbols/spark-core/safe.svg' },
+                    ].map((item) => (
+                      <div
+                        key={item.word}
+                        className="flex flex-col items-center rounded-2xl border border-slate-200 bg-[#F7F7F5] p-3 text-center"
+                      >
+                        <SparkSymbol src={item.src} alt="" className="h-11 w-11 mb-1.5" />
+                        <span className="text-xs font-black text-slate-950">{item.word}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+                  <span>4 concrete visual anchors · Zero jargon · Instant UK voice read-aloud</span>
+                  <Link
+                    to="/services"
+                    className="inline-flex items-center gap-1 font-extrabold text-[#D45A1A] hover:underline"
+                  >
+                    <span>Explore 4-Tier Document &amp; Signage Tools →</span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. AUTHORING MODES & TRANSPARENT UK SITE PLANS */}
+        <section className="border-b border-slate-200 bg-white px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="max-w-3xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
@@ -1119,9 +1252,9 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
+              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8 flex flex-col justify-between space-y-6">
                 <div className="space-y-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
                     <FileText className="h-3.5 w-3.5 text-[#D45A1A]" />
                     <span>Template-Driven &amp; Easy Read</span>
                   </span>
@@ -1145,7 +1278,7 @@ export const LandingPage: React.FC = () => {
 
                 <Link
                   to="/studio?tab=easyread"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] hover:bg-white transition"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
                 >
                   <span>Open Rupam Writer</span>
                   <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
@@ -1191,7 +1324,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Compact UK Procurement & Pricing Bar */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-teal-800">
                   <FileCheck2 className="h-4 w-4" />
@@ -1217,7 +1350,7 @@ export const LandingPage: React.FC = () => {
                 </button>
                 <Link
                   to="/pricing"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-5 py-3 text-sm font-extrabold text-slate-900 hover:bg-white transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
                 >
                   <span>Compare All UK Plans</span>
                   <ArrowRight className="h-4 w-4 text-[#D45A1A]" />
@@ -1227,8 +1360,8 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. 4 INTENT-ROUTED SECTOR CARDS (Each linking to its dedicated sector page) */}
-        <section className="border-b border-slate-200 bg-white px-6 py-16">
+        {/* 4. 4 INTENT-ROUTED SECTOR CARDS */}
+        <section className="border-b border-slate-200 bg-[#F7F7F5] px-6 py-16">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="max-w-3xl">
               <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D45A1A] mb-1.5">
@@ -1246,13 +1379,13 @@ export const LandingPage: React.FC = () => {
                 return (
                   <div
                     key={sector.id}
-                    className={`rounded-3xl border bg-[#F7F7F5] p-6 flex flex-col justify-between space-y-5 shadow-2xs ${
+                    className={`rounded-3xl border bg-white p-6 flex flex-col justify-between space-y-5 shadow-2xs ${
                       isPrimary ? 'border-[#D45A1A] ring-1 ring-[#D45A1A]/20' : 'border-slate-200'
                     }`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-orange-200 text-[#D45A1A]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 border border-orange-200 text-[#D45A1A]">
                           <Icon className="h-5 w-5" />
                         </span>
                         <span className="rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-teal-900">
@@ -1285,11 +1418,11 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
 
-        {/* 4. QUIET INCLUSION EVIDENCE & NON-READER TEST */}
-        <section className="px-6 py-16 bg-[#F7F7F5]">
+        {/* 5. QUIET INCLUSION EVIDENCE & NON-READER TEST */}
+        <section className="px-6 py-16 bg-white">
           <div className="mx-auto max-w-6xl space-y-10">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">20%</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   of the UK population experience communication difficulties at some point in their
@@ -1298,7 +1431,7 @@ export const LandingPage: React.FC = () => {
                 <p className="text-[11px] text-slate-500">Royal College of Speech &amp; Language Therapists</p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">1 in 6</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   adults in England (7.1 million people) struggle with everyday written text and
@@ -1307,7 +1440,7 @@ export const LandingPage: React.FC = () => {
                 <p className="text-[11px] text-slate-500">National Literacy Trust</p>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-2">
+              <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-6 space-y-2">
                 <div className="text-3xl font-black text-slate-950">6 Steps</div>
                 <p className="text-xs sm:text-sm font-bold text-slate-800">
                   of the NHS Accessible Information Standard require providers to identify, record,
@@ -1317,7 +1450,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="rounded-3xl border border-slate-200 bg-[#F7F7F5] p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#D45A1A]">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -1342,7 +1475,7 @@ export const LandingPage: React.FC = () => {
                 </Link>
                 <Link
                   to="/trust"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 hover:border-[#D45A1A] transition"
                 >
                   <Award className="h-4 w-4 text-teal-700" />
                   <span>View DPIA &amp; CQC Governance</span>
