@@ -147,11 +147,11 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               </span>
             </Link>
 
-            <nav aria-label="Main navigation" className="flex min-w-0 flex-1 items-center justify-center gap-4 overflow-x-auto lg:gap-7">
-              <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Care Packs</Link>
-              <Link to="/trust" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Clinical Governance</Link>
-              <Link to="/pricing" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Pricing</Link>
-              <Link to="/kiosk" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 lg:text-sm">Touch Talker</Link>
+            <nav aria-label="Main navigation" className="hidden md:flex min-w-0 flex-1 items-center justify-center gap-3 lg:gap-6">
+              <Link to="/resources" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 xl:text-sm">Care Packs</Link>
+              <Link to="/trust" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 xl:text-sm">Clinical Governance</Link>
+              <Link to="/pricing" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 xl:text-sm">Pricing</Link>
+              <Link to="/kiosk" className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap px-1 text-xs font-semibold text-slate-700 hover:text-slate-950 xl:text-sm">Touch Talker</Link>
             </nav>
 
             <div className="flex shrink-0 items-center gap-2">
