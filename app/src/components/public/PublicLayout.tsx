@@ -298,7 +298,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               <Link to="/visual-timetable-generator" className="hover:text-[#D45A1A]">Visual Timetable Generator</Link>
               <Link to="/cqc-communication-boards" className="hover:text-[#D45A1A]">CQC Communication Boards</Link>
               <Link to="/hospital-passport-template" className="hover:text-[#D45A1A]">Hospital Passport Template</Link>
-              <Link to="/widgit-online-alternative" className="hover:text-[#D45A1A]">Alternative to Widgit Online</Link>
+              <Link to="/SEND Symbol Boards-online-alternative" className="hover:text-[#D45A1A]">SEND & School Symbol Boards</Link>
             </div>
             <div>
               Rupam · Built in the UK for dignity, clarity, and inclusive communication.

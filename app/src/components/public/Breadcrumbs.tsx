@@ -14,7 +14,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/visual-timetable-generator': 'Visual Timetable Generator',
   '/cqc-communication-boards': 'CQC Communication Boards',
   '/hospital-passport-template': 'Hospital Passport Template',
-  '/widgit-online-alternative': 'Alternative to Widgit Online',
+  '/SEND Symbol Boards-online-alternative': 'SEND & School Symbol Boards',
   '/resources': 'Resources',
   '/trust': 'Trust',
 };

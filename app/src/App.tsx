@@ -107,7 +107,7 @@ export default function App() {
               <Route path="/visual-timetable-generator" element={<SeoLandingPage pageKey="visual-timetable-generator" />} />
               <Route path="/cqc-communication-boards" element={<SeoLandingPage pageKey="cqc-communication-boards" />} />
               <Route path="/hospital-passport-template" element={<SeoLandingPage pageKey="hospital-passport-template" />} />
-              <Route path="/widgit-online-alternative" element={<SeoLandingPage pageKey="widgit-online-alternative" />} />
+              <Route path="/SEND Symbol Boards-online-alternative" element={<SeoLandingPage pageKey="SEND Symbol Boards-online-alternative" />} />
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/trust" element={<TrustPage />} />
               <Route path="/kiosk" element={<KioskPage />} />

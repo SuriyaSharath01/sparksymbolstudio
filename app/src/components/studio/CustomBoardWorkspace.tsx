@@ -397,7 +397,7 @@ export function CustomBoardWorkspace<
               />
             </div>
 
-            {/* Row 2: Widgit Card Formatting & Grid Density Controls */}
+            {/* Row 2: SEND Symbol Boards Card Formatting & Grid Density Controls */}
             <div className="no-print flex flex-wrap items-center justify-between gap-2">
               <div
                 role="group"
@@ -658,7 +658,7 @@ export function CustomBoardWorkspace<
         </details>
       </div>
 
-      {/* RIGHT: Widgit-Style Docked Symbol Library */}
+      {/* RIGHT: SEND Symbol Boards-Style Docked Symbol Library */}
       <aside
         aria-label="Symbol Library"
         className="no-print rounded-xl border border-slate-300 bg-white p-3.5 shadow-sm md:sticky md:top-4"

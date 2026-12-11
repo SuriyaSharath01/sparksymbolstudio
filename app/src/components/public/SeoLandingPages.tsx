@@ -18,7 +18,7 @@ export type SeoLandingKey =
   | 'visual-timetable-generator'
   | 'cqc-communication-boards'
   | 'hospital-passport-template'
-  | 'widgit-online-alternative';
+  | 'SEND Symbol Boards-online-alternative';
 
 function usePageMeta(title: string, description: string) {
   useEffect(() => {
@@ -584,10 +584,10 @@ const SEO_PAGE_CONFIGS: Record<SeoLandingKey, SeoPageConfig> = {
       'Free to build and print immediately with zero account registration.',
     ],
   },
-  'widgit-online-alternative': {
-    metaTitle: 'Modern UK Alternative to Widgit Online & InPrint 4 | Rupam',
+  'SEND Symbol Boards-online-alternative': {
+    metaTitle: 'SEND & School Symbol Boards — Rupam',
     metaDescription:
-      'Compare Rupam against split Widgit Online, InPrint 4, and Widgit Go licences. One browser-first UK platform with transparent pricing and Open .obf portability.',
+      'Compare Rupam against split SEND & School Symbol Boards',
     badge: 'UK Browser-First Alternative · Open .obf Standard',
     h1: 'One modern UK symbol platform — instead of separate online, desktop & tablet licences.',
     lead: 'If your care home, school, or NHS team is tired of juggling separate online templates, Windows desktop installers, per-seat caps, and week-long activation waits, Rupam unifies everything in the browser.',
@@ -623,7 +623,7 @@ const ALL_SEO_LINKS: { key: SeoLandingKey; label: string; to: string }[] = [
   { key: 'visual-timetable-generator', label: 'Visual Timetable Generator', to: '/visual-timetable-generator' },
   { key: 'cqc-communication-boards', label: 'CQC Communication Boards', to: '/cqc-communication-boards' },
   { key: 'hospital-passport-template', label: 'Hospital Passport Template', to: '/hospital-passport-template' },
-  { key: 'widgit-online-alternative', label: 'Alternative to Widgit Online', to: '/widgit-online-alternative' },
+  { key: 'SEND Symbol Boards-online-alternative', label: 'SEND & School Symbol Boards', to: '/SEND Symbol Boards-online-alternative' },
 ];
 
 export const SeoLandingPage: React.FC<{ pageKey: SeoLandingKey }> = ({ pageKey }) => {

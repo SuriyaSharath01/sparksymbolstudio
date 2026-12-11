@@ -63,7 +63,7 @@ export const AboutSymbolsPage: React.FC = () => {
       </section>
 
       <div className="mx-auto max-w-5xl px-6 py-14 space-y-16">
-        {/* 6-Card Visual Hub (Widgit-style plain-English orientation) */}
+        {/* 6-Card Visual Hub (SEND Symbol Boards-style plain-English orientation) */}
         <section aria-label="Explore symbol topics" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>

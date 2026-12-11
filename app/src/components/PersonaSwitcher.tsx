@@ -75,7 +75,7 @@ export const PersonaSwitcher = () => {
           })}
         </div>
 
-        {/* Widgit-Parity Shuffle Skin Tones Button */}
+        {/* SEND Symbol Boards-Parity Shuffle Skin Tones Button */}
         <button
           type="button"
           onClick={shuffleSkinAndPersona}
