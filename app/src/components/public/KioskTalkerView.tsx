@@ -518,35 +518,63 @@ export const KioskTalkerView: React.FC = () => {
         isHC
           ? 'bg-black text-[#FFF04B]'
           : isNight
-            ? 'bg-slate-950 text-slate-100'
+            ? 'bg-[#07090E] text-slate-100'
             : lowArousal
-              ? 'bg-[#ECEAE2] text-slate-950'
-              : 'bg-[#F4F3EF] text-slate-950'
+              ? 'bg-[#F3F1EA] text-slate-950'
+              : 'bg-[#FAF9F6] text-slate-950'
       }`}
     >
-      {/* Calm Studio Back Plane: Soft Horizon & Quiet Architectural Watermark */}
-      {!isHC && (
+      {/* Multi-Layer Fading Architectural Studio Backplane */}
+      {!isHC && !lowArousal && (
         <>
+          {/* Soft Atmospheric Bloom Behind Cards */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[34%] border-t transition-colors ${
+            style={{
+              backgroundImage: isNight
+                ? 'radial-gradient(ellipse 56% 46% at 32% 46%, rgba(20, 184, 166, 0.16) 0%, transparent 72%), radial-gradient(ellipse 56% 46% at 70% 54%, rgba(212, 90, 26, 0.14) 0%, transparent 72%)'
+                : 'radial-gradient(ellipse 58% 48% at 30% 45%, rgba(13, 148, 136, 0.08) 0%, transparent 74%), radial-gradient(ellipse 58% 48% at 72% 55%, rgba(212, 90, 26, 0.07) 0%, transparent 74%)',
+            }}
+            className="pointer-events-none absolute inset-0"
+          />
+
+          {/* Radially Masked Precision Dot Matrix */}
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage: isNight
+                ? 'radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px)'
+                : 'radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+              maskImage:
+                'radial-gradient(ellipse 76% 66% at 50% 48%, black 24%, transparent 80%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 76% 66% at 50% 48%, black 24%, transparent 80%)',
+            }}
+            className="pointer-events-none absolute inset-0"
+          />
+
+          {/* Subtle Concentric Halo Ring */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          >
+            <div
+              className={`h-[640px] w-[640px] sm:h-[820px] sm:w-[820px] rounded-full border ${
+                isNight ? 'border-white/[0.05]' : 'border-slate-900/[0.04]'
+              }`}
+            />
+          </div>
+
+          {/* Seamless Bottom Fade */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b ${
               isNight
-                ? 'border-white/[0.06] bg-gradient-to-b from-white/[0.01] to-black/60'
-                : 'border-slate-300/60 bg-gradient-to-b from-white/35 to-[#E7E4DC]/80'
+                ? 'from-transparent to-[#07090E]'
+                : 'from-transparent via-[#FAF9F6]/70 to-white'
             }`}
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-x-0 bottom-16 flex justify-center overflow-hidden"
-          >
-            <span
-              className={`text-[17vw] lg:text-[12rem] font-black tracking-tighter leading-none uppercase whitespace-nowrap ${
-                isNight ? 'text-white/[0.03]' : 'text-slate-900/[0.035]'
-              }`}
-            >
-              {isParamedicBridge ? 'A&E TRIAGE' : 'CALM TALKER'}
-            </span>
-          </div>
         </>
       )}
 

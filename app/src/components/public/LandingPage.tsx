@@ -60,7 +60,6 @@ interface DemoToken {
 
 interface StageScenario {
   id: string;
-  watermark: string;
   title: string;
   badge: string;
   subtitle: string;
@@ -97,7 +96,6 @@ const ABSTRACT_WORDS = new Set([
 const STAGE_SCENARIOS: StageScenario[] = [
   {
     id: 'person-centred',
-    watermark: 'CALM',
     title: 'Person-Centred Care',
     badge: 'Easy Read & A4',
     subtitle: 'Clear, dignified communication that helps everyone feel understood.',
@@ -111,7 +109,6 @@ const STAGE_SCENARIOS: StageScenario[] = [
   },
   {
     id: 'handover',
-    watermark: 'CARE A4',
     title: 'Morning Care Routine',
     badge: 'CQC 2026 KLOEs',
     subtitle: '1:1 A4 laminated routine with +3-month review footer.',
@@ -125,7 +122,6 @@ const STAGE_SCENARIOS: StageScenario[] = [
   },
   {
     id: 'hospital',
-    watermark: 'NHS AIS',
     title: 'Hospital Passport + QR',
     badge: 'Offline Scan-to-Talk',
     subtitle: 'Paramedics scan the QR for an instant bedside talker.',
@@ -139,7 +135,6 @@ const STAGE_SCENARIOS: StageScenario[] = [
   },
   {
     id: 'pii-scrub',
-    watermark: 'ZERO PII',
     title: 'Lanyard & GDPR Scrub',
     badge: 'UK GDPR Firewall',
     subtitle: 'Names & NHS numbers redact locally before 6-up printing.',
@@ -153,7 +148,6 @@ const STAGE_SCENARIOS: StageScenario[] = [
   },
   {
     id: 'clinic-support',
-    watermark: 'EASY READ',
     title: 'Clinic & GP Support',
     badge: '≤8 Symbols / Line',
     subtitle: 'Plain-English appointment guides with British neural voice.',
@@ -681,33 +675,72 @@ export const LandingPage: React.FC = () => {
                 ? activeStage.obsidianGlow
                 : activeStage.daylightGlow,
           }}
-          className={`relative overflow-hidden border-b px-4 sm:px-6 pt-7 pb-12 lg:pt-9 lg:pb-14 transition-colors duration-500 ${
+          className={`relative overflow-hidden border-b px-4 sm:px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 transition-colors duration-500 ${
             isObsidian
               ? 'border-slate-800 bg-[#07090E] text-white'
-              : 'border-slate-200 bg-[#F2F3F5] text-slate-950'
+              : lowArousal
+                ? 'border-slate-200 bg-[#F3F1EA] text-slate-950'
+                : 'border-slate-200/80 bg-[#FAF9F6] text-slate-950'
           }`}
         >
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[35%] border-t transition-colors duration-500 ${
-              isObsidian
-                ? 'border-white/[0.06] bg-gradient-to-b from-white/[0.02] to-black/70'
-                : 'border-slate-300/60 bg-gradient-to-b from-white/55 to-[#E5E7EB]/85'
-            }`}
-          />
+          {/* Multi-Layer Fading Architectural Studio Backplane */}
+          {!lowArousal && (
+            <>
+              {/* Atmospheric Dual-Tone Radial Glow */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage: isObsidian
+                    ? 'radial-gradient(ellipse 52% 44% at 36% 42%, rgba(212, 90, 26, 0.22) 0%, transparent 70%), radial-gradient(ellipse 52% 44% at 66% 48%, rgba(20, 184, 166, 0.18) 0%, transparent 70%)'
+                    : 'radial-gradient(ellipse 54% 46% at 34% 40%, rgba(212, 90, 26, 0.09) 0%, transparent 72%), radial-gradient(ellipse 54% 46% at 68% 48%, rgba(13, 148, 136, 0.08) 0%, transparent 72%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
 
-          <div
-            aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-x-0 top-20 sm:top-14 flex justify-center overflow-hidden"
-          >
-            <span
-              className={`text-[21vw] lg:text-[15.5rem] font-black tracking-tighter leading-none uppercase whitespace-nowrap transition-colors duration-500 ${
-                isObsidian ? 'text-white/[0.055]' : 'text-slate-900/[0.055]'
-              }`}
-            >
-              {activeStage.watermark}
-            </span>
-          </div>
+              {/* Radially Masked Precision Dot Matrix (Fades cleanly to zero at edges) */}
+              <div
+                aria-hidden="true"
+                style={{
+                  backgroundImage: isObsidian
+                    ? 'radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px)'
+                    : 'radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px)',
+                  backgroundSize: '24px 24px',
+                  maskImage:
+                    'radial-gradient(ellipse 72% 62% at 50% 44%, black 22%, transparent 78%)',
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 72% 62% at 50% 44%, black 22%, transparent 78%)',
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+
+              {/* Concentric Optical Halo Rings Framing the Focal Card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+              >
+                <div
+                  className={`h-[520px] w-[520px] sm:h-[680px] sm:w-[680px] rounded-full border ${
+                    isObsidian ? 'border-white/[0.06]' : 'border-slate-900/[0.045]'
+                  }`}
+                />
+                <div
+                  className={`absolute h-[760px] w-[760px] sm:h-[980px] sm:w-[980px] rounded-full border ${
+                    isObsidian ? 'border-white/[0.035]' : 'border-slate-900/[0.03]'
+                  }`}
+                />
+              </div>
+
+              {/* Seamless Bottom Fade into Pure White Section Below */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b ${
+                  isObsidian
+                    ? 'from-transparent to-[#07090E]'
+                    : 'from-transparent via-white/60 to-white'
+                }`}
+              />
+            </>
+          )}
 
           <div className="relative mx-auto max-w-6xl space-y-6">
             <div className="flex flex-col items-center text-center space-y-3 max-w-3xl mx-auto">
