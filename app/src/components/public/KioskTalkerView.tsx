@@ -520,59 +520,55 @@ export const KioskTalkerView: React.FC = () => {
           : isNight
             ? 'bg-[#07090E] text-slate-100'
             : lowArousal
-              ? 'bg-[#F3F1EA] text-slate-950'
-              : 'bg-[#FAF9F6] text-slate-950'
+              ? 'bg-[#EFECE4] text-slate-950'
+              : 'bg-[#EFECE6] text-slate-950'
       }`}
     >
-      {/* Multi-Layer Fading Architectural Studio Backplane */}
+      {/* Multi-Layer Fading Studio Backdrop */}
       {!isHC && !lowArousal && (
         <>
-          {/* Soft Atmospheric Bloom Behind Cards */}
           <div
             aria-hidden="true"
             style={{
               backgroundImage: isNight
-                ? 'radial-gradient(ellipse 56% 46% at 32% 46%, rgba(20, 184, 166, 0.16) 0%, transparent 72%), radial-gradient(ellipse 56% 46% at 70% 54%, rgba(212, 90, 26, 0.14) 0%, transparent 72%)'
-                : 'radial-gradient(ellipse 58% 48% at 30% 45%, rgba(13, 148, 136, 0.08) 0%, transparent 74%), radial-gradient(ellipse 58% 48% at 72% 55%, rgba(212, 90, 26, 0.07) 0%, transparent 74%)',
+                ? 'radial-gradient(ellipse 56% 48% at 28% 36%, rgba(20, 184, 166, 0.24) 0%, transparent 72%), radial-gradient(ellipse 58% 50% at 74% 56%, rgba(212, 90, 26, 0.20) 0%, transparent 72%)'
+                : 'radial-gradient(ellipse 56% 48% at 24% 34%, rgba(13, 148, 136, 0.14) 0%, transparent 72%), radial-gradient(ellipse 58% 50% at 76% 52%, rgba(212, 90, 26, 0.13) 0%, transparent 72%), radial-gradient(ellipse 50% 38% at 50% 18%, rgba(245, 158, 11, 0.10) 0%, transparent 70%)',
             }}
             className="pointer-events-none absolute inset-0"
           />
 
-          {/* Radially Masked Precision Dot Matrix */}
           <div
             aria-hidden="true"
             style={{
               backgroundImage: isNight
-                ? 'radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px)'
-                : 'radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
+                ? 'linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px)'
+                : 'linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
               maskImage:
-                'radial-gradient(ellipse 76% 66% at 50% 48%, black 24%, transparent 80%)',
+                'radial-gradient(ellipse 76% 66% at 50% 48%, black 22%, transparent 80%)',
               WebkitMaskImage:
-                'radial-gradient(ellipse 76% 66% at 50% 48%, black 24%, transparent 80%)',
+                'radial-gradient(ellipse 76% 66% at 50% 48%, black 22%, transparent 80%)',
             }}
             className="pointer-events-none absolute inset-0"
           />
 
-          {/* Subtle Concentric Halo Ring */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
           >
             <div
-              className={`h-[640px] w-[640px] sm:h-[820px] sm:w-[820px] rounded-full border ${
-                isNight ? 'border-white/[0.05]' : 'border-slate-900/[0.04]'
+              className={`h-[620px] w-[620px] sm:h-[840px] sm:w-[840px] rounded-full border ${
+                isNight ? 'border-white/[0.07]' : 'border-slate-900/[0.06]'
               }`}
             />
           </div>
 
-          {/* Seamless Bottom Fade */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b ${
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b ${
               isNight
                 ? 'from-transparent to-[#07090E]'
-                : 'from-transparent via-[#FAF9F6]/70 to-white'
+                : 'from-transparent to-white'
             }`}
           />
         </>

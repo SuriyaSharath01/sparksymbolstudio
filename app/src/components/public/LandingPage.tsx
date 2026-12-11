@@ -679,64 +679,64 @@ export const LandingPage: React.FC = () => {
             isObsidian
               ? 'border-slate-800 bg-[#07090E] text-white'
               : lowArousal
-                ? 'border-slate-200 bg-[#F3F1EA] text-slate-950'
-                : 'border-slate-200/80 bg-[#FAF9F6] text-slate-950'
+                ? 'border-slate-200 bg-[#EFECE4] text-slate-950'
+                : 'border-slate-300/70 bg-[#EFECE6] text-slate-950'
           }`}
         >
-          {/* Multi-Layer Fading Architectural Studio Backplane */}
+          {/* Multi-Layer Fading Studio Backdrop (Daylight & Obsidian) */}
           {!lowArousal && (
             <>
-              {/* Atmospheric Dual-Tone Radial Glow */}
+              {/* Rich Mesh Atmospheric Blooms */}
               <div
                 aria-hidden="true"
                 style={{
                   backgroundImage: isObsidian
-                    ? 'radial-gradient(ellipse 52% 44% at 36% 42%, rgba(212, 90, 26, 0.22) 0%, transparent 70%), radial-gradient(ellipse 52% 44% at 66% 48%, rgba(20, 184, 166, 0.18) 0%, transparent 70%)'
-                    : 'radial-gradient(ellipse 54% 46% at 34% 40%, rgba(212, 90, 26, 0.09) 0%, transparent 72%), radial-gradient(ellipse 54% 46% at 68% 48%, rgba(13, 148, 136, 0.08) 0%, transparent 72%)',
+                    ? 'radial-gradient(ellipse 56% 48% at 28% 36%, rgba(212, 90, 26, 0.28) 0%, transparent 72%), radial-gradient(ellipse 58% 50% at 74% 52%, rgba(20, 184, 166, 0.22) 0%, transparent 72%), radial-gradient(ellipse 46% 38% at 52% 22%, rgba(99, 102, 241, 0.14) 0%, transparent 70%)'
+                    : 'radial-gradient(ellipse 56% 48% at 24% 34%, rgba(212, 90, 26, 0.16) 0%, transparent 72%), radial-gradient(ellipse 58% 50% at 76% 48%, rgba(13, 148, 136, 0.15) 0%, transparent 72%), radial-gradient(ellipse 52% 40% at 50% 18%, rgba(245, 158, 11, 0.12) 0%, transparent 70%)',
                 }}
                 className="pointer-events-none absolute inset-0"
               />
 
-              {/* Radially Masked Precision Dot Matrix (Fades cleanly to zero at edges) */}
+              {/* Fading Architectural Grid & Dot Matrix */}
               <div
                 aria-hidden="true"
                 style={{
                   backgroundImage: isObsidian
-                    ? 'radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px)'
-                    : 'radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
+                    ? 'linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)'
+                    : 'linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px)',
+                  backgroundSize: '32px 32px',
                   maskImage:
-                    'radial-gradient(ellipse 72% 62% at 50% 44%, black 22%, transparent 78%)',
+                    'radial-gradient(ellipse 76% 64% at 50% 46%, black 20%, transparent 78%)',
                   WebkitMaskImage:
-                    'radial-gradient(ellipse 72% 62% at 50% 44%, black 22%, transparent 78%)',
+                    'radial-gradient(ellipse 76% 64% at 50% 46%, black 20%, transparent 78%)',
                 }}
                 className="pointer-events-none absolute inset-0"
               />
 
-              {/* Concentric Optical Halo Rings Framing the Focal Card */}
+              {/* Concentric Studio Halo Rings */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
               >
                 <div
-                  className={`h-[520px] w-[520px] sm:h-[680px] sm:w-[680px] rounded-full border ${
-                    isObsidian ? 'border-white/[0.06]' : 'border-slate-900/[0.045]'
+                  className={`h-[500px] w-[500px] sm:h-[680px] sm:w-[680px] rounded-full border ${
+                    isObsidian ? 'border-white/[0.08]' : 'border-slate-900/[0.07]'
                   }`}
                 />
                 <div
-                  className={`absolute h-[760px] w-[760px] sm:h-[980px] sm:w-[980px] rounded-full border ${
-                    isObsidian ? 'border-white/[0.035]' : 'border-slate-900/[0.03]'
+                  className={`absolute h-[740px] w-[740px] sm:h-[980px] sm:w-[980px] rounded-full border ${
+                    isObsidian ? 'border-white/[0.045]' : 'border-slate-900/[0.045]'
                   }`}
                 />
               </div>
 
-              {/* Seamless Bottom Fade into Pure White Section Below */}
+              {/* Smooth Bottom Edge Fade */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b ${
+                className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b ${
                   isObsidian
                     ? 'from-transparent to-[#07090E]'
-                    : 'from-transparent via-white/60 to-white'
+                    : 'from-transparent to-white'
                 }`}
               />
             </>
