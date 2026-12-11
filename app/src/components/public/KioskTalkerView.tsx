@@ -1,16 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Accessibility,
+  ArrowLeft,
   CornerUpLeft,
   Eye,
   Globe,
+  Moon,
   Pause,
   Play,
   RotateCcw,
   ShieldAlert,
   SkipForward,
   Sparkles,
+  Sun,
   Volume2,
   VolumeX,
   Wind,
@@ -127,7 +130,9 @@ const MAX_ROW_SWEEPS = 2;
 const MAX_CELL_SWEEPS = 2;
 
 export const KioskTalkerView: React.FC = () => {
+  const navigate = useNavigate();
   const { lowArousal, recordStopTap, resetStopTaps } = useCalmState();
+  const [nightSurface, setNightSurface] = useState<boolean>(false);
   const [hashStr, setHashStr] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.hash : ''
   );
@@ -489,60 +494,151 @@ export const KioskTalkerView: React.FC = () => {
   };
 
   const isHC = theme === 'high-contrast';
+  const isNight = !isHC && nightSurface && !lowArousal;
+
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   return (
     <div
-      className={`min-h-screen p-5 sm:p-8 flex flex-col justify-between transition-colors ${
-        isHC ? 'bg-black text-[#FFF04B]' : 'bg-slate-950 text-white'
+      style={{
+        backgroundImage:
+          isHC || lowArousal
+            ? undefined
+            : isNight
+              ? 'radial-gradient(ellipse 65% 48% at 50% 32%, rgba(20, 184, 166, 0.14) 0%, rgba(15, 23, 42, 0) 74%)'
+              : 'radial-gradient(ellipse 68% 50% at 50% 34%, rgba(13, 148, 136, 0.08) 0%, rgba(212, 90, 26, 0.04) 48%, rgba(244, 243, 239, 0) 76%)',
+      }}
+      className={`relative overflow-hidden min-h-screen p-5 sm:p-8 flex flex-col justify-between transition-colors duration-300 ${
+        isHC
+          ? 'bg-black text-[#FFF04B]'
+          : isNight
+            ? 'bg-slate-950 text-slate-100'
+            : lowArousal
+              ? 'bg-[#ECEAE2] text-slate-950'
+              : 'bg-[#F4F3EF] text-slate-950'
       }`}
     >
-      <div className="max-w-5xl mx-auto w-full space-y-6">
-        {/* Header Bar */}
-        <div
-          className={`flex flex-wrap items-center justify-between gap-4 border-b pb-4 ${
-            isHC ? 'border-[#FFF04B]' : 'border-slate-800'
-          }`}
-        >
-          <div>
-            <div
-              className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider ${
-                isHC ? 'text-[#FFF04B]' : 'text-amber-400'
+      {/* Calm Studio Back Plane: Soft Horizon & Quiet Architectural Watermark */}
+      {!isHC && (
+        <>
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[34%] border-t transition-colors ${
+              isNight
+                ? 'border-white/[0.06] bg-gradient-to-b from-white/[0.01] to-black/60'
+                : 'border-slate-300/60 bg-gradient-to-b from-white/35 to-[#E7E4DC]/80'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-x-0 bottom-16 flex justify-center overflow-hidden"
+          >
+            <span
+              className={`text-[17vw] lg:text-[12rem] font-black tracking-tighter leading-none uppercase whitespace-nowrap ${
+                isNight ? 'text-white/[0.03]' : 'text-slate-900/[0.035]'
               }`}
             >
-              {isParamedicBridge ? (
-                <>
-                  <ShieldAlert className="h-4 w-4" />
-                  <span>Paramedic &amp; A&amp;E Triage Bridge • Zero-PII</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>{qrSheet ? 'QR-Bridge Mobile Talker • Zero-PII' : 'Rupam Live Kiosk Talker'}</span>
-                </>
+              {isParamedicBridge ? 'A&E TRIAGE' : 'CALM TALKER'}
+            </span>
+          </div>
+        </>
+      )}
+
+      <div className="relative z-10 max-w-5xl mx-auto w-full space-y-6">
+        {/* Header Bar with Top-Left Back Symbol Pill */}
+        <div
+          className={`flex flex-wrap items-center justify-between gap-4 border-b pb-4 ${
+            isHC
+              ? 'border-[#FFF04B]'
+              : isNight
+                ? 'border-slate-800'
+                : 'border-slate-300/80'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3.5">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Back to previous page"
+              className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs sm:text-sm font-extrabold transition touch-manipulation ${
+                isHC
+                  ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-[#FFF04B] hover:text-black'
+                  : isNight
+                    ? 'border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-500'
+                    : 'border-slate-300 bg-white text-slate-900 shadow-2xs hover:border-slate-500'
+              }`}
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span>Back</span>
+            </button>
+
+            <div>
+              <div
+                className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider ${
+                  isHC
+                    ? 'text-[#FFF04B]'
+                    : isNight
+                      ? 'text-amber-400'
+                      : 'text-[#B84710]'
+                }`}
+              >
+                {isParamedicBridge ? (
+                  <>
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    <span>Paramedic &amp; A&amp;E Triage Bridge • Zero-PII</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>
+                      {qrSheet
+                        ? 'QR-Bridge Mobile Talker • Zero-PII'
+                        : 'Rupam Live Touch Talker'}
+                    </span>
+                  </>
+                )}
+              </div>
+              <h1 className="text-xl sm:text-3xl font-black mt-0.5 tracking-tight">
+                {isParamedicBridge
+                  ? qrSheet?.t || 'Critical A&E Communication Board'
+                  : qrSheet
+                    ? qrSheet.t
+                    : 'Touch-to-Speak Communication Board'}
+              </h1>
+              {qrSheet?.sub && !isParamedicBridge && (
+                <p
+                  className={`text-xs font-semibold mt-0.5 ${
+                    isHC
+                      ? 'text-yellow-200'
+                      : isNight
+                        ? 'text-slate-400'
+                        : 'text-slate-600'
+                  }`}
+                >
+                  {qrSheet.sub}
+                </p>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black mt-1 tracking-tight">
-              {isParamedicBridge
-                ? qrSheet?.t || 'Critical A&E Communication Board'
-                : qrSheet
-                  ? qrSheet.t
-                  : 'Touch-to-Speak Communication Board'}
-            </h1>
-            {qrSheet?.sub && !isParamedicBridge && (
-              <p className={`text-xs font-semibold mt-0.5 ${isHC ? 'text-yellow-200' : 'text-slate-400'}`}>
-                {qrSheet.sub}
-              </p>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Live Visual Theme Switcher */}
             <div
               className={`inline-flex items-center rounded-xl border p-1 text-xs font-bold ${
-                isHC ? 'border-[#FFF04B] bg-black' : 'border-slate-800 bg-slate-900'
+                isHC
+                  ? 'border-[#FFF04B] bg-black'
+                  : isNight
+                    ? 'border-slate-800 bg-slate-900'
+                    : 'border-slate-300/90 bg-white/90 shadow-2xs'
               }`}
             >
-              <Eye className="h-3.5 w-3.5 mx-1.5 opacity-70" />
+              <Eye className="h-3.5 w-3.5 mx-1.5 opacity-65" />
               {([
                 { id: 'color', label: 'Colour' },
                 { id: 'high-contrast', label: 'High-Contrast' },
@@ -552,14 +648,18 @@ export const KioskTalkerView: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => setThemeOverride(opt.id)}
-                  className={`min-h-12 min-w-12 rounded-lg px-3 py-2 transition touch-manipulation ${
+                  className={`min-h-10 rounded-lg px-3 py-1.5 transition touch-manipulation ${
                     theme === opt.id
                       ? isHC
                         ? 'bg-[#FFF04B] text-black font-black'
-                        : 'bg-amber-500 text-slate-950 font-black'
+                        : isNight
+                          ? 'bg-amber-400 text-slate-950 font-black'
+                          : 'bg-slate-950 text-white font-black'
                       : isHC
                         ? 'text-[#FFF04B] hover:bg-neutral-900'
-                        : 'text-slate-300 hover:text-white'
+                        : isNight
+                          ? 'text-slate-300 hover:text-white'
+                          : 'text-slate-600 hover:text-slate-950'
                   }`}
                 >
                   {opt.label}
@@ -567,11 +667,43 @@ export const KioskTalkerView: React.FC = () => {
               ))}
             </div>
 
+            {/* Calm Daylight / Night Bedroom Backdrop Switch */}
+            {!isHC && !lowArousal && (
+              <div
+                className={`inline-flex items-center rounded-xl border p-1 text-xs font-bold ${
+                  isNight
+                    ? 'border-slate-800 bg-slate-900 text-slate-300'
+                    : 'border-slate-300/90 bg-white/90 text-slate-700 shadow-2xs'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setNightSurface(false)}
+                  className={`inline-flex min-h-10 items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
+                    !isNight ? 'bg-slate-950 text-white font-black' : 'hover:text-white'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>Daylight</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNightSurface(true)}
+                  className={`inline-flex min-h-10 items-center gap-1 rounded-lg px-2.5 py-1.5 transition ${
+                    isNight ? 'bg-teal-600 text-white font-black' : 'hover:text-slate-950'
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" />
+                  <span>Night</span>
+                </button>
+              </div>
+            )}
+
             {qrSheet && qrSheet.l.length > 0 && !isParamedicBridge && (
               <button
                 type="button"
                 onClick={speakWholeSheet}
-                className={`inline-flex min-h-12 min-w-12 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
+                className={`inline-flex min-h-12 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition ${
                   isHC
                     ? 'bg-[#FFF04B] text-black hover:bg-yellow-300'
                     : 'bg-[#D45A1A] text-white hover:bg-[#B84710]'
@@ -584,22 +716,26 @@ export const KioskTalkerView: React.FC = () => {
 
             <Link
               to="/calm"
-              className={`inline-flex min-h-12 min-w-12 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-12 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
                 isHC
                   ? 'border-[#FFF04B] text-[#FFF04B] hover:bg-neutral-900'
-                  : 'border-teal-700/60 bg-teal-950/70 text-teal-200 hover:bg-teal-900/70'
+                  : isNight
+                    ? 'border-teal-700/60 bg-teal-950/70 text-teal-200 hover:bg-teal-900/70'
+                    : 'border-teal-300 bg-teal-50 text-teal-950 hover:bg-teal-100'
               }`}
             >
-              <Wind className="h-3.5 w-3.5" />
+              <Wind className="h-3.5 w-3.5 text-teal-700" />
               <span>Calm Space</span>
             </Link>
 
             <Link
               to="/studio"
-              className={`min-h-12 min-w-12 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-12 items-center rounded-xl border px-3.5 py-2 text-xs font-extrabold transition ${
                 isHC
                   ? 'border-[#FFF04B] text-[#FFF04B] hover:bg-neutral-900'
-                  : 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                  : isNight
+                    ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                    : 'border-slate-950 bg-slate-950 text-white hover:bg-slate-800'
               }`}
             >
               Open Studio
@@ -610,12 +746,16 @@ export const KioskTalkerView: React.FC = () => {
         {/* Paramedic Home-Language Toggle Bar */}
         {isParamedicBridge && (
           <div
-            className={`rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-3 ${
-              isHC ? 'border-[#FFF04B] bg-neutral-950' : 'border-slate-800 bg-slate-900'
+            className={`rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
+              isHC
+                ? 'border-2 border-[#FFF04B] bg-neutral-950'
+                : isNight
+                  ? 'border-slate-800 bg-slate-900'
+                  : 'border-slate-300 bg-white shadow-2xs'
             }`}
           >
             <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider">
-              <Globe className="h-4 w-4" />
+              <Globe className="h-4 w-4 text-[#D45A1A]" />
               <span>Home Language Voice &amp; Labels:</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -626,14 +766,16 @@ export const KioskTalkerView: React.FC = () => {
                     key={lang.id}
                     type="button"
                     onClick={() => setParamedicLang(lang.id)}
-                    className={`min-h-12 min-w-12 rounded-xl border-2 px-4 py-2 text-xs font-black transition touch-manipulation ${
+                    className={`min-h-11 rounded-xl border px-4 py-2 text-xs font-black transition touch-manipulation ${
                       active
                         ? isHC
                           ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
-                          : 'border-amber-400 bg-amber-400 text-slate-950'
+                          : 'border-slate-950 bg-slate-950 text-white'
                         : isHC
                           ? 'border-[#FFF04B]/50 bg-black text-[#FFF04B] hover:border-[#FFF04B]'
-                          : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
+                          : isNight
+                            ? 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
+                            : 'border-slate-300 bg-[#F7F7F5] text-slate-800 hover:border-slate-500'
                     }`}
                   >
                     {lang.native}
@@ -648,24 +790,26 @@ export const KioskTalkerView: React.FC = () => {
         {suggestCalmSpace && (
           <div
             role="status"
-            className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
+            className={`rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
               isHC
-                ? 'border-[#FFF04B] bg-black text-[#FFF04B]'
-                : 'border-teal-600/60 bg-teal-950/80 text-teal-100'
+                ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B]'
+                : isNight
+                  ? 'border-teal-600/60 bg-teal-950/80 text-teal-100'
+                  : 'border-teal-300 bg-teal-50 text-teal-950 shadow-2xs'
             }`}
           >
             <div className="flex items-center gap-2.5 text-sm font-bold">
-              <Wind className="h-5 w-5 shrink-0 text-teal-300" />
+              <Wind className="h-5 w-5 shrink-0 text-teal-700" />
               <span>Need a quiet break or steady breathing?</span>
             </div>
             <div className="flex items-center gap-2">
               <Link
                 to="/calm"
                 onClick={() => resetStopTaps()}
-                className={`min-h-12 rounded-xl px-4 py-3 text-xs font-black inline-flex items-center justify-center transition touch-manipulation ${
+                className={`min-h-11 rounded-xl px-4 py-2.5 text-xs font-black inline-flex items-center justify-center transition touch-manipulation ${
                   isHC
                     ? 'bg-[#FFF04B] text-black'
-                    : 'bg-teal-500 text-slate-950 hover:bg-teal-400'
+                    : 'bg-teal-700 text-white hover:bg-teal-800'
                 }`}
               >
                 Open Calm Space
@@ -676,7 +820,7 @@ export const KioskTalkerView: React.FC = () => {
                   setSuggestCalmSpace(false);
                   resetStopTaps();
                 }}
-                className="min-h-12 min-w-12 rounded-xl px-4 py-3 text-xs font-bold opacity-80 hover:opacity-100 touch-manipulation"
+                className="min-h-11 rounded-xl px-4 py-2.5 text-xs font-bold opacity-80 hover:opacity-100 touch-manipulation"
               >
                 Stay Here
               </button>
@@ -684,216 +828,30 @@ export const KioskTalkerView: React.FC = () => {
           </div>
         )}
 
-        {/* Sprint 10B: 1-Switch & 2-Switch Accessibility Scanning Bar */}
-        <section
-          aria-label="Switch accessibility scanning controls"
-          className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 transition-colors ${
-            isHC
-              ? 'border-[#FFF04B] bg-black text-[#FFF04B]'
-              : scanMode !== 'off'
-                ? 'border-amber-400/70 bg-slate-900 text-white'
-                : 'border-slate-800 bg-slate-900/80 text-slate-200'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <Accessibility className={`h-4 w-4 shrink-0 ${isHC ? 'text-[#FFF04B]' : 'text-amber-400'}`} />
-              <span className="text-xs font-extrabold uppercase tracking-wider">
-                Switch Scanning (Motor AAC)
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { id: 'off', label: 'Touch / Off' },
-                  { id: '1-switch', label: '1-Switch Auto' },
-                  { id: '2-switch', label: '2-Switch Step' },
-                ] as const
-              ).map((mode) => {
-                const active = scanMode === mode.id;
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => configureScanMode(mode.id)}
-                    className={`min-h-12 min-w-12 rounded-xl border px-3 py-2 text-xs font-black transition touch-manipulation ${
-                      active
-                        ? isHC
-                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
-                          : 'border-amber-400 bg-amber-400 text-slate-950'
-                        : isHC
-                          ? 'border-[#FFF04B]/50 bg-black text-[#FFF04B] hover:border-[#FFF04B]'
-                          : 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
-                    }`}
-                  >
-                    {mode.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {scanMode !== 'off' && (
-            <div className="space-y-3 border-t border-slate-800 pt-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`font-extrabold ${isHC ? 'text-[#FFF04B]' : 'text-amber-300'}`}
-                >
-                  {scanPaused
-                    ? 'Paused — Press Space, Enter, or Select Switch to resume'
-                    : scanPhase === 'row'
-                      ? `Row Scan: Row ${safeRowIdx + 1} of ${scanMatrix.length} (${
-                          scanMode === '1-switch'
-                            ? 'Space / Switch locks row'
-                            : 'Space steps row · Enter locks row'
-                        })`
-                      : `Column Scan (Row ${safeRowIdx + 1}): Item ${safeColIdx + 1} of ${
-                          activeRowItems.length
-                        } — “${activeRowItems[safeColIdx]?.scanLabel ?? ''}”`}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {scanMode === '1-switch' && (
-                    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
-                      {[
-                        { label: '1.2s', ms: 1200 },
-                        { label: '1.8s', ms: 1800 },
-                        { label: '2.5s', ms: 2500 },
-                      ].map((spd) => (
-                        <button
-                          key={spd.ms}
-                          type="button"
-                          onClick={() => setScanIntervalMs(spd.ms)}
-                          className={`min-h-12 min-w-12 rounded-lg px-2.5 py-1 text-[11px] font-black transition ${
-                            scanIntervalMs === spd.ms
-                              ? isHC
-                                ? 'bg-[#FFF04B] text-black'
-                                : 'bg-amber-400 text-slate-950'
-                              : 'text-slate-300 hover:text-white'
-                          }`}
-                        >
-                          {spd.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    aria-pressed={auditoryCue}
-                    onClick={() => setAuditoryCue((v) => !v)}
-                    title="Toggle spoken row and cell auditory scan cues"
-                    className={`min-h-12 min-w-12 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
-                      auditoryCue
-                        ? isHC
-                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
-                          : 'border-emerald-500/50 bg-emerald-950/70 text-emerald-200'
-                        : 'border-slate-700 bg-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {auditoryCue ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                    <span>Audio Cue</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Large 48px+ Tactile Switch Pads for On-Screen or Adaptive Switch Testing */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {scanMode === '2-switch' ? (
-                  <button
-                    type="button"
-                    data-switch-deck="true"
-                    onClick={stepScanner}
-                    className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
-                      isHC
-                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
-                        : 'border-sky-400/60 bg-sky-950/70 text-sky-100 hover:bg-sky-900/70'
-                    }`}
-                  >
-                    <SkipForward className="h-4 w-4" />
-                    <span>Switch 1: Step (Space)</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    data-switch-deck="true"
-                    onClick={() => setScanPaused((p) => !p)}
-                    className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
-                      isHC
-                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
-                        : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
-                    }`}
-                  >
-                    {scanPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                    <span>{scanPaused ? 'Resume Auto-Scan' : 'Pause Auto-Scan'}</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  data-switch-deck="true"
-                  onClick={selectScanner}
-                  className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
-                    isHC
-                      ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
-                      : 'border-amber-400 bg-amber-400 text-slate-950 hover:bg-amber-300'
-                  }`}
-                >
-                  <Volume2 className="h-4 w-4" />
-                  <span>
-                    {scanPhase === 'row'
-                      ? scanMode === '2-switch'
-                        ? 'Switch 2: Lock Row (Enter)'
-                        : 'Switch: Lock Row (Space)'
-                      : scanMode === '2-switch'
-                        ? 'Switch 2: Speak Cell (Enter)'
-                        : 'Switch: Speak Cell (Space)'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  data-switch-deck="true"
-                  disabled={scanPhase === 'row'}
-                  onClick={exitCellToRow}
-                  className={`min-h-14 rounded-xl border-2 px-4 py-3 text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
-                    scanPhase === 'row'
-                      ? 'cursor-not-allowed border-slate-800 bg-slate-900/40 text-slate-600'
-                      : isHC
-                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
-                        : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                  }`}
-                >
-                  <CornerUpLeft className="h-4 w-4" />
-                  <span>Back to Rows (Esc)</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Live Speech Banner */}
+        {/* Live Speech Banner — Primary Focal Strip */}
         <div
-          className={`rounded-2xl border-2 p-4 sm:p-5 flex items-center justify-between gap-4 ${
+          className={`rounded-2xl border p-4 sm:p-5 flex items-center justify-between gap-4 ${
             isHC
-              ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
-              : 'border-slate-800 bg-slate-900/90 text-white'
+              ? 'border-2 border-[#FFF04B] bg-[#FFF04B] text-black'
+              : isNight
+                ? 'border-slate-800 bg-slate-900/90 text-white'
+                : 'border-slate-300/90 bg-white text-slate-950 shadow-xs'
           }`}
         >
           <div className="flex items-center gap-3">
-            <Volume2 className={`h-6 w-6 shrink-0 ${isHC ? 'text-black' : 'text-amber-400'}`} />
+            <Volume2 className={`h-6 w-6 shrink-0 ${isHC ? 'text-black' : 'text-[#D45A1A]'}`} />
             <span className="text-lg sm:text-xl font-extrabold leading-snug">{spoken}</span>
           </div>
           <button
             type="button"
             onClick={() => speak(spoken, isParamedicBridge ? paramedicLang : 'en-GB')}
             title="Repeat last phrase"
-            className={`min-h-12 min-w-12 shrink-0 rounded-xl p-3 flex items-center justify-center transition touch-manipulation ${
-              isHC ? 'bg-black text-[#FFF04B]' : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
+            className={`min-h-12 min-w-12 shrink-0 rounded-xl border p-3 flex items-center justify-center transition touch-manipulation ${
+              isHC
+                ? 'border-black bg-black text-[#FFF04B]'
+                : isNight
+                  ? 'border-slate-700 bg-slate-800 text-amber-300 hover:bg-slate-700'
+                  : 'border-slate-200 bg-[#F7F7F5] text-slate-800 hover:border-slate-400 hover:bg-white'
             }`}
           >
             <RotateCcw className="h-4 w-4" />
@@ -905,7 +863,7 @@ export const KioskTalkerView: React.FC = () => {
           <div className="space-y-2.5">
             <p
               className={`text-[11px] font-extrabold uppercase tracking-wider ${
-                isHC ? 'text-[#FFF04B]' : 'text-slate-400'
+                isHC ? 'text-[#FFF04B]' : isNight ? 'text-slate-400' : 'text-slate-500'
               }`}
             >
               Tap a step to hear it aloud
@@ -922,26 +880,28 @@ export const KioskTalkerView: React.FC = () => {
                     data-switch-deck="true"
                     aria-current={isRowActive ? 'true' : undefined}
                     onClick={() => speak(line)}
-                    className={`w-full rounded-2xl border-2 px-5 py-4 text-left flex items-center justify-between gap-4 transition ${
+                    className={`w-full rounded-2xl border px-5 py-4 text-left flex items-center justify-between gap-4 transition ${
                       isHC
-                        ? 'border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-[#FFF04B] hover:text-black'
-                        : 'border-slate-800 bg-slate-900 text-white hover:border-amber-400 hover:bg-slate-800'
+                        ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-[#FFF04B] hover:text-black'
+                        : isNight
+                          ? 'border-slate-800 bg-slate-900 text-white hover:border-slate-600'
+                          : 'border-slate-200/95 bg-white text-slate-950 shadow-2xs hover:border-slate-400'
                     } ${
                       isJustActivated
-                        ? 'ring-4 ring-emerald-400 scale-[1.01]'
+                        ? 'ring-3 ring-teal-500'
                         : isCellActive
                           ? isHC
                             ? 'ring-4 ring-[#FFF04B] bg-[#FFF04B] text-black'
-                            : 'ring-4 ring-emerald-400 border-emerald-400'
+                            : 'ring-3 ring-teal-600 border-teal-600'
                           : isRowActive
                             ? isHC
                               ? 'ring-4 ring-[#FFF04B]'
-                              : 'ring-4 ring-amber-400 border-amber-400'
+                              : 'ring-3 ring-amber-500 border-amber-500'
                             : ''
                     }`}
                   >
                     <span className="text-base sm:text-lg font-bold leading-snug">{line}</span>
-                    <Volume2 className="h-5 w-5 shrink-0 opacity-80" />
+                    <Volume2 className="h-5 w-5 shrink-0 opacity-70" />
                   </button>
                 );
               })}
@@ -953,7 +913,7 @@ export const KioskTalkerView: React.FC = () => {
         <div className="space-y-2.5">
           <p
             className={`text-[11px] font-extrabold uppercase tracking-wider ${
-              isHC ? 'text-[#FFF04B]' : 'text-slate-400'
+              isHC ? 'text-[#FFF04B]' : isNight ? 'text-slate-400' : 'text-slate-500'
             }`}
           >
             {isParamedicBridge
@@ -981,15 +941,15 @@ export const KioskTalkerView: React.FC = () => {
                   const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
                   const isJustActivated = activatedItemId === `ae-${card.id}`;
                   const scanHighlightClass = isJustActivated
-                    ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                    ? 'ring-3 ring-teal-500'
                     : isCellFocused
                       ? isHC
                         ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
-                        : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                        : 'ring-3 ring-teal-600 border-teal-600'
                       : isRowFocused
                         ? isHC
                           ? 'ring-4 ring-[#FFF04B]/85'
-                          : 'ring-4 ring-amber-400 border-amber-400'
+                          : 'ring-3 ring-amber-500 border-amber-500'
                         : '';
                   const localized = card.translations[paramedicLang];
                   const bannerLabel =
@@ -1003,10 +963,12 @@ export const KioskTalkerView: React.FC = () => {
                       data-switch-deck="true"
                       aria-current={isCellFocused ? 'true' : undefined}
                       onClick={() => speak(localized.speakText, paramedicLang, bannerLabel)}
-                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[190px] transition active:scale-[0.98] touch-manipulation ${
+                      className={`relative rounded-3xl border p-5 flex flex-col items-center justify-between gap-3 min-h-[190px] transition-colors active:scale-[0.99] touch-manipulation ${
                         isHC
-                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
-                          : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
+                          ? 'border-2 border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
+                          : isNight
+                            ? 'border-slate-800 bg-slate-900 text-white hover:border-slate-600'
+                            : 'border-slate-200/95 bg-white text-slate-950 shadow-xs hover:border-slate-400'
                       } ${scanHighlightClass}`}
                     >
                       <div className="h-20 w-20 flex items-center justify-center">
@@ -1035,53 +997,55 @@ export const KioskTalkerView: React.FC = () => {
                     const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
                     const isJustActivated = activatedItemId === `qr-${card.w}-${idx}`;
                     const scanHighlightClass = isJustActivated
-                      ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                      ? 'ring-3 ring-teal-500'
                       : isCellFocused
                         ? isHC
                           ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
-                          : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                          : 'ring-3 ring-teal-600 border-teal-600'
                         : isRowFocused
                           ? isHC
                             ? 'ring-4 ring-[#FFF04B]/85'
-                            : 'ring-4 ring-amber-400 border-amber-400'
+                            : 'ring-3 ring-amber-500 border-amber-500'
                           : '';
                     return (
-                    <button
-                      key={`${card.w}-${idx}`}
-                      type="button"
-                      data-switch-deck="true"
-                      aria-current={isCellFocused ? 'true' : undefined}
-                      onClick={() => speak(card.w)}
-                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[168px] transition active:scale-[0.98] ${
-                        isHC
-                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
-                          : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
-                      } ${scanHighlightClass}`}
-                    >
-                      <div className="h-20 w-20 flex items-center justify-center">
-                        {card.s ? (
-                          card.secondarySrc ||
-                          (card.overlay && card.overlay !== 'none') ? (
-                            <SparkCompositeSymbol
-                              primarySrc={card.s}
-                              alt={card.w}
-                              secondarySrc={card.secondarySrc}
-                              secondaryAlt={card.secondaryLabel}
-                              layout={card.layout}
-                              overlay={card.overlay}
-                              theme={theme}
-                              className="h-20 w-20"
-                            />
+                      <button
+                        key={`${card.w}-${idx}`}
+                        type="button"
+                        data-switch-deck="true"
+                        aria-current={isCellFocused ? 'true' : undefined}
+                        onClick={() => speak(card.w)}
+                        className={`relative rounded-3xl border p-5 flex flex-col items-center justify-between gap-3 min-h-[168px] transition-colors active:scale-[0.99] ${
+                          isHC
+                            ? 'border-2 border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
+                            : isNight
+                              ? 'border-slate-800 bg-slate-900 text-white hover:border-slate-600'
+                              : 'border-slate-200/95 bg-white text-slate-950 shadow-xs hover:border-slate-400'
+                        } ${scanHighlightClass}`}
+                      >
+                        <div className="h-20 w-20 flex items-center justify-center">
+                          {card.s ? (
+                            card.secondarySrc ||
+                            (card.overlay && card.overlay !== 'none') ? (
+                              <SparkCompositeSymbol
+                                primarySrc={card.s}
+                                alt={card.w}
+                                secondarySrc={card.secondarySrc}
+                                secondaryAlt={card.secondaryLabel}
+                                layout={card.layout}
+                                overlay={card.overlay}
+                                theme={theme}
+                                className="h-20 w-20"
+                              />
+                            ) : (
+                              <SparkSymbol src={card.s} alt={card.w} theme={theme} className="h-20 w-20" />
+                            )
                           ) : (
-                            <SparkSymbol src={card.s} alt={card.w} theme={theme} className="h-20 w-20" />
-                          )
-                        ) : (
-                          <Volume2 className="h-10 w-10 opacity-40" />
-                        )}
-                      </div>
-                      <span className="text-lg font-black text-center leading-tight">{card.w}</span>
-                    </button>
-                  );
+                            <Volume2 className="h-10 w-10 opacity-40" />
+                          )}
+                        </div>
+                        <span className="text-lg font-black text-center leading-tight">{card.w}</span>
+                      </button>
+                    );
                   })
                 : DEFAULT_CARDS.map((card, idx) => {
                     const cols = Math.max(1, gridCols);
@@ -1091,47 +1055,266 @@ export const KioskTalkerView: React.FC = () => {
                     const isCellFocused = isRowFocused && scanPhase === 'cell' && safeColIdx === colIdx;
                     const isJustActivated = activatedItemId === `default-${card.label}`;
                     const scanHighlightClass = isJustActivated
-                      ? 'ring-4 ring-emerald-400 scale-[1.02]'
+                      ? 'ring-3 ring-teal-500'
                       : isCellFocused
                         ? isHC
                           ? 'ring-4 ring-white outline-4 outline-[#FFF04B]'
-                          : 'ring-4 ring-emerald-400 border-emerald-500 scale-[1.02]'
+                          : 'ring-3 ring-teal-600 border-teal-600'
                         : isRowFocused
                           ? isHC
                             ? 'ring-4 ring-[#FFF04B]/85'
-                            : 'ring-4 ring-amber-400 border-amber-400'
+                            : 'ring-3 ring-amber-500 border-amber-500'
                           : '';
                     return (
-                    <button
-                      key={card.label}
-                      type="button"
-                      data-switch-deck="true"
-                      aria-current={isCellFocused ? 'true' : undefined}
-                      onClick={() => speak(card.phrase)}
-                      className={`relative rounded-2xl border-2 p-5 flex flex-col items-center justify-between gap-3 min-h-[176px] transition active:scale-[0.98] ${
-                        isHC
-                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
-                          : 'border-slate-800 bg-white text-slate-950 hover:border-amber-400 shadow-sm'
-                      } ${scanHighlightClass}`}
-                    >
-                      <div className="h-20 w-20 flex items-center justify-center">
-                        <SparkSymbol src={card.svgPath} alt={card.label} theme={theme} className="h-20 w-20" />
-                      </div>
-                      <span className="text-lg font-black text-center leading-tight">{card.label}</span>
-                    </button>
-                  );
+                      <button
+                        key={card.label}
+                        type="button"
+                        data-switch-deck="true"
+                        aria-current={isCellFocused ? 'true' : undefined}
+                        onClick={() => speak(card.phrase)}
+                        className={`relative rounded-3xl border p-5 flex flex-col items-center justify-between gap-3 min-h-[176px] transition-colors active:scale-[0.99] ${
+                          isHC
+                            ? 'border-2 border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
+                            : isNight
+                              ? 'border-slate-800 bg-slate-900 text-white hover:border-slate-600'
+                              : 'border-slate-200/95 bg-white text-slate-950 shadow-xs hover:border-slate-400'
+                        } ${scanHighlightClass}`}
+                      >
+                        <div className="h-20 w-20 flex items-center justify-center">
+                          <SparkSymbol src={card.svgPath} alt={card.label} theme={theme} className="h-20 w-20" />
+                        </div>
+                        <span className="text-lg font-black text-center leading-tight">{card.label}</span>
+                      </button>
+                    );
                   })}
           </div>
         </div>
+
+        {/* Motor AAC Switch Scanning Dock (Quiet single-row bar when Off; expands when active) */}
+        <section
+          aria-label="Switch accessibility scanning controls"
+          className={`rounded-2xl border p-3.5 sm:p-4 space-y-3 transition-colors ${
+            isHC
+              ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B]'
+              : isNight
+                ? 'border-slate-800 bg-slate-900/90 text-slate-200'
+                : 'border-slate-200/95 bg-white/90 text-slate-800 shadow-2xs'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <Accessibility
+                className={`h-4 w-4 shrink-0 ${
+                  isHC ? 'text-[#FFF04B]' : isNight ? 'text-amber-400' : 'text-slate-700'
+                }`}
+              />
+              <span className="text-xs font-extrabold uppercase tracking-wider">
+                Switch Scanning (Motor AAC)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'off', label: 'Touch / Off' },
+                  { id: '1-switch', label: '1-Switch Auto' },
+                  { id: '2-switch', label: '2-Switch Step' },
+                ] as const
+              ).map((mode) => {
+                const active = scanMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => configureScanMode(mode.id)}
+                    className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-black transition touch-manipulation ${
+                      active
+                        ? isHC
+                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
+                          : isNight
+                            ? 'border-amber-400 bg-amber-400 text-slate-950'
+                            : 'border-slate-950 bg-slate-950 text-white'
+                        : isHC
+                          ? 'border-[#FFF04B]/50 bg-black text-[#FFF04B] hover:border-[#FFF04B]'
+                          : isNight
+                            ? 'border-slate-700 bg-slate-800 text-slate-200 hover:border-slate-500'
+                            : 'border-slate-200 bg-[#F7F7F5] text-slate-700 hover:border-slate-400'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {scanMode !== 'off' && (
+            <div
+              className={`space-y-3 border-t pt-3 ${
+                isNight ? 'border-slate-800' : 'border-slate-200'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`font-extrabold ${
+                    isHC ? 'text-[#FFF04B]' : isNight ? 'text-amber-300' : 'text-slate-900'
+                  }`}
+                >
+                  {scanPaused
+                    ? 'Paused — Press Space, Enter, or Select Switch to resume'
+                    : scanPhase === 'row'
+                      ? `Row Scan: Row ${safeRowIdx + 1} of ${scanMatrix.length} (${
+                          scanMode === '1-switch'
+                            ? 'Space / Switch locks row'
+                            : 'Space steps row · Enter locks row'
+                        })`
+                      : `Column Scan (Row ${safeRowIdx + 1}): Item ${safeColIdx + 1} of ${
+                          activeRowItems.length
+                        } — “${activeRowItems[safeColIdx]?.scanLabel ?? ''}”`}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {scanMode === '1-switch' && (
+                    <div
+                      className={`inline-flex items-center gap-1 rounded-xl border p-1 ${
+                        isNight ? 'border-slate-700 bg-slate-950' : 'border-slate-200 bg-[#F7F7F5]'
+                      }`}
+                    >
+                      {[
+                        { label: '1.2s', ms: 1200 },
+                        { label: '1.8s', ms: 1800 },
+                        { label: '2.5s', ms: 2500 },
+                      ].map((spd) => (
+                        <button
+                          key={spd.ms}
+                          type="button"
+                          onClick={() => setScanIntervalMs(spd.ms)}
+                          className={`min-h-9 rounded-lg px-2.5 py-1 text-[11px] font-black transition ${
+                            scanIntervalMs === spd.ms
+                              ? isHC
+                                ? 'bg-[#FFF04B] text-black'
+                                : 'bg-slate-950 text-white'
+                              : isNight
+                                ? 'text-slate-300 hover:text-white'
+                                : 'text-slate-600 hover:text-slate-950'
+                          }`}
+                        >
+                          {spd.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    aria-pressed={auditoryCue}
+                    onClick={() => setAuditoryCue((v) => !v)}
+                    title="Toggle spoken row and cell auditory scan cues"
+                    className={`min-h-10 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      auditoryCue
+                        ? isHC
+                          ? 'border-[#FFF04B] bg-[#FFF04B] text-black'
+                          : 'border-teal-300 bg-teal-50 text-teal-950'
+                        : isNight
+                          ? 'border-slate-700 bg-slate-800 text-slate-400'
+                          : 'border-slate-200 bg-[#F7F7F5] text-slate-500'
+                    }`}
+                  >
+                    {auditoryCue ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                    <span>Audio Cue</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {scanMode === '2-switch' ? (
+                  <button
+                    type="button"
+                    data-switch-deck="true"
+                    onClick={stepScanner}
+                    className={`min-h-12 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                      isHC
+                        ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-sky-300 bg-sky-50 text-sky-950 hover:bg-sky-100'
+                    }`}
+                  >
+                    <SkipForward className="h-4 w-4" />
+                    <span>Switch 1: Step (Space)</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-switch-deck="true"
+                    onClick={() => setScanPaused((p) => !p)}
+                    className={`min-h-12 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                      isHC
+                        ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-slate-300 bg-[#F7F7F5] text-slate-900 hover:bg-white'
+                    }`}
+                  >
+                    {scanPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    <span>{scanPaused ? 'Resume Auto-Scan' : 'Pause Auto-Scan'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  data-switch-deck="true"
+                  onClick={selectScanner}
+                  className={`min-h-12 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                    isHC
+                      ? 'border-2 border-[#FFF04B] bg-[#FFF04B] text-black hover:bg-yellow-300'
+                      : 'border-[#D45A1A] bg-[#D45A1A] text-white hover:bg-[#b84710]'
+                  }`}
+                >
+                  <Volume2 className="h-4 w-4" />
+                  <span>
+                    {scanPhase === 'row'
+                      ? scanMode === '2-switch'
+                        ? 'Switch 2: Lock Row (Enter)'
+                        : 'Switch: Lock Row (Space)'
+                      : scanMode === '2-switch'
+                        ? 'Switch 2: Speak Cell (Enter)'
+                        : 'Switch: Speak Cell (Space)'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-switch-deck="true"
+                  disabled={scanPhase === 'row'}
+                  onClick={exitCellToRow}
+                  className={`min-h-12 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 transition touch-manipulation ${
+                    scanPhase === 'row'
+                      ? 'cursor-not-allowed border-slate-200 bg-slate-100/60 text-slate-400'
+                      : isHC
+                        ? 'border-2 border-[#FFF04B] bg-black text-[#FFF04B] hover:bg-neutral-900'
+                        : 'border-slate-300 bg-white text-slate-900 hover:border-slate-500'
+                  }`}
+                >
+                  <CornerUpLeft className="h-4 w-4" />
+                  <span>Back to Rows (Esc)</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
       <footer
-        className={`max-w-5xl mx-auto w-full pt-8 mt-8 border-t text-xs flex flex-wrap justify-between gap-2 ${
-          isHC ? 'border-neutral-800 text-yellow-200' : 'border-slate-900 text-slate-500'
+        className={`relative z-10 max-w-5xl mx-auto w-full pt-8 mt-8 border-t text-xs flex flex-wrap justify-between gap-2 ${
+          isHC
+            ? 'border-neutral-800 text-yellow-200'
+            : isNight
+              ? 'border-slate-800 text-slate-400'
+              : 'border-slate-300/80 text-slate-600'
         }`}
       >
-        <span>Rupam • Offline Zero-PII Kiosk Talker</span>
-        <Link to="/" className="hover:underline">
+        <span>Rupam • Offline Zero-PII Touch Talker</span>
+        <Link to="/" className="font-bold hover:underline">
           Platform Home
         </Link>
       </footer>
