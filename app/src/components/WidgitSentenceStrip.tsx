@@ -1,7 +1,7 @@
 import { SymbolPointPopover, findSymbolMatches, type PointPopoverSymbol } from "./studio/SymbolPointPopover";
 import React, { useEffect, useRef, useState } from "react";
 import { usePersona } from "../context/PersonaContext";
-import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus, Mic } from "lucide-react";
+import { Volume2, Delete, RotateCcw, CaseSensitive, Sparkles, Palette, Plus, Mic, Pencil, X } from "lucide-react";
 import type { CellCompositeConfig } from "../types/studio";
 import { SparkCompositeSymbol } from "./common/SparkCompositeSymbol";
 import { SparkSymbol, type SymbolTheme } from "./common/SparkSymbol";
@@ -127,6 +127,11 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   const [hideAbstractWords, setHideAbstractWords] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState("");
+  const [customLabels, setCustomLabels] = useState<Record<string, string>>({});
+  const [editingStripKey, setEditingStripKey] = useState<string | null>(null);
+  const [editingStripText, setEditingStripText] = useState("");
+  const [editingLiveKey, setEditingLiveKey] = useState<string | null>(null);
+  const [editingLiveText, setEditingLiveText] = useState("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const speechRecognitionConstructor = getSpeechRecognitionConstructor();
 
@@ -216,7 +221,57 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
     "at", "for", "with", "is", "are", "was", "were", "by", "from",
   ]);
 
-  const liveDraftSymbols: StripSymbolItem[] = (() => {
+  const handleRemoveLiveWord = (rawWord: string) => {
+    const words = phraseInput.split(/\s+/).filter(Boolean);
+    const targetLower = rawWord.toLowerCase();
+    const idx = words.findIndex((w) => w.replace(/[^a-z0-9'-]/gi, "").toLowerCase() === targetLower);
+    if (idx !== -1) {
+      words.splice(idx, 1);
+      setPhraseInput(words.join(" "));
+    }
+  };
+
+  const handleApplyLiveWordEdit = (rawWord: string, nextWord: string) => {
+    const cleaned = nextWord.trim();
+    const words = phraseInput.split(/\s+/).filter(Boolean);
+    const targetLower = rawWord.toLowerCase();
+    const idx = words.findIndex((w) => w.replace(/[^a-z0-9'-]/gi, "").toLowerCase() === targetLower);
+    if (idx !== -1) {
+      if (!cleaned) {
+        words.splice(idx, 1);
+      } else {
+        words[idx] = cleaned;
+      }
+      setPhraseInput(words.join(" "));
+    }
+    setEditingLiveKey(null);
+    setEditingLiveText("");
+  };
+
+  const handleStartStripEdit = (tileKey: string, currentDisplay: string) => {
+    setEditingStripKey(tileKey);
+    setEditingStripText(currentDisplay);
+  };
+
+  const handleSaveStripEdit = (tileKey: string, idx: number) => {
+    const trimmed = editingStripText.trim();
+    setCustomLabels((prev) => {
+      const next = { ...prev };
+      if (!trimmed) {
+        delete next[tileKey];
+      } else {
+        next[tileKey] = trimmed;
+      }
+      return next;
+    });
+    if (!trimmed && onRemoveAt) {
+      onRemoveAt(idx);
+    }
+    setEditingStripKey(null);
+    setEditingStripText("");
+  };
+
+  const liveDraftSymbols: (StripSymbolItem & { rawWord: string })[] = (() => {
     const trimmed = phraseInput.trim().toLowerCase();
     if (!trimmed || !symbols.length) return [];
     const rawTokens = trimmed
@@ -234,6 +289,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
         pool[0];
       return {
         id: `live-${tok}-${idx}`,
+        rawWord: tok,
         label: picked ? picked.label : tok,
         imageSrc: picked ? picked.svgPath : "",
         imageAlt: picked ? picked.label : tok,
@@ -450,8 +506,17 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
               {liveDraftSymbols.map((sym) => (
                 <div
                   key={sym.id}
-                  className="flex w-24 flex-col items-center rounded-lg border border-slate-200 bg-white p-1.5 text-center shadow-2xs"
+                  className="relative flex w-28 flex-col items-center rounded-lg border border-slate-200 bg-white p-1.5 text-center shadow-2xs"
                 >
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveLiveWord(sym.rawWord)}
+                    title={`Delete "${sym.rawWord}"`}
+                    aria-label={`Delete word ${sym.rawWord}`}
+                    className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full border border-slate-200 bg-white text-rose-600 hover:bg-rose-50 cursor-pointer"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
                   {sym.imageSrc ? (
                     <SparkSymbol
                       src={resolveStripSrc(sym.imageSrc)}
@@ -464,9 +529,38 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                       {formatWord(sym.label)}
                     </div>
                   )}
-                  <span className="mt-1 line-clamp-1 text-[11px] font-extrabold text-slate-800">
-                    {formatWord(sym.label)}
-                  </span>
+                  {editingLiveKey === sym.id ? (
+                    <input
+                      type="text"
+                      value={editingLiveText}
+                      autoFocus
+                      onChange={(e) => setEditingLiveText(e.target.value)}
+                      onBlur={() => handleApplyLiveWordEdit(sym.rawWord, editingLiveText)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleApplyLiveWordEdit(sym.rawWord, editingLiveText);
+                        } else if (e.key === "Escape") {
+                          setEditingLiveKey(null);
+                          setEditingLiveText("");
+                        }
+                      }}
+                      className="mt-1 w-full rounded border border-[#D45A1A] px-1 py-0.5 text-center text-[11px] font-bold text-slate-900 focus:outline-none"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingLiveKey(sym.id);
+                        setEditingLiveText(formatCleanSymbolLabel(sym.label));
+                      }}
+                      title="Click word to edit text"
+                      className="mt-1 inline-flex w-full items-center justify-center gap-1 text-[11px] font-extrabold text-slate-800 hover:text-[#D45A1A] cursor-pointer"
+                    >
+                      <span className="line-clamp-1">{formatWord(sym.label)}</span>
+                      <Pencil className="h-2.5 w-2.5 shrink-0 text-slate-400" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -543,14 +637,39 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
       ) : (
         <div role="list" className="flex min-h-[112px] flex-wrap items-end gap-2.5 rounded-lg border border-slate-200 bg-[#FAFAF8] p-3 sm:gap-3">
           {(hideAbstractWords ? items.filter((it) => !ABSTRACT_STRIP_WORDS.has(formatCleanSymbolLabel(it.label).toLowerCase().trim())) : items).map((item, idx) => {
-            const cleanLabel = formatCleanSymbolLabel(item.label);
-            const altCount = onSwapSymbol && symbols.length > 0 ? findSymbolMatches(cleanLabel, symbols, 5).length : 0;
-            const borderTone = getFitzgeraldBorderClass(item.label, fitzgeraldEnabled);
+            const tileKey = `${item.id}-${idx}`;
+            const baseLabel = formatCleanSymbolLabel(item.label);
+            const cleanLabel = customLabels[tileKey] ?? baseLabel;
+            const altCount = onSwapSymbol && symbols.length > 0 ? findSymbolMatches(baseLabel, symbols, 5).length : 0;
+            const borderTone = getFitzgeraldBorderClass(cleanLabel, fitzgeraldEnabled);
             return (
               <div
-                key={`${item.id}-${idx}`}
+                key={tileKey}
                 className={`group relative flex w-32 flex-col items-center justify-between overflow-hidden rounded-lg border-2 p-2 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#D45A1A] focus:ring-2 focus:ring-[#D45A1A] focus:outline-none sm:w-36 ${borderTone}`}
               >
+                <div className="mb-1 flex w-full items-center justify-between gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleStartStripEdit(tileKey, cleanLabel)}
+                    title="Edit word text on this tile"
+                    aria-label={`Edit word ${cleanLabel}`}
+                    className="inline-flex h-6 items-center gap-0.5 rounded border border-slate-200 bg-white/90 px-1.5 text-[10px] font-bold text-slate-600 hover:border-[#D45A1A] hover:text-[#D45A1A] cursor-pointer"
+                  >
+                    <Pencil className="h-2.5 w-2.5" />
+                    <span>Edit</span>
+                  </button>
+                  {onRemoveAt && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveAt(idx)}
+                      title={`Delete "${cleanLabel}"`}
+                      aria-label={`Delete ${cleanLabel}`}
+                      className="flex h-6 w-6 items-center justify-center rounded border border-slate-200 bg-white/90 text-rose-600 hover:border-rose-400 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={() => onRemoveAt && onRemoveAt(idx)}
@@ -579,10 +698,28 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                     />
                   )}
                 </button>
-                {onSwapSymbol && altCount > 0 ? (
+                {editingStripKey === tileKey ? (
+                  <input
+                    type="text"
+                    value={editingStripText}
+                    autoFocus
+                    onChange={(e) => setEditingStripText(e.target.value)}
+                    onBlur={() => handleSaveStripEdit(tileKey, idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSaveStripEdit(tileKey, idx);
+                      } else if (e.key === "Escape") {
+                        setEditingStripKey(null);
+                        setEditingStripText("");
+                      }
+                    }}
+                    className="mt-1.5 w-full rounded border border-[#D45A1A] bg-white px-1.5 py-1 text-center text-xs font-extrabold text-slate-900 focus:outline-none sm:text-sm"
+                  />
+                ) : onSwapSymbol && altCount > 0 ? (
                   <div className="mt-1.5 flex w-full items-center justify-center border-t border-slate-200 pt-1">
                     <SymbolPointPopover
-                      word={cleanLabel}
+                      word={baseLabel}
                       symbols={symbols}
                       maxResults={5}
                       activeSvgPath={item.imageSrc}
@@ -591,10 +728,10 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                       className="max-w-full"
                     >
                       <span
-                        title="Tap word to swap symbol meaning"
+                        title="Tap word to swap symbol meaning, or use Edit above to rename"
                         className="inline-flex max-w-full flex-wrap items-center justify-center gap-0.5 break-words text-center text-xs font-extrabold leading-tight text-slate-900 hover:text-[#C85A1E] sm:text-sm"
                       >
-                        <span className="block w-full break-words text-center">{formatWord(item.label)}</span>
+                        <span className="block w-full break-words text-center">{formatWord(cleanLabel)}</span>
                         {altCount > 1 && (
                           <span className="shrink-0 text-[10px] font-bold text-[#E36C2B]" aria-hidden="true">
                             ▾
@@ -605,7 +742,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
                   </div>
                 ) : (
                   <span className="mt-1.5 block w-full break-words border-t border-slate-200 pt-1 text-center text-xs font-extrabold leading-tight text-slate-900 sm:text-sm">
-                    {formatWord(item.label)}
+                    {formatWord(cleanLabel)}
                   </span>
                 )}
               </div>
