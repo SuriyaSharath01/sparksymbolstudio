@@ -901,3 +901,9 @@ body.low-arousal .spark-float-char {
     transition: none !important;
   }
 }
+
+/* Mobile & Desktop Responsive Overflow Guard */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
