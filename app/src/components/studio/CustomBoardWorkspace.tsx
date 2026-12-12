@@ -646,6 +646,17 @@ export function CustomBoardWorkspace<
               )
             )
           }
+          onSendToBoard={(tiles) => {
+            tiles.forEach((tile, i) => {
+              addTileToBoard({
+                id: `${tile.id}-a4-${Date.now()}-${i}`,
+                title: tile.label,
+                actionText: tile.label,
+                keywords: [tile.label.toLowerCase()],
+                imageSrc: tile.imageSrc,
+              });
+            });
+          }}
         />
 
         <details className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs">

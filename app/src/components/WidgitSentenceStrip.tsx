@@ -24,6 +24,7 @@ interface WidgitSentenceStripProps {
   title?: string;
   symbols?: PointPopoverSymbol[];
   onSwapSymbol?: (index: number, symbol: PointPopoverSymbol) => void;
+  onSendToBoard?: (tiles: StripSymbolItem[]) => void;
   symbolTheme?: SymbolTheme;
 }
 
@@ -113,6 +114,7 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
   onAddSymbol,
   symbols = [],
   onSwapSymbol,
+  onSendToBoard,
   symbolTheme = "color",
   onClearAll,
   title = "Communication Sentence Strip",
@@ -421,6 +423,27 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             <RotateCcw className="h-4 w-4 text-rose-600" />
             <span>Clear</span>
           </button>
+          {onSendToBoard && items.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const resolvedTiles = items.map((item, idx) => {
+                  const tileKey = `${item.id}-${idx}`;
+                  const finalLabel = customLabels[tileKey] ?? formatCleanSymbolLabel(item.label);
+                  return {
+                    ...item,
+                    label: isUppercase ? finalLabel.toUpperCase() : finalLabel,
+                  };
+                });
+                onSendToBoard(resolvedTiles);
+              }}
+              title="Place these sentence strip symbols onto the A4 sheet above for printing"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-slate-800 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add to A4 Sheet</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleReadAloud}
