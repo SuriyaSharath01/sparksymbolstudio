@@ -211,6 +211,46 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
     if (clearInput) setPhraseInput("");
   };
 
+  const SKIP_LIVE_TOKENS = new Set([
+    "a", "an", "the", "and", "or", "to", "of", "in", "on",
+    "at", "for", "with", "is", "are", "was", "were", "by", "from",
+  ]);
+
+  const liveDraftSymbols: StripSymbolItem[] = (() => {
+    const trimmed = phraseInput.trim().toLowerCase();
+    if (!trimmed || !symbols.length) return [];
+    const rawTokens = trimmed
+      .split(/\s+/)
+      .map((t) => t.replace(/[^a-z0-9'-]/g, ""))
+      .filter((t) => t && !SKIP_LIVE_TOKENS.has(t));
+    return rawTokens.map((tok, idx) => {
+      const matches = findSymbolMatches(tok, symbols, 8);
+      const sparkOnly = matches.filter((m) => m.svgPath.includes("/symbols/spark-core/"));
+      const pool = sparkOnly.length > 0 ? sparkOnly : matches;
+      const picked =
+        pool.find((m) => m.label.toLowerCase() === tok) ||
+        pool.find((m) => m.label.toLowerCase().startsWith(tok)) ||
+        pool.find((m) => m.label.toLowerCase().split(/[\s,/-]+/).includes(tok)) ||
+        pool[0];
+      return {
+        id: `live-${tok}-${idx}`,
+        label: picked ? picked.label : tok,
+        imageSrc: picked ? picked.svgPath : "",
+        imageAlt: picked ? picked.label : tok,
+      };
+    });
+  })();
+
+  const handlePhraseInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPhraseInput(e.target.value);
+  };
+
+  const handlePhraseInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && phraseInput === "" && items.length > 0) {
+      onRemoveLast();
+    }
+  };
+
   const handlePhraseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     processPhrase(phraseInput);
@@ -370,8 +410,9 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
             <input
               type="text"
               value={phraseInput}
-              onChange={(e) => setPhraseInput(e.target.value)}
-              placeholder="Type words to auto-build symbols (e.g. want tea)..."
+              onChange={handlePhraseInputChange}
+              onKeyDown={handlePhraseInputKeyDown}
+              placeholder="Type words to auto-build symbols (e.g. hello or want tea)..."
               aria-label="Type words to build symbols"
               className="min-h-12 min-w-12 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#D45A1A] focus:bg-white focus:outline-none"
             />
@@ -398,6 +439,38 @@ export const WidgitSentenceStrip: React.FC<WidgitSentenceStripProps> = ({
               <span>Voice</span>
             </button>
           </form>
+          {liveDraftSymbols.length > 0 && (
+            <div
+              aria-label="Live typing symbol preview"
+              className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#FAFAF8] p-2.5"
+            >
+              <span className="w-full text-[11px] font-bold text-slate-500">
+                Live preview while typing (press Enter or Add Phrase to lock into strip):
+              </span>
+              {liveDraftSymbols.map((sym) => (
+                <div
+                  key={sym.id}
+                  className="flex w-24 flex-col items-center rounded-lg border border-slate-200 bg-white p-1.5 text-center shadow-2xs"
+                >
+                  {sym.imageSrc ? (
+                    <SparkSymbol
+                      src={resolveStripSrc(sym.imageSrc)}
+                      alt={sym.imageAlt || sym.label}
+                      theme={symbolTheme}
+                      className="h-12 w-12"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded bg-slate-100 text-[10px] font-bold text-slate-500">
+                      {formatWord(sym.label)}
+                    </div>
+                  )}
+                  <span className="mt-1 line-clamp-1 text-[11px] font-extrabold text-slate-800">
+                    {formatWord(sym.label)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
           {isListening ? (
             <p role="status" className="mt-1.5 text-xs font-semibold text-rose-700">
               Listening… (speak keywords only, no names)
