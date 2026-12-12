@@ -292,19 +292,19 @@ const COGNITIVE_COMPARISONS = [
 const GOVERNANCE_FAQS = [
   {
     q: 'Are resident names or NHS numbers ever uploaded to external servers?',
-    a: 'No. Rupam processes boards locally in your browser via IndexedDB and volatile screen RAM. Personal identifiers are scrubbed on-device before printing, and QR codes encode symbol IDs inside the URL fragment (#v1=), which browsers never transmit over HTTP.',
+    a: 'No. Resident names and NHS numbers are never sent to external servers or stored in a central cloud database. Personal details are removed before printing, and quick-scan talker codes work offline without sending resident information over the internet.',
   },
   {
-    q: 'How does Rupam support CQC Regulation 9 and NHS AIS Step 6 inspections?',
-    a: 'Every A4 board and Hospital Passport stamps prepared-by role, creation date, and a +3-month review due date, paired with 1-click AIS Step 6 CSV audit exports and a printable Manager DPIA Brief.',
+    q: 'How does Rupam support CQC Regulation 9 and NHS Accessible Information Standard checks?',
+    a: 'Every board and passport can include a clear review date and role note so care teams and managers can keep communication plans up to date and show clear person-centred support during inspections.',
   },
   {
-    q: 'Do we need IT admin rights or separate licences for Writer, Studio, and Kiosk?',
-    a: 'No. Rupam runs immediately in Chrome, Edge, or Safari with zero .exe/.msi installs, and every plan includes Rupam Writer (Easy Read), Rupam Studio (A4 boards, lanyards, signage & PECS), and the offline Touch Talker together.',
+    q: 'Do staff need IT admin rights or separate licences for the writer, board builder, and touch talker?',
+    a: 'No. Staff can open Rupam straight in a standard web browser without installing extra desktop software, and each plan brings together the symbol writer, printable board builder, and touch-to-speak talker.',
   },
   {
-    q: 'Are there 100-symbol distribution caps on public leaflets or signage?',
-    a: 'Zero caps. Organisations and charities can print and publish unlimited Easy Read guides, venue wayfinding signage, and open .obf boards without paying per-symbol royalties.',
+    q: 'Are there strict limits on printing or sharing care sheets, Easy Read guides, or signs?',
+    a: 'No. Teams can print and share care sheets, Easy Read guides, and calm signs for day-to-day support without running into restrictive symbol caps.',
   },
 ];
 
