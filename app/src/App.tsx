@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { hasValidInviteSession } from './utils/inviteGate';
+import { InviteAccessGate } from './components/common/InviteAccessGate';
 import React, { Suspense, lazy, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AudienceProvider } from "./context/AudienceLensContext";
@@ -79,6 +82,11 @@ const GlobalThemeBinder: React.FC = () => {
 };
 
 export default function App() {
+  const [inviteUnlocked, setInviteUnlocked] = useState<boolean>(() => hasValidInviteSession());
+  if (!inviteUnlocked) {
+    return <InviteAccessGate onUnlocked={() => setInviteUnlocked(true)} />;
+  }
+
   return (
     <AudienceProvider>
       <PersonaProvider>
