@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { KeyRound, Lock, ArrowRight } from 'lucide-react';
-import { unlockWithInviteCode } from '../../utils/inviteGate';
+import { redeemInviteCode } from '../../utils/inviteGate';
 
 interface InviteAccessGateProps {
   onUnlocked: () => void;
@@ -11,18 +11,26 @@ interface InviteAccessGateProps {
 export const InviteAccessGate: React.FC<InviteAccessGateProps> = ({
   onUnlocked,
   title = 'Private Preview Access',
-  subtitle = 'Enter the invite promo code shared with you to open this preview.',
+  subtitle = 'Enter your single-use invite code to open this preview.',
 }) => {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (unlockWithInviteCode(code)) {
-      setError('');
-      onUnlocked();
-    } else {
-      setError('Invalid promo code. Check spelling and try again.');
+    if (submitting) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const result = await redeemInviteCode(code);
+      if (result.ok) {
+        onUnlocked();
+      } else {
+        setError(result.reason || 'Invalid or already used invite code.');
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -35,7 +43,7 @@ export const InviteAccessGate: React.FC<InviteAccessGateProps> = ({
 
         <div className="space-y-1.5">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#D45A1A]">
-            Rupam · Invite Only
+            Rupam · One-Time Invite
           </p>
           <h1 className="text-2xl font-black tracking-tight text-slate-950">{title}</h1>
           <p className="text-sm text-slate-600 leading-relaxed">{subtitle}</p>
@@ -43,7 +51,7 @@ export const InviteAccessGate: React.FC<InviteAccessGateProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <label htmlFor="rupam-invite-code-input" className="block text-xs font-bold text-slate-700">
-            Access / Promo Code
+            Single-Use Invite Code
           </label>
           <div className="relative">
             <KeyRound className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -56,7 +64,7 @@ export const InviteAccessGate: React.FC<InviteAccessGateProps> = ({
                 setCode(e.target.value);
                 if (error) setError('');
               }}
-              placeholder="Enter invite code"
+              placeholder="e.g. RUPAM-01-8K4M"
               className="min-h-12 w-full rounded-2xl border border-slate-300 bg-[#FAF9F6] pl-10 pr-4 py-2.5 text-sm font-bold tracking-wider uppercase text-slate-950 focus:border-slate-900 focus:bg-white focus:outline-none"
             />
           </div>
@@ -65,9 +73,10 @@ export const InviteAccessGate: React.FC<InviteAccessGateProps> = ({
 
           <button
             type="submit"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D45A1A] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#b84710] transition cursor-pointer"
+            disabled={submitting}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#D45A1A] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#b84710] disabled:opacity-60 transition cursor-pointer"
           >
-            <span>Unlock Preview</span>
+            <span>{submitting ? 'Checking Code…' : 'Unlock Preview'}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
